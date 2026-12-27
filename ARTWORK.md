@@ -21,7 +21,7 @@ The repair quest asks for two planks.
 | ----- | -------- | --------------- | ----- |
 | 1     | Mallet   | `mallet.webp`   | [x]   |
 | 2     | Hammer   | `hammer.webp`   | [x]   |
-| 3     | Tool kit | `tool-kit.webp` | [ ]   |
+| 3     | Tool kit | `tool-kit.webp` | [x]   |
 
 ## Generators
 
