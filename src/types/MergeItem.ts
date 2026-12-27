@@ -6,4 +6,6 @@ export interface MergeItem {
   image: string;
   /** The item a matching pair becomes, or null at the end of a chain. */
   mergesInto: string | null;
+  /** The item this piece makes when tapped. Only generators have one. */
+  produces?: string;
 }

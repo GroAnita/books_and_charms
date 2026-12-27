@@ -22,6 +22,14 @@ Draw the plank as a tied bundle, to match the repair quest.
 | 2     | Hammer   | `hammer.webp`   | [ ]   |
 | 3     | Tool kit | `tool-kit.webp` | [ ]   |
 
+## Generators
+
+Tap a generator on the board and it makes a new item.
+
+| Item    | Makes  | File name      | Drawn |
+| ------- | ------ | -------------- | ----- |
+| Toolbox | Mallet | `toolbox.webp` | [ ]   |
+
 ## Books
 
 | Level | Item       | File name         | Drawn |

@@ -21,15 +21,32 @@ const chains: { id: string; name: string }[][] = [
   ],
 ];
 
-export const items: MergeItem[] = chains.flatMap((chain) =>
+/** Pieces that stay on the board and make new items when tapped. */
+const generators: { id: string; name: string; produces: string }[] = [
+  { id: "toolbox", name: "Toolbox", produces: "mallet" },
+];
+
+const imagePath = (id: string) => `assets/merge-items/${id}.webp`;
+
+const chainItems: MergeItem[] = chains.flatMap((chain) =>
   chain.map(({ id, name }, index) => ({
     id,
     name,
     level: index + 1,
-    image: `assets/merge-items/${id}.webp`,
+    image: imagePath(id),
     mergesInto: chain[index + 1]?.id ?? null,
   })),
 );
+
+export const items: MergeItem[] = [
+  ...chainItems,
+  ...generators.map((generator) => ({
+    ...generator,
+    level: 1,
+    image: imagePath(generator.id),
+    mergesInto: null,
+  })),
+];
 
 const itemsById = new Map(items.map((item) => [item.id, item]));
 
