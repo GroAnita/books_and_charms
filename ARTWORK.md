@@ -11,9 +11,10 @@ refresh the game. Two of one item merge into the next one in its chain.
 | 2     | Log       | `log.webp`       | [x]   |
 | 3     | Plank     | `plank.webp`     | [x]   |
 | 4     | Stack of planks | `plank-stack.webp` | [x] |
-| 5     | Bookshelf | `bookshelf.webp` | [ ]   |
+| 5     | Bookshelf | `bookshelf.webp` | [x]   |
 
-The repair quest asks for two planks.
+The repair quest asks for two planks. The bookshelf piece is a small copy of the
+repaired shelf, `art/furniture/fixedemptyshelf.png`.
 
 ## Tools
 
