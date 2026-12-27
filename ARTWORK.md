@@ -29,8 +29,8 @@ Tap a generator on the board and it makes a new item.
 
 | Item    | Makes  | File name      | Drawn |
 | ------- | ------ | -------------- | ----- |
-| Toolbox | Mallet | `toolbox.webp` | [ ]   |
-| Wood basket | Twig | `wood-basket.webp` | [ ] |
+| Toolbox | Mallet | `toolbox.webp` | [x]   |
+| Wood basket | Twig | `wood-basket.webp` | [x] |
 
 ## Books
 
