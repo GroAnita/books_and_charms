@@ -78,6 +78,44 @@ out all words, because the game writes them.
 | Cat sleeping on books       | `cat-books.png` | `cat-books.webp` | [x]   |
 | Daily gift chest            | `gift-chest.png` | `gift-chest.webp` | [x]  |
 
+## Reading corner (planned)
+
+Not in the game yet. Save the full-size drawings with these names in the desktop
+drawings folder: pieces in `merge-items`, rooms in `furniture`.
+
+To finish the corner, players need two planks, an armchair, two cushions, an
+enchanted lamp and a plant.
+
+| Chain   | Level | Item               | Original                 | Drawn |
+| ------- | ----- | ------------------ | ------------------------ | ----- |
+| Seating | 1     | Thread             | `thread.png`             | [ ]   |
+| Seating | 2     | Fabric             | `fabric.png`             | [ ]   |
+| Seating | 3     | Cushion            | `cushion.png`            | [ ]   |
+| Seating | 4     | Armchair           | `armchair.png`           | [ ]   |
+| Light   | 1     | Wax                | `wax.png`                | [ ]   |
+| Light   | 2     | Candle             | `candle.png`             | [ ]   |
+| Light   | 3     | Lantern            | `lantern.png`            | [ ]   |
+| Light   | 4     | Enchanted lamp     | `mushroomlampnobg.png`   | [x]   |
+| Plants  | 1     | Seed               | `seed.png`               | [ ]   |
+| Plants  | 2     | Sprout             | `sprout.png`             | [ ]   |
+| Plants  | 3     | Plant              | `greenivyflowerpot.png`  | [x]   |
+| Plants  | 4     | Flower arrangement | `roses.png`              | [x]   |
+
+| Generator     | Makes  | Original            | Drawn |
+| ------------- | ------ | ------------------- | ----- |
+| Sewing basket | Thread | `sewing-basket.png` | [ ]   |
+| Beehive       | Wax    | `beehive.png`       | [ ]   |
+| Seed pouch    | Seed   | `seed-pouch.png`    | [ ]   |
+
+The three rooms must have the same size and angle, 1457 × 1079 px like the
+shelves, so the game can fade from one to the next.
+
+| Room                                          | Original              | Drawn |
+| --------------------------------------------- | --------------------- | ----- |
+| Empty, dusty corner with a broken floor       | `corner-empty.png`    | [ ]   |
+| Mended floor with the armchair                | `corner-chair.png`    | [ ]   |
+| Finished, with cushions, glowing lamp, plant  | `corner-finished.png` | [ ]   |
+
 ## Format
 
 - The game loads WebP. Full-size PNG originals are kept in `art/`.
