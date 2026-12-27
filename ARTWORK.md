@@ -52,6 +52,7 @@ These go in `public/assets/furniture/`. The full-size originals are in
 | -------------- | ---------------------- | --------------------- | ----- |
 | Broken shelf   | `brokenshelf.png`      | `shelf-broken.webp`   | [x]   |
 | Repaired shelf | `fixedemptyshelf.png`  | `shelf-repaired.webp` | [x]   |
+| Full shelf     | `fullshelf.png`        | `shelf-full.webp`     | [x]   |
 
 ## Format
 

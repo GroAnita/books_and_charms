@@ -13,7 +13,8 @@ export class BootScene extends Phaser.Scene {
 
   preload() {
     for (const item of items) this.load.image(item.id, item.image);
-    for (const key of quests.flatMap(({ before, after }) => [before, after])) {
+    const drawings = quests.flatMap(({ before, after }) => [before, after]);
+    for (const key of new Set(drawings)) {
       this.load.image(key, `assets/furniture/${key}.webp`);
     }
   }

@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 import { getItem } from "../data/items";
 import type { Quest } from "../data/quests";
-import { questNeeds } from "../systems/questSystem";
+import { currentQuest, questNeeds } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 
 const FONT = "Georgia, serif";
@@ -9,31 +9,37 @@ const SHELF = { x: 360, y: 352, width: 540, height: 400 };
 const CARD = { x: 44, y: 580, width: 632, height: 116 };
 const BUTTON = { x: 584, y: 638, width: 152, height: 72 };
 const SPARK = "spark";
+/** How long the finished message stays before the next quest, in ms. */
+const NEXT_QUEST_DELAY = 2200;
 
-/** The furniture being repaired and the card that lists what it needs. */
+/** The furniture being worked on and the card that lists what it needs. */
 export class RepairView {
   private scene: Phaser.Scene;
-  private quest: Quest;
+  /** Stays on a finished quest until its message has been shown. */
+  quest: Quest;
+  private state: GameState;
   private onRepair: () => void;
   private shelf: Phaser.GameObjects.Image;
   private card: Phaser.GameObjects.Container | null = null;
 
   constructor(
     scene: Phaser.Scene,
-    quest: Quest,
     state: GameState,
     onRepair: () => void,
   ) {
     this.scene = scene;
-    this.quest = quest;
+    this.state = state;
+    this.quest = currentQuest(state.completedQuests);
     this.onRepair = onRepair;
-    const done = state.completedQuests.includes(quest.id);
-    this.shelf = this.addShelf(done ? quest.after : quest.before);
+    const { id, before, after } = this.quest;
+    const done = state.completedQuests.includes(id);
+    this.shelf = this.addShelf(done ? after : before);
     this.refresh(state);
   }
 
   /** Redraws the card to match the board. */
   refresh(state: GameState) {
+    this.state = state;
     this.card?.destroy();
     const { x, y, width, height } = CARD;
     const paper = this.scene.add.graphics();
@@ -70,7 +76,7 @@ export class RepairView {
     this.addButton(needs.every(({ have, count }) => have === count));
   }
 
-  /** Brings the used pieces to the shelf, then reveals the repaired one. */
+  /** Brings the used pieces to the shelf, then reveals its new drawing. */
   playRepair(pieces: Phaser.GameObjects.Container[]) {
     const { tweens } = this.scene;
     pieces.forEach((piece, index) => {
@@ -100,15 +106,19 @@ export class RepairView {
   }
 
   private reveal() {
-    const broken = this.shelf.setAngle(0);
+    const old = this.shelf.setAngle(0);
     this.shelf = this.addShelf(this.quest.after).setAlpha(0);
     this.scene.tweens.add({
       targets: this.shelf,
       alpha: 1,
       duration: 350,
-      onComplete: () => broken.destroy(),
+      onComplete: () => old.destroy(),
     });
     this.sparkle();
+    this.scene.time.delayedCall(NEXT_QUEST_DELAY, () => {
+      this.quest = currentQuest(this.state.completedQuests);
+      this.refresh(this.state);
+    });
   }
 
   private sparkle() {
@@ -139,7 +149,7 @@ export class RepairView {
     shape.fillStyle(ready ? 0x8c3447 : 0xd8d0bf);
     shape.fillRoundedRect(x - width / 2, y - height / 2, width, height, 16);
     const colour = ready ? "#fffaef" : "#6f6a5e";
-    const label = this.text(x, y, "Repair", 27, colour).setOrigin(0.5);
+    const label = this.text(x, y, this.quest.action, 27, colour).setOrigin(0.5);
     this.card?.add([shape, label]);
     if (!ready) return;
 

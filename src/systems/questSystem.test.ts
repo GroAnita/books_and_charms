@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { getItem } from "../data/items";
-import { quests, repairShelf } from "../data/quests";
-import { completeQuest, questNeeds } from "./questSystem";
+import { fillShelf, quests, repairShelf } from "../data/quests";
+import { completeQuest, currentQuest, questNeeds } from "./questSystem";
 
 const ready = {
   board: ["plank", "twig", "hammer", "plank", "plank", null],
   completedQuests: [],
 };
+
+describe("currentQuest", () => {
+  it("moves on as quests are finished and stays on the last one", () => {
+    expect(currentQuest([])).toBe(repairShelf);
+    expect(currentQuest([repairShelf.id])).toBe(fillShelf);
+    expect(currentQuest([repairShelf.id, fillShelf.id])).toBe(fillShelf);
+  });
+});
 
 describe("questNeeds", () => {
   it("counts materials on the board, up to the amount needed", () => {
@@ -38,6 +46,11 @@ describe("completeQuest", () => {
     expect(completeQuest(state, repairShelf)).toBeNull();
     expect(state.board).toEqual(["plank", "hammer"]);
   });
+});
+
+it("starts each quest with the drawing the one before it ended on", () => {
+  const starts = quests.slice(1).map(({ before }) => before);
+  expect(starts).toEqual(quests.slice(0, -1).map(({ after }) => after));
 });
 
 it("only has quests that ask for known items", () => {

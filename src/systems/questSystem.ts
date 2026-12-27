@@ -1,4 +1,4 @@
-import type { Quest } from "../data/quests";
+import { quests, type Quest } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import type { Board } from "./mergeSystem";
 
@@ -6,6 +6,14 @@ export interface Need {
   itemId: string;
   have: number;
   count: number;
+}
+
+/** The first unfinished quest, or the last one when all are done. */
+export function currentQuest(completedQuests: string[]): Quest {
+  return (
+    quests.find(({ id }) => !completedQuests.includes(id)) ??
+    quests[quests.length - 1]
+  );
 }
 
 /** How much of each material is on the board, up to the amount needed. */

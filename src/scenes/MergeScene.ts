@@ -1,6 +1,5 @@
 import * as Phaser from "phaser";
 import { getItem } from "../data/items";
-import { repairShelf } from "../data/quests";
 import { saveGame } from "../services/saveGame";
 import { produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
@@ -53,9 +52,7 @@ export class MergeScene extends Phaser.Scene {
 
   create() {
     this.drawRoom();
-    this.repairView = new RepairView(this, repairShelf, this.state, () =>
-      this.repair(),
-    );
+    this.repairView = new RepairView(this, this.state, () => this.repair());
     this.drawBoard();
     this.pieces = this.state.board.map((id, cell) =>
       id ? this.createPiece(id, cell) : null,
@@ -80,7 +77,7 @@ export class MergeScene extends Phaser.Scene {
   }
 
   private repair() {
-    const result = completeQuest(this.state, repairShelf);
+    const result = completeQuest(this.state, this.repairView.quest);
     if (!result) return;
     const used = result.usedCells.flatMap((cell) => this.pieces[cell] ?? []);
     for (const cell of result.usedCells) this.pieces[cell] = null;
