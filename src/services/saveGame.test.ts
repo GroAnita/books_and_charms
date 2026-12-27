@@ -23,6 +23,16 @@ describe("parseGameState", () => {
     expect(parseGameState({ board })?.board).toEqual(expected);
   });
 
+  it("adds a generator that is newer than the save", () => {
+    const board = startingBoard.map((id) => (id === "inkwell" ? null : id));
+    expect(parseGameState({ board })?.board).toEqual(startingBoard);
+  });
+
+  it("keeps a full board as it was when a generator is missing", () => {
+    const board = Array(startingBoard.length).fill("twig");
+    expect(parseGameState({ board })?.board).toEqual(board);
+  });
+
   it.each([
     ["no save", undefined],
     ["a missing board", {}],

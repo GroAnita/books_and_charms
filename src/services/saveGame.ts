@@ -1,5 +1,5 @@
-import { isItemId } from "../data/items";
-import { COLUMNS, ROWS } from "../systems/mergeSystem";
+import { generatorIds, isItemId } from "../data/items";
+import { COLUMNS, ROWS, type Board } from "../systems/mergeSystem";
 import type { GameState } from "../types/GameState";
 
 const DATABASE = "chapters-and-charms";
@@ -70,9 +70,24 @@ export function parseGameState(saved: unknown): GameState | null {
   // Saves made before quests existed have no list.
   const quests = "completedQuests" in saved ? saved.completedQuests : [];
   return {
-    board: board.map((id) => (isItemId(id) ? id : null)),
+    board: addMissingGenerators(
+      board.map((id) => (isItemId(id) ? id : null)),
+    ),
     completedQuests: Array.isArray(quests)
       ? quests.filter((id) => typeof id === "string")
       : [],
   };
+}
+
+/**
+ * Gives older saves any generator added to the game since. When the board is
+ * full it waits until a later visit finds room.
+ */
+function addMissingGenerators(board: Board): Board {
+  const next = [...board];
+  for (const id of generatorIds) {
+    const cell = next.lastIndexOf(null);
+    if (!next.includes(id) && cell !== -1) next[cell] = id;
+  }
+  return next;
 }

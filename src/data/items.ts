@@ -26,6 +26,7 @@ const chains: { id: string; name: string }[][] = [
 const generators: { id: string; name: string; produces: string }[] = [
   { id: "toolbox", name: "Toolbox", produces: "mallet" },
   { id: "wood-basket", name: "Wood basket", produces: "twig" },
+  { id: "inkwell", name: "Inkwell", produces: "page" },
 ];
 
 const imagePath = (id: string) => `assets/merge-items/${id}.webp`;
@@ -49,6 +50,8 @@ export const items: MergeItem[] = [
     mergesInto: null,
   })),
 ];
+
+export const generatorIds = generators.map(({ id }) => id);
 
 const itemsById = new Map(items.map((item) => [item.id, item]));
 
