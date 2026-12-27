@@ -8,8 +8,13 @@ A cosy merge game set in a bookshop. Built with Phaser 4, TypeScript and Vite.
 | --------------- | ------------------------------------ |
 | `npm install`   | Install dependencies (first time)    |
 | `npm run dev`   | Run the game locally                 |
-| `npm test`      | Test the merge rules                 |
+| `npm test`      | Test the game rules                  |
 | `npm run build` | Type-check and build into `dist/`    |
+
+## Saving
+
+The board saves in your browser after every move. To start over while
+developing, open http://localhost:5173/?reset.
 
 ## Adding merge artwork
 

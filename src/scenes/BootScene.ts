@@ -1,7 +1,10 @@
 import * as Phaser from "phaser";
 import { items } from "../data/items";
+import { startingBoard } from "../data/startingBoard";
+import { clearGame, loadGame } from "../services/saveGame";
+import type { GameState } from "../types/GameState";
 
-/** Loads artwork. Items without a file yet get a placeholder in MergeScene. */
+/** Loads artwork and the saved game. Items without a file yet get a placeholder in MergeScene. */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super("BootScene");
@@ -11,7 +14,19 @@ export class BootScene extends Phaser.Scene {
     for (const item of items) this.load.image(item.id, item.image);
   }
 
-  create() {
-    this.scene.start("MergeScene");
+  async create() {
+    if (import.meta.env.DEV) await resetIfAsked();
+    const state: GameState = (await loadGame()) ?? { board: startingBoard };
+    this.scene.start("MergeScene", state);
   }
+}
+
+/** While developing, opening the game with ?reset starts a new game. */
+async function resetIfAsked() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("reset")) return;
+  await clearGame();
+  // Drop ?reset from the address so the next refresh keeps the new game.
+  url.searchParams.delete("reset");
+  window.history.replaceState(null, "", url);
 }

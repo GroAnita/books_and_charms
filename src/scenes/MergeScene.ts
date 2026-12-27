@@ -1,8 +1,9 @@
 import * as Phaser from "phaser";
 import { getItem } from "../data/items";
-import { startingBoard } from "../data/startingBoard";
+import { saveGame } from "../services/saveGame";
 import { produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
+import type { GameState } from "../types/GameState";
 
 const CELL = 108;
 const PIECE = 96;
@@ -24,45 +25,62 @@ export class MergeScene extends Phaser.Scene {
   private board: Board = [];
   /** The piece drawn in each cell, kept in step with `board`. */
   private pieces: (Piece | null)[] = [];
-  /** The piece being pressed, until it is released or becomes a drag. */
-  private pressed: Piece | null = null;
+  /** True until the current press has moved far enough to be a drag. */
+  private isTap = false;
 
   constructor() {
     super("MergeScene");
   }
 
+  init(state: GameState) {
+    this.board = [...state.board];
+  }
+
   create() {
-    this.board = [...startingBoard];
     this.drawRoomPlaceholder();
     this.drawBoard();
     this.pieces = this.board.map((id, cell) =>
       id ? this.createPiece(id, cell) : null,
     );
-    this.input.dragDistanceThreshold = TAP_DISTANCE;
+    // Phaser's own dragDistanceThreshold makes pieces trail behind a quick drag,
+    // so every press starts a drag and onDragEnd decides whether it was a tap.
     this.input.on("dragstart", this.onDragStart, this);
     this.input.on("drag", this.onDrag, this);
     this.input.on("dragend", this.onDragEnd, this);
   }
 
+  private updateBoard(board: Board) {
+    this.board = board;
+    void saveGame({ board });
+  }
+
   private onDragStart(_pointer: Phaser.Input.Pointer, piece: Piece) {
-    this.pressed = null;
+    this.isTap = true;
     this.tweens.killTweensOf(piece);
     this.children.bringToTop(piece);
     piece.setScale(1.12).setAngle(0);
   }
 
   private onDrag(
-    _pointer: Phaser.Input.Pointer,
+    pointer: Phaser.Input.Pointer,
     piece: Piece,
     x: number,
     y: number,
   ) {
+    if (pointer.getDistance() > TAP_DISTANCE) this.isTap = false;
     piece.setPosition(x, y);
   }
 
   private onDragEnd(_pointer: Phaser.Input.Pointer, piece: Piece) {
     piece.setScale(1);
     const from = this.pieces.indexOf(piece);
+    if (this.isTap) {
+      const { x, y } = this.cellCentre(from);
+      piece.setPosition(x, y);
+      this.onTap(piece, from);
+      return;
+    }
+
     const to = this.cellAt(piece.x, piece.y);
     const result = dropPiece(this.board, from, to);
 
@@ -71,7 +89,7 @@ export class MergeScene extends Phaser.Scene {
       return;
     }
 
-    this.board = result.board;
+    this.updateBoard(result.board);
     this.pieces[from] = null;
 
     if (result.kind === "moved") {
@@ -96,8 +114,7 @@ export class MergeScene extends Phaser.Scene {
     });
   }
 
-  private onTap(piece: Piece) {
-    const from = this.pieces.indexOf(piece);
+  private onTap(piece: Piece, from: number) {
     const id = this.board[from];
     if (!id || !getItem(id).produces) return;
 
@@ -107,7 +124,7 @@ export class MergeScene extends Phaser.Scene {
       return;
     }
 
-    this.board = result.board;
+    this.updateBoard(result.board);
     const made = this.createPiece(result.itemId, from);
     this.pieces[result.cell] = made;
     made.setScale(0.4);
@@ -122,7 +139,6 @@ export class MergeScene extends Phaser.Scene {
 
   /** Shows that a tap was noticed but the board has no room. */
   private wobble(piece: Piece) {
-    if (this.tweens.isTweening(piece)) return;
     this.tweens.add({
       targets: piece,
       angle: { from: -6, to: 6 },
@@ -169,13 +185,6 @@ export class MergeScene extends Phaser.Scene {
     }
     piece.setSize(PIECE, PIECE);
     piece.setInteractive({ draggable: true, useHandCursor: true });
-    piece.on("pointerdown", () => {
-      this.pressed = piece;
-    });
-    piece.on("pointerup", () => {
-      if (this.pressed === piece) this.onTap(piece);
-      this.pressed = null;
-    });
     return piece;
   }
 

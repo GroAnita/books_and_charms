@@ -50,6 +50,10 @@ export const items: MergeItem[] = [
 
 const itemsById = new Map(items.map((item) => [item.id, item]));
 
+export function isItemId(id: unknown): id is string {
+  return typeof id === "string" && itemsById.has(id);
+}
+
 export function getItem(id: string): MergeItem {
   const item = itemsById.get(id);
   if (!item) throw new Error(`Unknown item: ${id}`);
