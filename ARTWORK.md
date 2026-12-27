@@ -32,7 +32,7 @@ Tap a generator on the board and it makes a new item.
 | ------- | ------ | -------------- | ----- |
 | Toolbox | Mallet | `toolbox.webp` | [x]   |
 | Wood basket | Twig | `wood-basket.webp` | [x] |
-| Inkwell | Page | `inkwell.webp` | [ ] |
+| Inkwell | Page | `inkwell.webp` | [x] |
 
 ## Books
 
