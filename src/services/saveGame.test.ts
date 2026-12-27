@@ -1,18 +1,32 @@
 import { describe, expect, it } from "vitest";
 import { startingBoard } from "../data/startingBoard";
+import { newCard, newGame } from "../systems/bingoSystem";
 import { parseGameState } from "./saveGame";
 
 describe("parseGameState", () => {
   it("keeps a valid save as it was", () => {
-    const state = { board: startingBoard, completedQuests: ["a-quest"] };
+    const card = newCard();
+    card[0] = { challengeId: "cat", read: true, title: "Emma" };
+    const state = {
+      board: startingBoard,
+      completedQuests: ["a-quest"],
+      card,
+      finishedCards: [card],
+    };
     expect(parseGameState(state)).toEqual(state);
   });
 
-  it("loads a save from before quests existed", () => {
-    expect(parseGameState({ board: startingBoard })).toEqual({
-      board: startingBoard,
-      completedQuests: [],
-    });
+  it("loads a save from before quests and bingo existed", () => {
+    expect(parseGameState({ board: startingBoard })).toEqual(
+      newGame(startingBoard),
+    );
+  });
+
+  it("locks a square again when its challenge no longer exists", () => {
+    const card = newCard();
+    card[0] = { challengeId: "renamed", read: true, title: "" };
+    const saved = { board: startingBoard, card };
+    expect(parseGameState(saved)?.card).toEqual(newCard());
   });
 
   it("empties cells whose item no longer exists", () => {

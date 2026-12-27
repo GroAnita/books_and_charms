@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 import { getItem } from "../data/items";
 import type { Quest } from "../data/quests";
-import { currentQuest, questNeeds } from "../systems/questSystem";
+import { currentQuest, isShelfFull, questNeeds } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 
 const FONT = "Georgia, serif";
@@ -19,6 +19,10 @@ export class RepairView {
   quest: Quest;
   private state: GameState;
   private onRepair: () => void;
+  /** Called when the shelf is full and it is time for a reading challenge. */
+  private onShelfFull: () => void;
+  /** True while a finished quest is being shown. */
+  private celebrating = false;
   private shelf: Phaser.GameObjects.Image;
   private card: Phaser.GameObjects.Container | null = null;
 
@@ -26,11 +30,13 @@ export class RepairView {
     scene: Phaser.Scene,
     state: GameState,
     onRepair: () => void,
+    onShelfFull: () => void,
   ) {
     this.scene = scene;
     this.state = state;
     this.quest = currentQuest(state.completedQuests);
     this.onRepair = onRepair;
+    this.onShelfFull = onShelfFull;
     const { id, before, after } = this.quest;
     const done = state.completedQuests.includes(id);
     this.shelf = this.addShelf(done ? after : before);
@@ -48,8 +54,12 @@ export class RepairView {
     this.card = this.scene.add.container(0, 0, [paper]);
 
     if (state.completedQuests.includes(this.quest.id)) {
+      const showButton = !this.celebrating && isShelfFull(state.completedQuests);
       const text = this.text(360, y + height / 2, this.quest.doneText, 30);
-      this.card.add(text.setOrigin(0.5));
+      text.setOrigin(0.5);
+      if (showButton) text.setFontSize(27).setOrigin(0, 0.5).setX(x + 24);
+      this.card.add(text);
+      if (showButton) this.addButton("Challenge", true, this.onShelfFull);
       return;
     }
 
@@ -73,11 +83,13 @@ export class RepairView {
       this.card.add(label);
       left += label.width + 28;
     }
-    this.addButton(needs.every(({ have, count }) => have === count));
+    const ready = needs.every(({ have, count }) => have === count);
+    this.addButton(this.quest.action, ready, this.onRepair);
   }
 
   /** Brings the used pieces to the shelf, then reveals its new drawing. */
   playRepair(pieces: Phaser.GameObjects.Container[]) {
+    this.celebrating = true;
     const { tweens } = this.scene;
     pieces.forEach((piece, index) => {
       piece.disableInteractive();
@@ -105,19 +117,32 @@ export class RepairView {
     });
   }
 
-  private reveal() {
+  /** Swaps the full shelf for a new broken one. */
+  startNewShelf(state: GameState) {
+    this.quest = currentQuest(state.completedQuests);
+    this.fadeTo(this.quest.before);
+    this.refresh(state);
+  }
+
+  private fadeTo(key: string) {
     const old = this.shelf.setAngle(0);
-    this.shelf = this.addShelf(this.quest.after).setAlpha(0);
+    this.shelf = this.addShelf(key).setAlpha(0);
     this.scene.tweens.add({
       targets: this.shelf,
       alpha: 1,
       duration: 350,
       onComplete: () => old.destroy(),
     });
+  }
+
+  private reveal() {
+    this.fadeTo(this.quest.after);
     this.sparkle();
     this.scene.time.delayedCall(NEXT_QUEST_DELAY, () => {
       this.quest = currentQuest(this.state.completedQuests);
+      this.celebrating = false;
       this.refresh(this.state);
+      if (isShelfFull(this.state.completedQuests)) this.onShelfFull();
     });
   }
 
@@ -143,20 +168,20 @@ export class RepairView {
     return this.scene.add.image(x, y, key).setDisplaySize(width, height);
   }
 
-  private addButton(ready: boolean) {
+  private addButton(action: string, ready: boolean, onPress: () => void) {
     const { x, y, width, height } = BUTTON;
     const shape = this.scene.add.graphics();
     shape.fillStyle(ready ? 0x8c3447 : 0xd8d0bf);
     shape.fillRoundedRect(x - width / 2, y - height / 2, width, height, 16);
     const colour = ready ? "#fffaef" : "#6f6a5e";
-    const label = this.text(x, y, this.quest.action, 27, colour).setOrigin(0.5);
+    const label = this.text(x, y, action, 27, colour).setOrigin(0.5);
     this.card?.add([shape, label]);
     if (!ready) return;
 
     // Reacts to the press, so a piece dropped here cannot start the repair.
     const zone = this.scene.add.zone(x, y, width, height);
     zone.setInteractive({ useHandCursor: true });
-    zone.on("pointerdown", this.onRepair);
+    zone.on("pointerdown", onPress);
     this.card?.add(zone);
   }
 

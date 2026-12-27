@@ -1,4 +1,6 @@
+import { findChallenge } from "../data/challenges";
 import { generatorIds, isItemId } from "../data/items";
+import { newCard, type Card, type Square } from "../systems/bingoSystem";
 import { COLUMNS, ROWS, type Board } from "../systems/mergeSystem";
 import type { GameState } from "../types/GameState";
 
@@ -67,8 +69,10 @@ export function parseGameState(saved: unknown): GameState | null {
   if (typeof saved !== "object" || saved === null) return null;
   const board = "board" in saved ? saved.board : null;
   if (!Array.isArray(board) || board.length !== COLUMNS * ROWS) return null;
-  // Saves made before quests existed have no list.
+  // Older saves were made before some of these existed.
   const quests = "completedQuests" in saved ? saved.completedQuests : [];
+  const card = "card" in saved ? parseCard(saved.card) : null;
+  const finished = "finishedCards" in saved ? saved.finishedCards : [];
   return {
     board: addMissingGenerators(
       board.map((id) => (isItemId(id) ? id : null)),
@@ -76,6 +80,30 @@ export function parseGameState(saved: unknown): GameState | null {
     completedQuests: Array.isArray(quests)
       ? quests.filter((id) => typeof id === "string")
       : [],
+    card: card ?? newCard(),
+    finishedCards: Array.isArray(finished)
+      ? finished.map(parseCard).filter((entry) => entry !== null)
+      : [],
+  };
+}
+
+/** Returns null for anything that is not a card. */
+function parseCard(saved: unknown): Card | null {
+  if (!Array.isArray(saved) || saved.length !== newCard().length) return null;
+  return saved.map(parseSquare);
+}
+
+/** A square whose challenge no longer exists is locked again. */
+function parseSquare(saved: unknown): Square | null {
+  if (typeof saved !== "object" || saved === null) return null;
+  const { challengeId, read, title } = saved as Partial<Square>;
+  if (typeof challengeId !== "string" || !findChallenge(challengeId)) {
+    return null;
+  }
+  return {
+    challengeId,
+    read: read === true,
+    title: typeof title === "string" ? title : "",
   };
 }
 

@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { getItem } from "../data/items";
 import { fillShelf, quests, repairShelf } from "../data/quests";
+import { newGame } from "./bingoSystem";
 import { completeQuest, currentQuest, questNeeds } from "./questSystem";
 
-const ready = {
-  board: ["plank", "twig", "hammer", "plank", "plank", null],
-  completedQuests: [],
-};
+const ready = newGame(["plank", "twig", "hammer", "plank", "plank", null]);
 
 describe("currentQuest", () => {
   it("moves on as quests are finished and stays on the last one", () => {
@@ -29,6 +27,7 @@ describe("completeQuest", () => {
   it("takes only the materials it needs and marks the quest done", () => {
     expect(completeQuest(ready, repairShelf)).toEqual({
       state: {
+        ...ready,
         board: [null, "twig", null, null, "plank", null],
         completedQuests: ["repair-bookshelf"],
       },
@@ -42,7 +41,7 @@ describe("completeQuest", () => {
   });
 
   it("takes nothing when a material is missing", () => {
-    const state = { board: ["plank", "hammer"], completedQuests: [] };
+    const state = newGame(["plank", "hammer"]);
     expect(completeQuest(state, repairShelf)).toBeNull();
     expect(state.board).toEqual(["plank", "hammer"]);
   });

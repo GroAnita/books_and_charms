@@ -16,6 +16,15 @@ A cosy merge game set in a bookshop. Built with Phaser 4, TypeScript and Vite.
 The board saves in your browser after every move. To start over while
 developing, open http://localhost:5173/?reset.
 
+## Reading bingo
+
+Filling a bookshelf offers a reading challenge, which opens a square on a 3 × 3
+bingo card. Then a new broken shelf arrives. Players mark books as read
+themselves, and never need to read one to keep playing.
+
+Add challenges in `src/data/challenges.ts`. Saved cards use each challenge's
+`id`, so do not change it later.
+
 ## Adding merge artwork
 
 Save each piece as a square, transparent WebP in `public/assets/merge-items/`,
