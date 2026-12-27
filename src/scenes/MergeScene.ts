@@ -21,6 +21,15 @@ const TAP_DISTANCE = 10;
 /** Placeholder colours for levels 1 to 5. */
 const LEVEL_COLOURS = [0xe8d3a8, 0xd9a566, 0xc77b58, 0x9c4055, 0x6b3a5e];
 const GENERATOR_COLOUR = 0x8fb58a;
+const READY_ICON = "ready-icon";
+const PULSE = "pulse";
+const TAP_SPARK = "tap-spark";
+/** Where the golden stars twinkle on a generator, and how big they are. */
+const SPARKLES = [
+  { x: 36, y: -38, size: 19 },
+  { x: -39, y: -30, size: 12 },
+  { x: 38, y: 34, size: 13 },
+];
 
 type Piece = Phaser.GameObjects.Container;
 
@@ -31,6 +40,8 @@ export class MergeScene extends Phaser.Scene {
   private pieces: (Piece | null)[] = [];
   /** True until the current press has moved far enough to be a drag. */
   private isTap = false;
+  /** Generators are ready while the board has room for a new item. */
+  private generatorsReady = true;
 
   constructor() {
     super("MergeScene");
@@ -49,6 +60,7 @@ export class MergeScene extends Phaser.Scene {
     this.pieces = this.state.board.map((id, cell) =>
       id ? this.createPiece(id, cell) : null,
     );
+    this.refreshGenerators();
     // Phaser's own dragDistanceThreshold makes pieces trail behind a quick drag,
     // so every press starts a drag and onDragEnd decides whether it was a tap.
     this.input.on("dragstart", this.onDragStart, this);
@@ -64,6 +76,7 @@ export class MergeScene extends Phaser.Scene {
     this.state = state;
     void saveGame(state);
     this.repairView.refresh(state);
+    this.refreshGenerators();
   }
 
   private repair() {
@@ -146,6 +159,7 @@ export class MergeScene extends Phaser.Scene {
     }
 
     this.updateBoard(result.board);
+    this.burst(piece);
     const made = this.createPiece(result.itemId, from);
     this.pieces[result.cell] = made;
     made.setScale(0.4);
@@ -206,7 +220,103 @@ export class MergeScene extends Phaser.Scene {
     }
     piece.setSize(PIECE, PIECE);
     piece.setInteractive({ draggable: true, useHandCursor: true });
+    if (getItem(id).produces) this.addReadyIcon(piece);
     return piece;
+  }
+
+  /** Gives a generator golden stars that float while it is ready. */
+  private addReadyIcon(piece: Piece) {
+    // The pulse scales an inner container, as dragging scales the piece itself.
+    const drawing = [...piece.list];
+    piece.removeAll();
+    const pulse = this.add.container(0, 0, drawing).setName(PULSE);
+    const stars = SPARKLES.map(({ x, y, size }, index) => {
+      const star = this.createStar(size).setPosition(x, y).setScale(0.35);
+      this.tweens.add({
+        targets: star,
+        scale: 1,
+        angle: 45,
+        duration: 650,
+        delay: index * 350,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+      return star;
+    });
+    const icon = this.add.container(0, 3, stars).setName(READY_ICON);
+    piece.add([pulse, icon]);
+    this.tweens.add({
+      targets: icon,
+      y: -5,
+      duration: 900,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+    this.startPulse(pulse);
+  }
+
+  private startPulse(pulse: Piece) {
+    this.tweens.add({
+      targets: pulse,
+      scale: 1.08,
+      duration: 700,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+  }
+
+  /** Hides the floating stars when the board fills up, and brings them back. */
+  private refreshGenerators() {
+    const ready = this.state.board.includes(null);
+    if (ready === this.generatorsReady) return;
+    this.generatorsReady = ready;
+    for (const piece of this.pieces) {
+      const icon = piece?.getByName(READY_ICON);
+      const pulse = piece?.getByName(PULSE) as Piece | null | undefined;
+      if (!icon || !pulse) continue;
+      this.tweens.add({ targets: icon, alpha: ready ? 1 : 0, duration: 250 });
+      this.tweens.killTweensOf(pulse);
+      if (ready) this.startPulse(pulse);
+      else this.tweens.add({ targets: pulse, scale: 1, duration: 250 });
+    }
+  }
+
+  /** Releases tiny golden sparkles from a tapped generator. */
+  private burst({ x, y }: Piece) {
+    if (!this.textures.exists(TAP_SPARK)) {
+      const star = this.createStar(10, 10);
+      star.generateTexture(TAP_SPARK, 20, 20).destroy();
+    }
+    const sparks = this.add.particles(x, y, TAP_SPARK, {
+      speed: { min: 80, max: 200 },
+      scale: { start: 0.9, end: 0 },
+      rotate: { min: 0, max: 180 },
+      lifespan: 600,
+      gravityY: 120,
+      emitting: false,
+    });
+    sparks.explode(14);
+    this.time.delayedCall(700, () => sparks.destroy());
+  }
+
+  /** A four-pointed golden star with a pale centre. */
+  private createStar(size: number, centre = 0) {
+    const points = Array.from({ length: 8 }, (_, index) => {
+      const reach = index % 2 === 0 ? size : size * 0.3;
+      const angle = (index * Math.PI) / 4;
+      return new Phaser.Math.Vector2(
+        centre + Math.cos(angle) * reach,
+        centre + Math.sin(angle) * reach,
+      );
+    });
+    const star = this.add.graphics();
+    star.fillStyle(0xffd257).fillPoints(points, true);
+    star.lineStyle(1.5, 0x9a6a16).strokePoints(points, true);
+    star.fillStyle(0xfff6d0).fillCircle(centre, centre, size * 0.2);
+    return star;
   }
 
   private createPlaceholder(id: string) {
