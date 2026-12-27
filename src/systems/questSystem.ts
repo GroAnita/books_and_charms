@@ -1,5 +1,6 @@
 import { quests, type Quest } from "../data/quests";
 import type { GameState } from "../types/GameState";
+import { REWARDS, addEnergy } from "./energySystem";
 import type { Board } from "./mergeSystem";
 
 export interface Need {
@@ -30,7 +31,8 @@ export function questNeeds(board: Board, quest: Quest): Need[] {
 }
 
 /**
- * Finishes a quest and takes its materials off the board, once only.
+ * Finishes a quest and takes its materials off the board, once only. The quest
+ * that fills the shelf also gives energy.
  * Returns null when it is already done or something is missing.
  */
 export function completeQuest(
@@ -49,11 +51,15 @@ export function completeQuest(
       usedCells.push(cell);
     }
   }
+  const completedQuests = [...state.completedQuests, quest.id];
   return {
     state: {
       ...state,
       board,
-      completedQuests: [...state.completedQuests, quest.id],
+      completedQuests,
+      energy: isShelfFull(completedQuests)
+        ? addEnergy(state.energy, REWARDS.shelf)
+        : state.energy,
     },
     usedCells,
   };

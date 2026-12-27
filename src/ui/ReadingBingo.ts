@@ -2,6 +2,7 @@ import { findChallenge } from "../data/challenges";
 import {
   FREE_SQUARE,
   acceptChallenge,
+  claimRewards,
   countBingos,
   countRead,
   hasLockedSquare,
@@ -13,10 +14,10 @@ import {
   type Square,
 } from "../systems/bingoSystem";
 import type { GameState } from "../types/GameState";
-
-const drawing = (name: string) => `assets/ui/${name}.webp`;
+import { button, cat, element, icon, type Parchment } from "./Parchment";
 
 interface Options {
+  parchment: Parchment;
   getState: () => GameState;
   setState: (state: GameState) => void;
   /** Called after the finished shelf is replaced by a broken one. */
@@ -26,17 +27,9 @@ interface Options {
 /** The reading challenge and bingo card, shown on top of the game. */
 export class ReadingBingo {
   private options: Options;
-  private dialog = document.createElement("dialog");
 
   constructor(options: Options) {
     this.options = options;
-    this.dialog.className = "parchment";
-    this.dialog.setAttribute("aria-labelledby", "parchment-title");
-    document.body.append(this.dialog);
-    // Fetch the drawings early, so the first popup does not appear without them.
-    for (const name of ["parchment", "ribbon", "cat-books"]) {
-      new Image().src = drawing(name);
-    }
   }
 
   /** Offers a challenge for the shelf that was just filled. */
@@ -50,7 +43,7 @@ export class ReadingBingo {
     const id = suggestChallenge(card, previous);
     const challenge = findChallenge(id);
     if (!challenge) return;
-    this.show(
+    this.options.parchment.show(
       "Shelf completed!",
       element("p", {}, "Time for a new reading challenge."),
       element(
@@ -74,7 +67,7 @@ export class ReadingBingo {
       grid.append(cell);
     });
     const progress = `${countRead(card)} of 8 books read`;
-    this.show(
+    this.options.parchment.show(
       "Reading Bingo",
       element("p", {}, message),
       grid,
@@ -145,7 +138,7 @@ export class ReadingBingo {
       event.preventDefault();
       this.markRead(index, true, title.value);
     });
-    this.show(
+    this.options.parchment.show(
       "My reading",
       element(
         "div",
@@ -169,18 +162,23 @@ export class ReadingBingo {
 
   private markRead(index: number, read: boolean, title: string) {
     const before = this.options.getState();
-    const after = setRead(before, index, read, title);
+    const { state: after, gained } = claimRewards(
+      setRead(before, index, read, title),
+    );
+    const reward = gained > 0 ? ` You earned ${gained} magic.` : "";
     this.options.setState(after);
 
     const gotBingo = countBingos(after.card) > countBingos(before.card);
     if (isCardDone(after.card) && !isCardDone(before.card)) {
-      this.showCard("Full card! You read all eight books!");
+      this.showCard(`Full card! You read all eight books!${reward}`);
     } else if (gotBingo) {
-      this.showCard("Bingo! You read three in a row!");
+      this.showCard(`Bingo! You read three in a row!${reward}`);
+    } else if (gained > 0) {
+      this.showCard(`Well done!${reward}`);
     } else {
       this.showCard();
     }
-    if (gotBingo) this.sparkle();
+    if (gotBingo) this.options.parchment.sparkle();
   }
 
   private accept(challengeId: string) {
@@ -195,7 +193,7 @@ export class ReadingBingo {
   }
 
   private showCardIsFull() {
-    this.show(
+    this.options.parchment.show(
       "Shelf completed!",
       element(
         "p",
@@ -205,7 +203,7 @@ export class ReadingBingo {
       button("Find another shelf", () => {
         this.options.setState(startNewShelf(this.options.getState()));
         this.options.onNewShelf();
-        this.dialog.close();
+        this.options.parchment.close();
       }),
       button("See my card", () => this.showCard(), "quiet"),
       cat(),
@@ -216,65 +214,6 @@ export class ReadingBingo {
     this.options.setState(startNewCard(this.options.getState()));
     this.showCard();
   }
-
-  private show(title: string, ...content: (Node | string)[]) {
-    const close = button("✕", () => this.dialog.close(), "close");
-    close.setAttribute("aria-label", "Close");
-    this.dialog.replaceChildren(
-      element("h2", { id: "parchment-title" }, title),
-      element(
-        "div",
-        { className: "sheet" },
-        element("div", { className: "content" }, ...content),
-      ),
-      close,
-    );
-    if (!this.dialog.open) this.dialog.showModal();
-  }
-
-  private sparkle() {
-    const stars = element("div", { className: "stars" });
-    stars.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 24; i++) {
-      const star = element("span", {}, "✦");
-      star.style.left = `${Math.random() * 100}%`;
-      star.style.top = `${Math.random() * 100}%`;
-      star.style.animationDelay = `${Math.random() * 700}ms`;
-      stars.append(star);
-    }
-    this.dialog.append(stars);
-    setTimeout(() => stars.remove(), 2200);
-  }
-}
-
-function element<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  properties: Partial<HTMLElementTagNameMap[K]>,
-  ...children: (Node | string)[]
-): HTMLElementTagNameMap[K] {
-  const node = Object.assign(document.createElement(tag), properties);
-  node.append(...children);
-  return node;
-}
-
-function button(label: string, onClick: () => void, className = "") {
-  const node = element("button", { type: "button", className }, label);
-  node.addEventListener("click", onClick);
-  return node;
-}
-
-function icon(symbol: string) {
-  const node = element("span", { className: "icon" }, symbol);
-  node.setAttribute("aria-hidden", "true");
-  return node;
-}
-
-function cat() {
-  return element("img", {
-    className: "cat",
-    src: drawing("cat-books"),
-    alt: "",
-  });
 }
 
 function capitalise(text: string) {

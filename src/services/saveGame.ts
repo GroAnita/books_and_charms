@@ -1,6 +1,7 @@
 import { findChallenge } from "../data/challenges";
 import { generatorIds, isItemId } from "../data/items";
 import { newCard, type Card, type Square } from "../systems/bingoSystem";
+import { fullEnergy, type Energy } from "../systems/energySystem";
 import { COLUMNS, ROWS, type Board } from "../systems/mergeSystem";
 import type { GameState } from "../types/GameState";
 
@@ -65,26 +66,45 @@ export async function clearGame(): Promise<void> {
  * Checks data read from storage. Items that no longer exist, for example after
  * a rename in items.ts, become empty cells so the rest of the board survives.
  */
-export function parseGameState(saved: unknown): GameState | null {
+export function parseGameState(
+  saved: unknown,
+  now = Date.now(),
+): GameState | null {
   if (typeof saved !== "object" || saved === null) return null;
   const board = "board" in saved ? saved.board : null;
   if (!Array.isArray(board) || board.length !== COLUMNS * ROWS) return null;
   // Older saves were made before some of these existed.
   const quests = "completedQuests" in saved ? saved.completedQuests : [];
   const card = "card" in saved ? parseCard(saved.card) : null;
+  const claimed = "claimedRewards" in saved ? saved.claimedRewards : [];
+  const energy = "energy" in saved ? parseEnergy(saved.energy) : null;
   const finished = "finishedCards" in saved ? saved.finishedCards : [];
   return {
     board: addMissingGenerators(
       board.map((id) => (isItemId(id) ? id : null)),
     ),
-    completedQuests: Array.isArray(quests)
-      ? quests.filter((id) => typeof id === "string")
-      : [],
+    completedQuests: stringsIn(quests),
+    claimedRewards: stringsIn(claimed),
     card: card ?? newCard(),
     finishedCards: Array.isArray(finished)
       ? finished.map(parseCard).filter((entry) => entry !== null)
       : [],
+    energy: energy ?? fullEnergy(now),
   };
+}
+
+function stringsIn(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((entry) => typeof entry === "string")
+    : [];
+}
+
+function parseEnergy(saved: unknown): Energy | null {
+  if (typeof saved !== "object" || saved === null) return null;
+  const { amount, since } = saved as Partial<Energy>;
+  const valid = Number.isInteger(amount) && Number.isFinite(since);
+  if (!valid || amount! < 0) return null;
+  return { amount: amount!, since: since! };
 }
 
 /** Returns null for anything that is not a card. */

@@ -2,11 +2,15 @@ import * as Phaser from "phaser";
 import { getItem } from "../data/items";
 import { saveGame } from "../services/saveGame";
 import { countRead } from "../systems/bingoSystem";
+import { refillEnergy, spendEnergy } from "../systems/energySystem";
 import { produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
 import { completeQuest, isShelfFull } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
+import { Parchment } from "../ui/Parchment";
 import { ReadingBingo } from "../ui/ReadingBingo";
+import { showMagicResting } from "../ui/magicResting";
+import { EnergyBar } from "./EnergyBar";
 import { RepairView } from "./RepairView";
 
 const CELL = 108;
@@ -40,12 +44,14 @@ export class MergeScene extends Phaser.Scene {
   private state!: GameState;
   private repairView!: RepairView;
   private readingBingo!: ReadingBingo;
+  private parchment!: Parchment;
+  private energyBar!: EnergyBar;
   private bingoLabel!: Phaser.GameObjects.Text;
   /** The piece drawn in each cell, kept in step with the board. */
   private pieces: (Piece | null)[] = [];
   /** True until the current press has moved far enough to be a drag. */
   private isTap = false;
-  /** Generators are ready while the board has room for a new item. */
+  /** Generators are ready while there is energy and room for a new item. */
   private generatorsReady = true;
 
   constructor() {
@@ -58,7 +64,10 @@ export class MergeScene extends Phaser.Scene {
 
   create() {
     this.drawRoom();
+    this.energyBar = new EnergyBar(this, this.state.energy);
+    this.parchment = new Parchment();
     this.readingBingo = new ReadingBingo({
+      parchment: this.parchment,
       getState: () => this.state,
       setState: (state) => this.updateState(state),
       onNewShelf: () => this.repairView.startNewShelf(this.state),
@@ -75,6 +84,12 @@ export class MergeScene extends Phaser.Scene {
       id ? this.createPiece(id, cell) : null,
     );
     this.refreshGenerators();
+    this.refill();
+    this.time.addEvent({
+      delay: 1000,
+      loop: true,
+      callback: () => this.refill(),
+    });
     if (isShelfFull(this.state.completedQuests)) {
       this.time.delayedCall(600, () => this.readingBingo.showChallenge());
     }
@@ -95,6 +110,17 @@ export class MergeScene extends Phaser.Scene {
     this.repairView.refresh(state);
     this.refreshGenerators();
     this.refreshBingoButton();
+    this.energyBar.refresh(state.energy);
+  }
+
+  /** Runs every second. The clock decides how much energy came back. */
+  private refill() {
+    const energy = refillEnergy(this.state.energy, Date.now());
+    if (energy.amount === this.state.energy.amount) {
+      this.energyBar.refresh(energy);
+    } else {
+      this.updateState({ ...this.state, energy });
+    }
   }
 
   private repair() {
@@ -176,7 +202,14 @@ export class MergeScene extends Phaser.Scene {
       return;
     }
 
-    this.updateBoard(result.board);
+    const energy = spendEnergy(this.state.energy, Date.now());
+    if (!energy) {
+      this.wobble(piece);
+      showMagicResting(this.parchment, () => this.state.energy);
+      return;
+    }
+
+    this.updateState({ ...this.state, board: result.board, energy });
     this.burst(piece);
     const made = this.createPiece(result.itemId, from);
     this.pieces[result.cell] = made;
@@ -190,7 +223,7 @@ export class MergeScene extends Phaser.Scene {
     });
   }
 
-  /** Shows that a tap was noticed but the board has no room. */
+  /** Shows that a tap was noticed but nothing can be made. */
   private wobble(piece: Piece) {
     this.tweens.add({
       targets: piece,
@@ -286,9 +319,10 @@ export class MergeScene extends Phaser.Scene {
     });
   }
 
-  /** Hides the floating stars when the board fills up, and brings them back. */
+  /** Hides the floating stars when nothing can be made, and brings them back. */
   private refreshGenerators() {
-    const ready = this.state.board.includes(null);
+    const { board, energy } = this.state;
+    const ready = board.includes(null) && energy.amount > 0;
     if (ready === this.generatorsReady) return;
     this.generatorsReady = ready;
     for (const piece of this.pieces) {
@@ -397,9 +431,9 @@ export class MergeScene extends Phaser.Scene {
 
   private drawRoom() {
     this.add
-      .text(360, 72, "Chapters & Charms", {
+      .text(360, 40, "Chapters & Charms", {
         fontFamily: FONT,
-        fontSize: 48,
+        fontSize: 42,
         color: "#fffaef",
       })
       .setOrigin(0.5);
