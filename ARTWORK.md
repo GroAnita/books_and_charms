@@ -39,7 +39,7 @@ Tap a generator on the board and it makes a new item.
 | 1     | Page       | `page.webp`       | [x]   |
 | 2     | Booklet    | `booklet.webp`    | [x]   |
 | 3     | Book       | `book.webp`       | [x]   |
-| 4     | Book stack | `book-stack.webp` | [ ]   |
+| 4     | Book stack | `book-stack.webp` | [x]   |
 
 ## Furniture
 
