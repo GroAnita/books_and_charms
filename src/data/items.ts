@@ -1,7 +1,7 @@
 import type { MergeItem } from "../types/MergeItem";
 
 /** Each chain runs from level 1 upwards: two of one item make the next. */
-const chains: { id: string; name: string }[][] = [
+const chains: { id: string; name: string; energy?: number }[][] = [
   [
     { id: "twig", name: "Twig" },
     { id: "log", name: "Log" },
@@ -20,6 +20,14 @@ const chains: { id: string; name: string }[][] = [
     { id: "book", name: "Book" },
     { id: "book-stack", name: "Book stack" },
   ],
+  // Each gives more than twice the one before, so merging always pays.
+  [
+    { id: "magic-spark", name: "Magic Spark", energy: 2 },
+    { id: "small-energy-potion", name: "Small Energy Potion", energy: 5 },
+    { id: "energy-flask", name: "Energy Flask", energy: 12 },
+    { id: "magical-elixir", name: "Magical Elixir", energy: 28 },
+    { id: "moonlight-potion", name: "Moonlight Potion", energy: 65 },
+  ],
 ];
 
 /** Pieces that stay on the board and make new items when tapped. */
@@ -32,9 +40,10 @@ const generators: { id: string; name: string; produces: string }[] = [
 const imagePath = (id: string) => `assets/merge-items/${id}.webp`;
 
 const chainItems: MergeItem[] = chains.flatMap((chain) =>
-  chain.map(({ id, name }, index) => ({
+  chain.map(({ id, name, energy }, index) => ({
     id,
     name,
+    energy,
     level: index + 1,
     image: imagePath(id),
     mergesInto: chain[index + 1]?.id ?? null,

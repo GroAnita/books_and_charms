@@ -44,6 +44,7 @@ export function newGame(
     claimedRewards: [],
     finishedCards: [],
     energy: fullEnergy(now),
+    lastGiftDay: null,
   };
 }
 

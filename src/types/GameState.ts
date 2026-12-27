@@ -14,4 +14,6 @@ export interface GameState {
   /** Cards with every book read, oldest first. */
   finishedCards: Card[];
   energy: Energy;
+  /** The day the last gift was opened, or null before the first one. */
+  lastGiftDay: string | null;
 }

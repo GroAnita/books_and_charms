@@ -14,6 +14,7 @@ describe("parseGameState", () => {
       claimedRewards: ["square-0"],
       finishedCards: [card],
       energy: { amount: 7, since: 1000 },
+      lastGiftDay: "2026-12-27",
     };
     expect(parseGameState(state)).toEqual(state);
   });

@@ -30,7 +30,7 @@ export function showMagicResting(
     element(
       "p",
       {},
-      "You can still merge and move pieces. Filling a shelf and reading books give you magic too.",
+      "You can still merge and move pieces. Your daily gift, full shelves and books you read give you magic too.",
     ),
     button("Return to the bookshop", () => parchment.close()),
     cat(),

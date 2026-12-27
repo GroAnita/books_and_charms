@@ -31,6 +31,9 @@ Each generator tap costs 1 energy. Merging is free. Energy starts at 100 and 1
 comes back every 3 minutes, also while the game is closed. The amounts and
 rewards are at the top of `src/systems/energySystem.ts`.
 
+The chest gives a few energy pieces once a day. Players tap a piece to use it, or
+merge two for more. The gifts are in `src/systems/giftSystem.ts`.
+
 ## Adding merge artwork
 
 Save each piece as a square, transparent WebP in `public/assets/merge-items/`,

@@ -43,6 +43,18 @@ Tap a generator on the board and it makes a new item.
 | 3     | Book       | `book.webp`       | [x]   |
 | 4     | Book stack | `book-stack.webp` | [x]   |
 
+## Energy
+
+These come from the daily gift. Tap one to use it.
+
+| Level | Item                | Energy | File name                  | Drawn |
+| ----- | ------------------- | ------ | -------------------------- | ----- |
+| 1     | Magic Spark         | +2     | `magic-spark.webp`         | [x]   |
+| 2     | Small Energy Potion | +5     | `small-energy-potion.webp` | [x]   |
+| 3     | Energy Flask        | +12    | `energy-flask.webp`        | [x]   |
+| 4     | Magical Elixir      | +28    | `magical-elixir.webp`      | [x]   |
+| 5     | Moonlight Potion    | +65    | `moonlight-potion.webp`    | [x]   |
+
 ## Furniture
 
 These go in `public/assets/furniture/`. The full-size originals are in
@@ -54,7 +66,7 @@ These go in `public/assets/furniture/`. The full-size originals are in
 | Repaired shelf | `fixedemptyshelf.png`  | `shelf-repaired.webp` | [x]   |
 | Full shelf     | `fullshelf.png`        | `shelf-full.webp`     | [x]   |
 
-## Reading bingo
+## Popups and daily gift
 
 These go in `public/assets/ui/`. The full-size originals are in `art/ui/`. Leave
 out all words, because the game writes them.
@@ -64,6 +76,7 @@ out all words, because the game writes them.
 | Empty, tall parchment       | `parchment.png` | `parchment.webp` | [x]   |
 | Purple ribbon with the moon | `ribbon.png`    | `ribbon.webp`    | [x]   |
 | Cat sleeping on books       | `cat-books.png` | `cat-books.webp` | [x]   |
+| Daily gift chest            | `gift-chest.png` | `gift-chest.webp` | [x]  |
 
 ## Format
 

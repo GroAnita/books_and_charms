@@ -8,11 +8,13 @@ import {
 const FONT = "Georgia, serif";
 const GOLD = 0xdfc078;
 const BAR = { x: 250, y: 78, width: 220, height: 42 };
-/** Smaller gains come from waiting, and are not worth pointing out. */
-const SMALLEST_REWARD = 5;
+/** A gain of one comes from waiting, and is not worth pointing out. */
+const SMALLEST_REWARD = 2;
 
 /** Shows the magic energy, and when the next one arrives. */
 export class EnergyBar {
+  /** Where used energy pieces fly to. */
+  readonly target = { x: BAR.x + 10, y: BAR.y + BAR.height / 2 };
   private scene: Phaser.Scene;
   private fill: Phaser.GameObjects.Graphics;
   private label: Phaser.GameObjects.Text;

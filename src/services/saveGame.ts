@@ -77,6 +77,7 @@ export function parseGameState(
   const quests = "completedQuests" in saved ? saved.completedQuests : [];
   const card = "card" in saved ? parseCard(saved.card) : null;
   const claimed = "claimedRewards" in saved ? saved.claimedRewards : [];
+  const giftDay = "lastGiftDay" in saved ? saved.lastGiftDay : null;
   const energy = "energy" in saved ? parseEnergy(saved.energy) : null;
   const finished = "finishedCards" in saved ? saved.finishedCards : [];
   return {
@@ -90,6 +91,7 @@ export function parseGameState(
       ? finished.map(parseCard).filter((entry) => entry !== null)
       : [],
     energy: energy ?? fullEnergy(now),
+    lastGiftDay: typeof giftDay === "string" ? giftDay : null,
   };
 }
 
