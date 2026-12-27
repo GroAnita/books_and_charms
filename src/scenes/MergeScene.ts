@@ -1,9 +1,12 @@
 import * as Phaser from "phaser";
 import { getItem } from "../data/items";
+import { repairShelf } from "../data/quests";
 import { saveGame } from "../services/saveGame";
 import { produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
+import { completeQuest } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
+import { RepairView } from "./RepairView";
 
 const CELL = 108;
 const PIECE = 96;
@@ -22,8 +25,9 @@ const GENERATOR_COLOUR = 0x8fb58a;
 type Piece = Phaser.GameObjects.Container;
 
 export class MergeScene extends Phaser.Scene {
-  private board: Board = [];
-  /** The piece drawn in each cell, kept in step with `board`. */
+  private state!: GameState;
+  private repairView!: RepairView;
+  /** The piece drawn in each cell, kept in step with the board. */
   private pieces: (Piece | null)[] = [];
   /** True until the current press has moved far enough to be a drag. */
   private isTap = false;
@@ -33,13 +37,16 @@ export class MergeScene extends Phaser.Scene {
   }
 
   init(state: GameState) {
-    this.board = [...state.board];
+    this.state = state;
   }
 
   create() {
-    this.drawRoomPlaceholder();
+    this.drawRoom();
+    this.repairView = new RepairView(this, repairShelf, this.state, () =>
+      this.repair(),
+    );
     this.drawBoard();
-    this.pieces = this.board.map((id, cell) =>
+    this.pieces = this.state.board.map((id, cell) =>
       id ? this.createPiece(id, cell) : null,
     );
     // Phaser's own dragDistanceThreshold makes pieces trail behind a quick drag,
@@ -50,8 +57,22 @@ export class MergeScene extends Phaser.Scene {
   }
 
   private updateBoard(board: Board) {
-    this.board = board;
-    void saveGame({ board });
+    this.updateState({ ...this.state, board });
+  }
+
+  private updateState(state: GameState) {
+    this.state = state;
+    void saveGame(state);
+    this.repairView.refresh(state);
+  }
+
+  private repair() {
+    const result = completeQuest(this.state, repairShelf);
+    if (!result) return;
+    const used = result.usedCells.flatMap((cell) => this.pieces[cell] ?? []);
+    for (const cell of result.usedCells) this.pieces[cell] = null;
+    this.updateState(result.state);
+    this.repairView.playRepair(used);
   }
 
   private onDragStart(_pointer: Phaser.Input.Pointer, piece: Piece) {
@@ -82,7 +103,7 @@ export class MergeScene extends Phaser.Scene {
     }
 
     const to = this.cellAt(piece.x, piece.y);
-    const result = dropPiece(this.board, from, to);
+    const result = dropPiece(this.state.board, from, to);
 
     if (result.kind === "rejected") {
       this.slideToCell(piece, from);
@@ -115,10 +136,10 @@ export class MergeScene extends Phaser.Scene {
   }
 
   private onTap(piece: Piece, from: number) {
-    const id = this.board[from];
+    const id = this.state.board[from];
     if (!id || !getItem(id).produces) return;
 
-    const result = produceItem(this.board, from);
+    const result = produceItem(this.state.board, from);
     if (!result) {
       this.wobble(piece);
       return;
@@ -224,7 +245,7 @@ export class MergeScene extends Phaser.Scene {
     }
   }
 
-  private drawRoomPlaceholder() {
+  private drawRoom() {
     this.add
       .text(360, 72, "Chapters & Charms", {
         fontFamily: FONT,
@@ -234,13 +255,5 @@ export class MergeScene extends Phaser.Scene {
       .setOrigin(0.5);
     const frame = this.add.graphics();
     frame.lineStyle(2, GOLD).strokeRoundedRect(24, 132, 672, 584, 20);
-    this.add
-      .text(360, 424, "The bookshop goes here", {
-        fontFamily: FONT,
-        fontSize: 28,
-        fontStyle: "italic",
-        color: "#dfc078",
-      })
-      .setOrigin(0.5);
   }
 }

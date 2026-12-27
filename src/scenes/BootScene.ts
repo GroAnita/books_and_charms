@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { items } from "../data/items";
+import { quests } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
 import { clearGame, loadGame } from "../services/saveGame";
 import type { GameState } from "../types/GameState";
@@ -12,11 +13,17 @@ export class BootScene extends Phaser.Scene {
 
   preload() {
     for (const item of items) this.load.image(item.id, item.image);
+    for (const key of quests.flatMap(({ before, after }) => [before, after])) {
+      this.load.image(key, `assets/furniture/${key}.webp`);
+    }
   }
 
   async create() {
     if (import.meta.env.DEV) await resetIfAsked();
-    const state: GameState = (await loadGame()) ?? { board: startingBoard };
+    const state: GameState = (await loadGame()) ?? {
+      board: startingBoard,
+      completedQuests: [],
+    };
     this.scene.start("MergeScene", state);
   }
 }

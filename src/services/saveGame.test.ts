@@ -3,9 +3,15 @@ import { startingBoard } from "../data/startingBoard";
 import { parseGameState } from "./saveGame";
 
 describe("parseGameState", () => {
-  it("keeps a valid board as it was", () => {
+  it("keeps a valid save as it was", () => {
+    const state = { board: startingBoard, completedQuests: ["a-quest"] };
+    expect(parseGameState(state)).toEqual(state);
+  });
+
+  it("loads a save from before quests existed", () => {
     expect(parseGameState({ board: startingBoard })).toEqual({
       board: startingBoard,
+      completedQuests: [],
     });
   });
 
@@ -14,7 +20,7 @@ describe("parseGameState", () => {
     board[0] = "renamed-item";
     const expected = [...startingBoard];
     expected[0] = null;
-    expect(parseGameState({ board })).toEqual({ board: expected });
+    expect(parseGameState({ board })?.board).toEqual(expected);
   });
 
   it.each([

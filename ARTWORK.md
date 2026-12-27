@@ -7,12 +7,12 @@ refresh the game. Two of one item merge into the next one in its chain.
 
 | Level | Item      | File name        | Drawn |
 | ----- | --------- | ---------------- | ----- |
-| 1     | Twig      | `twig.webp`      | [ ]   |
-| 2     | Plank     | `plank.webp`     | [ ]   |
+| 1     | Twig      | `twig.webp`      | [x]   |
+| 2     | Plank     | `plank.webp`     | [x]   |
 | 3     | Timber    | `timber.webp`    | [ ]   |
 | 4     | Bookshelf | `bookshelf.webp` | [ ]   |
 
-Draw the plank as a tied bundle, to match the repair quest.
+The repair quest asks for two planks.
 
 ## Tools
 
@@ -29,6 +29,7 @@ Tap a generator on the board and it makes a new item.
 | Item    | Makes  | File name      | Drawn |
 | ------- | ------ | -------------- | ----- |
 | Toolbox | Mallet | `toolbox.webp` | [ ]   |
+| Wood basket | Twig | `wood-basket.webp` | [ ] |
 
 ## Books
 
@@ -38,6 +39,16 @@ Tap a generator on the board and it makes a new item.
 | 2     | Booklet    | `booklet.webp`    | [ ]   |
 | 3     | Book       | `book.webp`       | [ ]   |
 | 4     | Book stack | `book-stack.webp` | [ ]   |
+
+## Furniture
+
+These go in `public/assets/furniture/`. The full-size originals are in
+`art/furniture/`, which is not sent to players.
+
+| Drawing        | Original               | File name             | Drawn |
+| -------------- | ---------------------- | --------------------- | ----- |
+| Broken shelf   | `brokenshelf.png`      | `shelf-broken.webp`   | [x]   |
+| Repaired shelf | `fixedemptyshelf.png`  | `shelf-repaired.webp` | [x]   |
 
 ## Format
 

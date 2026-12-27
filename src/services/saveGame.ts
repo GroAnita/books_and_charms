@@ -67,5 +67,12 @@ export function parseGameState(saved: unknown): GameState | null {
   if (typeof saved !== "object" || saved === null) return null;
   const board = "board" in saved ? saved.board : null;
   if (!Array.isArray(board) || board.length !== COLUMNS * ROWS) return null;
-  return { board: board.map((id) => (isItemId(id) ? id : null)) };
+  // Saves made before quests existed have no list.
+  const quests = "completedQuests" in saved ? saved.completedQuests : [];
+  return {
+    board: board.map((id) => (isItemId(id) ? id : null)),
+    completedQuests: Array.isArray(quests)
+      ? quests.filter((id) => typeof id === "string")
+      : [],
+  };
 }

@@ -24,6 +24,7 @@ const chains: { id: string; name: string }[][] = [
 /** Pieces that stay on the board and make new items when tapped. */
 const generators: { id: string; name: string; produces: string }[] = [
   { id: "toolbox", name: "Toolbox", produces: "mallet" },
+  { id: "wood-basket", name: "Wood basket", produces: "twig" },
 ];
 
 const imagePath = (id: string) => `assets/merge-items/${id}.webp`;
