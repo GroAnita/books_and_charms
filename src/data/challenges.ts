@@ -39,7 +39,7 @@ export const challenges: Challenge[] = [
   { id: "newest-unread", text: "the newest book on your shelf", icon: "🎁" },
   { id: "meaning-to-read", text: "a book you keep meaning to read", icon: "🔖" },
   { id: "borrowed", text: "a borrowed book", icon: "🤝" },
-  { id: "reread", text: "an old favourite again", icon: "🔁" },
+  { id: "reread", text: "an old favourite again", icon: "☕" },
   // Length and format
   { id: "under-250", text: "a book under 250 pages", icon: "📄" },
   { id: "over-500", text: "a book over 500 pages", icon: "🧱" },

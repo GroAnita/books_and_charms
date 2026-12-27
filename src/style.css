@@ -16,18 +16,48 @@ canvas {
 
 /* The reading challenge and bingo card. */
 .parchment {
+  --width: min(96vw, 460px);
+  /* The ribbon drawing is 1000 x 296. */
+  --ribbon: calc(var(--width) * 0.296);
   box-sizing: border-box;
-  width: min(92vw, 460px);
-  max-height: 94dvh;
-  padding: 0 20px 22px;
-  overflow: hidden auto;
-  border: 3px solid #dfc078;
-  border-radius: 22px;
-  background: radial-gradient(circle at 50% 35%, #fff6df, #f0d9ac);
-  box-shadow: 0 12px 50px #000a;
+  width: var(--width);
+  max-width: none;
+  max-height: 98dvh;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: none;
   color: #3b2145;
   font: 18px/1.4 Georgia, serif;
   text-align: center;
+}
+
+.parchment[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Only the middle of the parchment stretches, so its corners keep their shape. */
+.parchment .sheet {
+  display: flex;
+  box-sizing: border-box;
+  min-height: 0;
+  margin-top: calc(var(--ribbon) * -0.55);
+  padding: calc(var(--ribbon) * 0.6) 30px 40px;
+  border-image: url("/assets/ui/parchment.webp") 270 200 fill / 135px 100px;
+}
+
+.parchment .content {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px;
+  overflow: hidden auto;
+  outline: 0;
+}
+
+/* Keeps messages clear of the swirls in the corners. */
+.parchment .content > p {
+  padding: 0 20px;
 }
 
 .parchment::backdrop {
@@ -35,14 +65,22 @@ canvas {
 }
 
 .parchment h2 {
-  margin: 0 -20px 16px;
-  padding: 16px 56px;
-  border-bottom: 3px solid #dfc078;
-  background: #4b2a5c;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  box-sizing: border-box;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  height: var(--ribbon);
+  margin: 0;
+  /* Centres the title on the cloth, below the moon. */
+  padding: calc(var(--ribbon) * 0.24) 16% 0;
+  background: url("/assets/ui/ribbon.webp") center / 100% 100% no-repeat;
   color: #fff3d6;
-  font-size: 26px;
+  font-size: 25px;
   font-weight: normal;
-  line-height: 1.2;
+  line-height: 1.1;
 }
 
 .parchment p {
@@ -75,8 +113,9 @@ canvas {
 
 .parchment button.close {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  z-index: 2;
+  top: 4px;
+  right: 4px;
   width: 44px;
   min-height: 44px;
   margin: 0;
@@ -184,8 +223,23 @@ canvas {
   line-height: 22px;
 }
 
+.parchment .cat {
+  display: block;
+  width: 140px;
+  margin: 14px auto 0;
+}
+
 .parchment .progress {
-  margin: 12px 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+}
+
+.parchment .progress .cat {
+  width: 84px;
+  margin: 0;
 }
 
 .parchment .hidden {
@@ -198,6 +252,7 @@ canvas {
 
 .parchment .stars {
   position: absolute;
+  z-index: 2;
   inset: 0;
   pointer-events: none;
 }

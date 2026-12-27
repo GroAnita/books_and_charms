@@ -14,6 +14,8 @@ import {
 } from "../systems/bingoSystem";
 import type { GameState } from "../types/GameState";
 
+const drawing = (name: string) => `assets/ui/${name}.webp`;
+
 interface Options {
   getState: () => GameState;
   setState: (state: GameState) => void;
@@ -31,6 +33,10 @@ export class ReadingBingo {
     this.dialog.className = "parchment";
     this.dialog.setAttribute("aria-labelledby", "parchment-title");
     document.body.append(this.dialog);
+    // Fetch the drawings early, so the first popup does not appear without them.
+    for (const name of ["parchment", "ribbon", "cat-books"]) {
+      new Image().src = drawing(name);
+    }
   }
 
   /** Offers a challenge for the shelf that was just filled. */
@@ -55,6 +61,7 @@ export class ReadingBingo {
       ),
       button("Add to my card", () => this.accept(id)),
       button("Get a new suggestion", () => this.showChallenge(id), "quiet"),
+      cat(),
     );
   }
 
@@ -71,7 +78,7 @@ export class ReadingBingo {
       "Reading Bingo",
       element("p", {}, message),
       grid,
-      element("p", { className: "progress" }, progress),
+      element("div", { className: "progress" }, cat(), progress),
       ...(isCardDone(card)
         ? [button("Start a new card", () => this.replaceCard())]
         : []),
@@ -139,8 +146,13 @@ export class ReadingBingo {
       this.markRead(index, true, title.value);
     });
     this.show(
-      capitalise(challenge.text),
-      icon(challenge.icon),
+      "My reading",
+      element(
+        "div",
+        { className: "challenge" },
+        icon(challenge.icon),
+        element("p", {}, capitalise(challenge.text)),
+      ),
       form,
       ...(square.read
         ? [
@@ -196,6 +208,7 @@ export class ReadingBingo {
         this.dialog.close();
       }),
       button("See my card", () => this.showCard(), "quiet"),
+      cat(),
     );
   }
 
@@ -209,11 +222,14 @@ export class ReadingBingo {
     close.setAttribute("aria-label", "Close");
     this.dialog.replaceChildren(
       element("h2", { id: "parchment-title" }, title),
-      ...content,
+      element(
+        "div",
+        { className: "sheet" },
+        element("div", { className: "content" }, ...content),
+      ),
       close,
     );
     if (!this.dialog.open) this.dialog.showModal();
-    this.dialog.scrollTop = 0;
   }
 
   private sparkle() {
@@ -251,6 +267,14 @@ function icon(symbol: string) {
   const node = element("span", { className: "icon" }, symbol);
   node.setAttribute("aria-hidden", "true");
   return node;
+}
+
+function cat() {
+  return element("img", {
+    className: "cat",
+    src: drawing("cat-books"),
+    alt: "",
+  });
 }
 
 function capitalise(text: string) {

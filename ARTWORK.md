@@ -56,14 +56,14 @@ These go in `public/assets/furniture/`. The full-size originals are in
 
 ## Reading bingo
 
-The game draws these with plain shapes for now. Leave out all words, because the
-game writes them. Transparent background, any size.
+These go in `public/assets/ui/`. The full-size originals are in `art/ui/`. Leave
+out all words, because the game writes them.
 
-| Drawing                       | Original        | Drawn |
-| ----------------------------- | --------------- | ----- |
-| Empty, tall parchment         | `parchment.png` | [ ]   |
-| Purple ribbon with the moon   | `ribbon.png`    | [ ]   |
-| Cat sleeping on books         | `cat-books.png` | [ ]   |
+| Drawing                     | Original        | File name        | Drawn |
+| --------------------------- | --------------- | ---------------- | ----- |
+| Empty, tall parchment       | `parchment.png` | `parchment.webp` | [x]   |
+| Purple ribbon with the moon | `ribbon.png`    | `ribbon.webp`    | [x]   |
+| Cat sleeping on books       | `cat-books.png` | `cat-books.webp` | [x]   |
 
 ## Format
 
