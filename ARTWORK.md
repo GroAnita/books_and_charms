@@ -8,9 +8,10 @@ refresh the game. Two of one item merge into the next one in its chain.
 | Level | Item      | File name        | Drawn |
 | ----- | --------- | ---------------- | ----- |
 | 1     | Twig      | `twig.webp`      | [x]   |
-| 2     | Plank     | `plank.webp`     | [x]   |
-| 3     | Timber    | `timber.webp`    | [ ]   |
-| 4     | Bookshelf | `bookshelf.webp` | [ ]   |
+| 2     | Log       | `log.webp`       | [x]   |
+| 3     | Plank     | `plank.webp`     | [x]   |
+| 4     | Stack of planks | `plank-stack.webp` | [x] |
+| 5     | Bookshelf | `bookshelf.webp` | [ ]   |
 
 The repair quest asks for two planks.
 
@@ -18,8 +19,8 @@ The repair quest asks for two planks.
 
 | Level | Item     | File name       | Drawn |
 | ----- | -------- | --------------- | ----- |
-| 1     | Mallet   | `mallet.webp`   | [ ]   |
-| 2     | Hammer   | `hammer.webp`   | [ ]   |
+| 1     | Mallet   | `mallet.webp`   | [x]   |
+| 2     | Hammer   | `hammer.webp`   | [x]   |
 | 3     | Tool kit | `tool-kit.webp` | [ ]   |
 
 ## Generators
@@ -52,7 +53,8 @@ These go in `public/assets/furniture/`. The full-size originals are in
 
 ## Format
 
-- Square WebP with a transparent background, 512 × 512 px
+- The game loads WebP. Full-size PNG originals are kept in `art/`.
+- Square, with a transparent background, 512 × 512 px
 - The same small margin around every drawing
 - Bold shapes, because pieces are small on a phone
 

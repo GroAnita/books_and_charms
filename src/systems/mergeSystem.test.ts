@@ -5,7 +5,10 @@ import { COLUMNS, ROWS, dropPiece, mergeItems, type Board } from "./mergeSystem"
 
 describe("mergeItems", () => {
   it.each([
-    ["twig", "twig", "plank"],
+    ["twig", "twig", "log"],
+    ["log", "log", "plank"],
+    ["plank", "plank", "plank-stack"],
+    ["plank-stack", "plank-stack", "bookshelf"],
     ["mallet", "mallet", "hammer"],
     ["twig", "plank", null],
     ["bookshelf", "bookshelf", null],
@@ -20,8 +23,8 @@ describe("dropPiece", () => {
   it("empties the source and upgrades the target on a merge", () => {
     expect(dropPiece(board, 0, 1)).toEqual({
       kind: "merged",
-      board: [null, "plank", "plank", null],
-      itemId: "plank",
+      board: [null, "log", "plank", null],
+      itemId: "log",
     });
   });
 

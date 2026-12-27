@@ -4,8 +4,9 @@ import type { MergeItem } from "../types/MergeItem";
 const chains: { id: string; name: string }[][] = [
   [
     { id: "twig", name: "Twig" },
+    { id: "log", name: "Log" },
     { id: "plank", name: "Plank" },
-    { id: "timber", name: "Timber" },
+    { id: "plank-stack", name: "Stack of planks" },
     { id: "bookshelf", name: "Bookshelf" },
   ],
   [

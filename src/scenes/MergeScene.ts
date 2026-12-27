@@ -18,8 +18,8 @@ const GOLD = 0xdfc078;
 const FONT = "Georgia, serif";
 /** How far a press can wander, in game pixels, and still count as a tap. */
 const TAP_DISTANCE = 10;
-/** Placeholder colours for levels 1 to 4. */
-const LEVEL_COLOURS = [0xe8d3a8, 0xd9a566, 0xc77b58, 0x9c4055];
+/** Placeholder colours for levels 1 to 5. */
+const LEVEL_COLOURS = [0xe8d3a8, 0xd9a566, 0xc77b58, 0x9c4055, 0x6b3a5e];
 const GENERATOR_COLOUR = 0x8fb58a;
 
 type Piece = Phaser.GameObjects.Container;
