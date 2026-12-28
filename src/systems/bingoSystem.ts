@@ -1,5 +1,6 @@
 import { challenges } from "../data/challenges";
 import type { GameState } from "../types/GameState";
+import { REWARDS, addEnergy, fullEnergy } from "./energySystem";
 
 export interface Square {
   challengeId: string;
@@ -32,8 +33,19 @@ export function newCard(): Card {
   return Array(SIZE * SIZE).fill(null);
 }
 
-export function newGame(board: GameState["board"]): GameState {
-  return { board, completedQuests: [], card: newCard(), finishedCards: [] };
+export function newGame(
+  board: GameState["board"],
+  now = Date.now(),
+): GameState {
+  return {
+    board,
+    completedQuests: [],
+    card: newCard(),
+    claimedRewards: [],
+    finishedCards: [],
+    energy: fullEnergy(now),
+    lastGiftDay: null,
+  };
 }
 
 function lockedSquares(card: Card): number[] {
@@ -57,9 +69,11 @@ export function isCardDone(card: Card): boolean {
 
 /** How many rows, columns and diagonals are complete. */
 export function countBingos(card: Card): number {
-  return LINES.filter((line) =>
-    line.every((index) => index === FREE_SQUARE || card[index]?.read),
-  ).length;
+  return LINES.filter((line) => isLineRead(card, line)).length;
+}
+
+function isLineRead(card: Card, line: number[]): boolean {
+  return line.every((index) => index === FREE_SQUARE || card[index]?.read);
 }
 
 /** Picks a challenge that is not on the card, and not the one just shown. */
@@ -109,12 +123,43 @@ export function setRead(
   return { ...state, card };
 }
 
+/**
+ * Gives the energy earned on this card. Each square, line and full card pays
+ * once, even when a book is unmarked and marked again.
+ */
+export function claimRewards(state: GameState): {
+  state: GameState;
+  gained: number;
+} {
+  const { card, claimedRewards } = state;
+  const earned = new Map<string, number>();
+  card.forEach((square, index) => {
+    if (square?.read) earned.set(`square-${index}`, REWARDS.challenge);
+  });
+  LINES.forEach((line, index) => {
+    if (isLineRead(card, line)) earned.set(`line-${index}`, REWARDS.line);
+  });
+  if (isCardDone(card)) earned.set("card", REWARDS.card);
+  for (const reward of claimedRewards) earned.delete(reward);
+
+  const gained = [...earned.values()].reduce((sum, value) => sum + value, 0);
+  return {
+    state: {
+      ...state,
+      claimedRewards: [...claimedRewards, ...earned.keys()],
+      energy: addEnergy(state.energy, gained),
+    },
+    gained,
+  };
+}
+
 /** Keeps a finished card and starts an empty one. */
 export function startNewCard(state: GameState): GameState {
   if (!isCardDone(state.card)) return state;
   return {
     ...state,
     card: newCard(),
+    claimedRewards: [],
     finishedCards: [...state.finishedCards, state.card],
   };
 }

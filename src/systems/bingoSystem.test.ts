@@ -3,6 +3,7 @@ import { challenges } from "../data/challenges";
 import {
   FREE_SQUARE,
   acceptChallenge,
+  claimRewards,
   countBingos,
   hasLockedSquare,
   isCardDone,
@@ -89,6 +90,33 @@ describe("setRead", () => {
     const state = { ...newGame([]), card: cardWithRead(0) };
     expect(setRead(state, 0, true, "  Emma ").card[0]?.title).toBe("Emma");
     expect(setRead(state, 1, true, "Emma").card[1]).toBeNull();
+  });
+});
+
+describe("claimRewards", () => {
+  const stateWith = (card: Card) => ({ ...newGame([]), card });
+
+  it("pays for the books and the line", () => {
+    const { state, gained } = claimRewards(stateWith(cardWithRead(0, 1, 2)));
+    expect(gained).toBe(3 * 20 + 50);
+    expect(state.energy.amount).toBe(100 + gained);
+  });
+
+  it("pays nothing again after unmarking and marking a book", () => {
+    let { state } = claimRewards(stateWith(cardWithRead(0, 1, 2)));
+    state = claimRewards(setRead(state, 1, false, "")).state;
+    expect(claimRewards(setRead(state, 1, true, "")).gained).toBe(0);
+  });
+
+  it("pays for the full card", () => {
+    const card = cardWithRead(...allSquares);
+    expect(claimRewards(stateWith(card)).gained).toBe(8 * 20 + 8 * 50 + 100);
+  });
+
+  it("pays again on a new card", () => {
+    const done = claimRewards(stateWith(cardWithRead(...allSquares))).state;
+    const next = { ...startNewCard(done), card: cardWithRead(0) };
+    expect(claimRewards(next).gained).toBe(20);
   });
 });
 

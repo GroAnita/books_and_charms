@@ -35,6 +35,14 @@ describe("completeQuest", () => {
     });
   });
 
+  it("gives energy when the shelf is full", () => {
+    const state = {
+      ...newGame(["book-stack"]),
+      completedQuests: [repairShelf.id],
+    };
+    expect(completeQuest(state, fillShelf)?.state.energy.amount).toBe(110);
+  });
+
   it("does not take the materials a second time", () => {
     const done = { ...ready, completedQuests: [repairShelf.id] };
     expect(completeQuest(done, repairShelf)).toBeNull();

@@ -11,14 +11,17 @@ describe("parseGameState", () => {
       board: startingBoard,
       completedQuests: ["a-quest"],
       card,
+      claimedRewards: ["square-0"],
       finishedCards: [card],
+      energy: { amount: 7, since: 1000 },
+      lastGiftDay: "2026-12-27",
     };
     expect(parseGameState(state)).toEqual(state);
   });
 
-  it("loads a save from before quests and bingo existed", () => {
-    expect(parseGameState({ board: startingBoard })).toEqual(
-      newGame(startingBoard),
+  it("loads a save from before quests, bingo and energy existed", () => {
+    expect(parseGameState({ board: startingBoard }, 5000)).toEqual(
+      newGame(startingBoard, 5000),
     );
   });
 
@@ -27,6 +30,15 @@ describe("parseGameState", () => {
     card[0] = { challengeId: "renamed", read: true, title: "" };
     const saved = { board: startingBoard, card };
     expect(parseGameState(saved)?.card).toEqual(newCard());
+  });
+
+  it.each([
+    ["negative", { amount: -5, since: 1000 }],
+    ["not a number", { amount: "lots", since: 1000 }],
+    ["without a time", { amount: 5 }],
+  ])("starts with full energy when it is %s", (_label, energy) => {
+    const saved = { board: startingBoard, energy };
+    expect(parseGameState(saved, 5000)?.energy.amount).toBe(100);
   });
 
   it("empties cells whose item no longer exists", () => {

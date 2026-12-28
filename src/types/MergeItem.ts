@@ -8,4 +8,6 @@ export interface MergeItem {
   mergesInto: string | null;
   /** The item this piece makes when tapped. Only generators have one. */
   produces?: string;
+  /** The energy this piece gives when tapped. Only energy pieces have it. */
+  energy?: number;
 }

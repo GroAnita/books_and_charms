@@ -149,6 +149,10 @@ canvas {
   font-style: italic;
 }
 
+.parchment .magic {
+  font-size: 26px;
+}
+
 .parchment label {
   display: block;
   margin: 12px 0 4px;

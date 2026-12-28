@@ -2,11 +2,18 @@ import * as Phaser from "phaser";
 import { getItem } from "../data/items";
 import { saveGame } from "../services/saveGame";
 import { countRead } from "../systems/bingoSystem";
+import { refillEnergy, spendEnergy } from "../systems/energySystem";
+import { isGiftReady, openGift, useEnergyItem } from "../systems/giftSystem";
 import { produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
 import { completeQuest, isShelfFull } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
+import { Parchment } from "../ui/Parchment";
 import { ReadingBingo } from "../ui/ReadingBingo";
+import { showGiftClosed } from "../ui/dailyGift";
+import { showMagicResting } from "../ui/magicResting";
+import { EnergyBar } from "./EnergyBar";
+import { GiftChest } from "./GiftChest";
 import { RepairView } from "./RepairView";
 
 const CELL = 108;
@@ -40,12 +47,15 @@ export class MergeScene extends Phaser.Scene {
   private state!: GameState;
   private repairView!: RepairView;
   private readingBingo!: ReadingBingo;
+  private parchment!: Parchment;
+  private energyBar!: EnergyBar;
+  private giftChest!: GiftChest;
   private bingoLabel!: Phaser.GameObjects.Text;
   /** The piece drawn in each cell, kept in step with the board. */
   private pieces: (Piece | null)[] = [];
   /** True until the current press has moved far enough to be a drag. */
   private isTap = false;
-  /** Generators are ready while the board has room for a new item. */
+  /** Generators are ready while there is energy and room for a new item. */
   private generatorsReady = true;
 
   constructor() {
@@ -58,7 +68,15 @@ export class MergeScene extends Phaser.Scene {
 
   create() {
     this.drawRoom();
+    this.energyBar = new EnergyBar(this, this.state.energy);
+    this.giftChest = new GiftChest(
+      this,
+      isGiftReady(this.state, Date.now()),
+      () => this.openGift(),
+    );
+    this.parchment = new Parchment();
     this.readingBingo = new ReadingBingo({
+      parchment: this.parchment,
       getState: () => this.state,
       setState: (state) => this.updateState(state),
       onNewShelf: () => this.repairView.startNewShelf(this.state),
@@ -75,6 +93,12 @@ export class MergeScene extends Phaser.Scene {
       id ? this.createPiece(id, cell) : null,
     );
     this.refreshGenerators();
+    this.refill();
+    this.time.addEvent({
+      delay: 1000,
+      loop: true,
+      callback: () => this.refill(),
+    });
     if (isShelfFull(this.state.completedQuests)) {
       this.time.delayedCall(600, () => this.readingBingo.showChallenge());
     }
@@ -95,6 +119,64 @@ export class MergeScene extends Phaser.Scene {
     this.repairView.refresh(state);
     this.refreshGenerators();
     this.refreshBingoButton();
+    this.energyBar.refresh(state.energy);
+  }
+
+  /** Runs every second. The clock decides what has arrived. */
+  private refill() {
+    this.giftChest.refresh(isGiftReady(this.state, Date.now()));
+    const energy = refillEnergy(this.state.energy, Date.now());
+    if (energy.amount === this.state.energy.amount) {
+      this.energyBar.refresh(energy);
+    } else {
+      this.updateState({ ...this.state, energy });
+    }
+  }
+
+  private openGift() {
+    const now = Date.now();
+    const result = openGift(this.state, now);
+    if (!result) {
+      showGiftClosed(this.parchment, isGiftReady(this.state, now));
+      return;
+    }
+    this.updateState(result.state);
+    this.giftChest.refresh(false);
+    this.burst(this.giftChest);
+    result.cells.forEach((cell, index) => {
+      const id = result.state.board[cell];
+      if (!id) return;
+      const piece = this.createPiece(id, cell);
+      this.pieces[cell] = piece;
+      piece.setPosition(this.giftChest.x, this.giftChest.y).setScale(0.3);
+      this.tweens.add({
+        targets: piece,
+        ...this.cellCentre(cell),
+        scale: 1,
+        delay: index * 110,
+        duration: 480,
+        ease: "Quad.easeInOut",
+      });
+    });
+  }
+
+  /** Sends an energy piece up to the energy bar. */
+  private useEnergy(piece: Piece, cell: number) {
+    const state = useEnergyItem(this.state, cell);
+    if (!state) return;
+    this.pieces[cell] = null;
+    this.burst(piece);
+    this.updateState(state);
+    piece.disableInteractive();
+    this.children.bringToTop(piece);
+    this.tweens.add({
+      targets: piece,
+      ...this.energyBar.target,
+      scale: 0.3,
+      duration: 380,
+      ease: "Quad.easeIn",
+      onComplete: () => piece.destroy(),
+    });
   }
 
   private repair() {
@@ -168,6 +250,7 @@ export class MergeScene extends Phaser.Scene {
 
   private onTap(piece: Piece, from: number) {
     const id = this.state.board[from];
+    if (id && getItem(id).energy) this.useEnergy(piece, from);
     if (!id || !getItem(id).produces) return;
 
     const result = produceItem(this.state.board, from);
@@ -176,7 +259,14 @@ export class MergeScene extends Phaser.Scene {
       return;
     }
 
-    this.updateBoard(result.board);
+    const energy = spendEnergy(this.state.energy, Date.now());
+    if (!energy) {
+      this.wobble(piece);
+      showMagicResting(this.parchment, () => this.state.energy);
+      return;
+    }
+
+    this.updateState({ ...this.state, board: result.board, energy });
     this.burst(piece);
     const made = this.createPiece(result.itemId, from);
     this.pieces[result.cell] = made;
@@ -190,7 +280,7 @@ export class MergeScene extends Phaser.Scene {
     });
   }
 
-  /** Shows that a tap was noticed but the board has no room. */
+  /** Shows that a tap was noticed but nothing can be made. */
   private wobble(piece: Piece) {
     this.tweens.add({
       targets: piece,
@@ -238,7 +328,9 @@ export class MergeScene extends Phaser.Scene {
     }
     piece.setSize(PIECE, PIECE);
     piece.setInteractive({ draggable: true, useHandCursor: true });
-    if (getItem(id).produces) this.addReadyIcon(piece);
+    const { produces, energy } = getItem(id);
+    if (produces) this.addReadyIcon(piece);
+    if (energy) piece.add(this.createEnergyLabel(energy));
     return piece;
   }
 
@@ -286,9 +378,10 @@ export class MergeScene extends Phaser.Scene {
     });
   }
 
-  /** Hides the floating stars when the board fills up, and brings them back. */
+  /** Hides the floating stars when nothing can be made, and brings them back. */
   private refreshGenerators() {
-    const ready = this.state.board.includes(null);
+    const { board, energy } = this.state;
+    const ready = board.includes(null) && energy.amount > 0;
     if (ready === this.generatorsReady) return;
     this.generatorsReady = ready;
     for (const piece of this.pieces) {
@@ -302,8 +395,8 @@ export class MergeScene extends Phaser.Scene {
     }
   }
 
-  /** Releases tiny golden sparkles from a tapped generator. */
-  private burst({ x, y }: Piece) {
+  /** Releases tiny golden sparkles. */
+  private burst({ x, y }: { x: number; y: number }) {
     if (!this.textures.exists(TAP_SPARK)) {
       const star = this.createStar(10, 10);
       star.generateTexture(TAP_SPARK, 20, 20).destroy();
@@ -318,6 +411,20 @@ export class MergeScene extends Phaser.Scene {
     });
     sparks.explode(14);
     this.time.delayedCall(700, () => sparks.destroy());
+  }
+
+  private createEnergyLabel(energy: number) {
+    const badge = this.add.graphics();
+    badge.fillStyle(0x2a1836).fillRoundedRect(4, 22, 44, 26, 13);
+    badge.lineStyle(2, GOLD).strokeRoundedRect(4, 22, 44, 26, 13);
+    const label = this.add
+      .text(26, 35, `+${energy}`, {
+        fontFamily: FONT,
+        fontSize: 19,
+        color: "#ffe08a",
+      })
+      .setOrigin(0.5);
+    return [badge, label];
   }
 
   /** A four-pointed golden star with a pale centre. */
@@ -397,9 +504,9 @@ export class MergeScene extends Phaser.Scene {
 
   private drawRoom() {
     this.add
-      .text(360, 72, "Chapters & Charms", {
+      .text(360, 40, "Chapters & Charms", {
         fontFamily: FONT,
-        fontSize: 48,
+        fontSize: 42,
         color: "#fffaef",
       })
       .setOrigin(0.5);
