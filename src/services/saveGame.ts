@@ -75,6 +75,7 @@ export function parseGameState(
   if (!Array.isArray(board) || board.length !== COLUMNS * ROWS) return null;
   // Older saves were made before some of these existed.
   const quests = "completedQuests" in saved ? saved.completedQuests : [];
+  const project = "project" in saved ? saved.project : null;
   const card = "card" in saved ? parseCard(saved.card) : null;
   const claimed = "claimedRewards" in saved ? saved.claimedRewards : [];
   const giftDay = "lastGiftDay" in saved ? saved.lastGiftDay : null;
@@ -84,6 +85,7 @@ export function parseGameState(
     board: addMissingGenerators(
       board.map((id) => (isItemId(id) ? id : null)),
     ),
+    project: project === "corner" ? "corner" : "shelf",
     completedQuests: stringsIn(quests),
     claimedRewards: stringsIn(claimed),
     card: card ?? newCard(),

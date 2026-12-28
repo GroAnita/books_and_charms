@@ -9,6 +9,7 @@ describe("parseGameState", () => {
     card[0] = { challengeId: "cat", read: true, title: "Emma" };
     const state = {
       board: startingBoard,
+      project: "corner",
       completedQuests: ["a-quest"],
       card,
       claimedRewards: ["square-0"],

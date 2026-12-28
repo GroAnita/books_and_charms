@@ -1,11 +1,17 @@
 import * as Phaser from "phaser";
 import { getItem } from "../data/items";
 import type { Quest } from "../data/quests";
-import { currentQuest, isShelfFull, questNeeds } from "../systems/questSystem";
+import {
+  currentQuest,
+  isProjectDone,
+  isShelfFull,
+  questNeeds,
+} from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 
 const FONT = "Georgia, serif";
-const SHELF = { x: 360, y: 352, width: 540, height: 400 };
+/** Drawings keep their shape and are all this tall. */
+const DRAWING = { x: 360, y: 352, height: 400 };
 const CARD = { x: 44, y: 580, width: 632, height: 116 };
 const BUTTON = { x: 584, y: 638, width: 152, height: 72 };
 const SPARK = "spark";
@@ -21,9 +27,11 @@ export class RepairView {
   private onRepair: () => void;
   /** Called when the shelf is full and it is time for a reading challenge. */
   private onShelfFull: () => void;
+  /** Called when the player has seen the finished corner and moves on. */
+  private onLeaveCorner: () => void;
   /** True while a finished quest is being shown. */
   private celebrating = false;
-  private shelf: Phaser.GameObjects.Image;
+  private drawing: Phaser.GameObjects.Image;
   private card: Phaser.GameObjects.Container | null = null;
 
   constructor(
@@ -31,15 +39,17 @@ export class RepairView {
     state: GameState,
     onRepair: () => void,
     onShelfFull: () => void,
+    onLeaveCorner: () => void,
   ) {
     this.scene = scene;
     this.state = state;
-    this.quest = currentQuest(state.completedQuests);
+    this.quest = currentQuest(state);
     this.onRepair = onRepair;
     this.onShelfFull = onShelfFull;
+    this.onLeaveCorner = onLeaveCorner;
     const { id, before, after } = this.quest;
     const done = state.completedQuests.includes(id);
-    this.shelf = this.addShelf(done ? after : before);
+    this.drawing = this.addDrawing(done ? after : before);
     this.refresh(state);
   }
 
@@ -54,12 +64,16 @@ export class RepairView {
     this.card = this.scene.add.container(0, 0, [paper]);
 
     if (state.completedQuests.includes(this.quest.id)) {
-      const showButton = !this.celebrating && isShelfFull(state.completedQuests);
+      const showButton = !this.celebrating && isProjectDone(state);
       const text = this.text(360, y + height / 2, this.quest.doneText, 30);
       text.setOrigin(0.5);
       if (showButton) text.setFontSize(27).setOrigin(0, 0.5).setX(x + 24);
       this.card.add(text);
-      if (showButton) this.addButton("Challenge", true, this.onShelfFull);
+      if (showButton && isShelfFull(state)) {
+        this.addButton("Challenge", true, this.onShelfFull);
+      } else if (showButton) {
+        this.addButton("Next", true, this.onLeaveCorner);
+      }
       return;
     }
 
@@ -67,16 +81,19 @@ export class RepairView {
     const needs = questNeeds(state.board, this.quest);
     let left = x + 24;
     for (const { itemId, have, count } of needs) {
-      if (this.scene.textures.exists(itemId)) {
+      const hasIcon = this.scene.textures.exists(itemId);
+      if (hasIcon) {
         const icon = this.scene.add.image(left + 22, y + 82, itemId);
         icon.setScale(44 / Math.max(icon.width, icon.height));
         this.card.add(icon);
         left += 52;
       }
+      // Three names do not fit beside the button, so icons stand in for them.
+      const name = hasIcon && needs.length > 2 ? "" : getItem(itemId).name;
       const label = this.text(
         left,
         y + 68,
-        `${getItem(itemId).name} ${have}/${count}`,
+        `${name} ${have}/${count}`.trim(),
         23,
         have === count ? "#2f6b3a" : "#8a3b4a",
       );
@@ -87,7 +104,7 @@ export class RepairView {
     this.addButton(this.quest.action, ready, this.onRepair);
   }
 
-  /** Brings the used pieces to the shelf, then reveals its new drawing. */
+  /** Brings the used pieces to the furniture, then reveals its new drawing. */
   playRepair(pieces: Phaser.GameObjects.Container[]) {
     this.celebrating = true;
     const { tweens } = this.scene;
@@ -97,8 +114,8 @@ export class RepairView {
       this.scene.children.bringToTop(piece);
       tweens.add({
         targets: piece,
-        x: SHELF.x,
-        y: SHELF.y,
+        x: DRAWING.x,
+        y: DRAWING.y,
         scale: 0.5,
         delay: index * 120,
         duration: 420,
@@ -107,7 +124,7 @@ export class RepairView {
       });
     });
     tweens.add({
-      targets: this.shelf,
+      targets: this.drawing,
       angle: { from: -1.2, to: 1.2 },
       delay: 420 + pieces.length * 120,
       duration: 70,
@@ -117,20 +134,27 @@ export class RepairView {
     });
   }
 
-  /** Swaps the full shelf for a new broken one. */
-  startNewShelf(state: GameState) {
-    this.quest = currentQuest(state.completedQuests);
+  /** Swaps the finished drawing for the next thing to restore. */
+  startProject(state: GameState) {
+    this.quest = currentQuest(state);
     this.fadeTo(this.quest.before);
     this.refresh(state);
   }
 
   private fadeTo(key: string) {
-    const old = this.shelf.setAngle(0);
-    this.shelf = this.addShelf(key).setAlpha(0);
+    const old = this.drawing.setAngle(0);
+    this.drawing = this.addDrawing(key).setAlpha(0);
     this.scene.tweens.add({
-      targets: this.shelf,
+      targets: this.drawing,
       alpha: 1,
       duration: 350,
+    });
+    // The old one fades too, as a new project can have a different outline.
+    this.scene.tweens.add({
+      targets: old,
+      alpha: 0,
+      delay: 200,
+      duration: 250,
       onComplete: () => old.destroy(),
     });
   }
@@ -139,10 +163,10 @@ export class RepairView {
     this.fadeTo(this.quest.after);
     this.sparkle();
     this.scene.time.delayedCall(NEXT_QUEST_DELAY, () => {
-      this.quest = currentQuest(this.state.completedQuests);
+      this.quest = currentQuest(this.state);
       this.celebrating = false;
       this.refresh(this.state);
-      if (isShelfFull(this.state.completedQuests)) this.onShelfFull();
+      if (isShelfFull(this.state)) this.onShelfFull();
     });
   }
 
@@ -152,7 +176,7 @@ export class RepairView {
       dot.fillStyle(0xffe9a8).fillCircle(8, 8, 8);
       dot.generateTexture(SPARK, 16, 16).destroy();
     }
-    const sparks = this.scene.add.particles(SHELF.x, SHELF.y, SPARK, {
+    const sparks = this.scene.add.particles(DRAWING.x, DRAWING.y, SPARK, {
       speed: { min: 120, max: 380 },
       scale: { start: 0.9, end: 0 },
       lifespan: 900,
@@ -163,9 +187,10 @@ export class RepairView {
     this.scene.time.delayedCall(1200, () => sparks.destroy());
   }
 
-  private addShelf(key: string) {
-    const { x, y, width, height } = SHELF;
-    return this.scene.add.image(x, y, key).setDisplaySize(width, height);
+  private addDrawing(key: string) {
+    const { x, y, height } = DRAWING;
+    const drawing = this.scene.add.image(x, y, key);
+    return drawing.setScale(height / drawing.height);
   }
 
   private addButton(action: string, ready: boolean, onPress: () => void) {

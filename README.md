@@ -16,10 +16,19 @@ A cosy merge game set in a bookshop. Built with Phaser 4, TypeScript and Vite.
 The board saves in your browser after every move. To start over while
 developing, open http://localhost:5173/?reset.
 
+## Restoring
+
+The first full shelf leads to the reading corner, which is restored once. After
+that, new broken shelves keep arriving. The quests are in `src/data/quests.ts`,
+and the rules in `src/systems/questSystem.ts`.
+
+The corner's generators arrive with the quest that needs them. When the corner is
+finished, they and any pieces left from them are tidied off the board.
+
 ## Reading bingo
 
 Filling a bookshelf offers a reading challenge, which opens a square on a 3 × 3
-bingo card. Then a new broken shelf arrives. Players mark books as read
+bingo card. Then something new needs restoring. Players mark books as read
 themselves, and never need to read one to keep playing.
 
 Add challenges in `src/data/challenges.ts`. Saved cards use each challenge's

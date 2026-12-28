@@ -3,7 +3,13 @@ export const ENERGY_CAP = 100;
 /** One energy comes back every three minutes. */
 export const REFILL_MS = 3 * 60 * 1000;
 
-export const REWARDS = { shelf: 10, challenge: 20, line: 50, card: 100 };
+export const REWARDS = {
+  shelf: 10,
+  corner: 20,
+  challenge: 20,
+  line: 50,
+  card: 100,
+};
 
 export interface Energy {
   amount: number;

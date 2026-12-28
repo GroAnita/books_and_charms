@@ -1,3 +1,4 @@
+import type { ProjectId } from "../data/quests";
 import type { Card } from "../systems/bingoSystem";
 import type { Energy } from "../systems/energySystem";
 import type { Board } from "../systems/mergeSystem";
@@ -5,7 +6,9 @@ import type { Board } from "../systems/mergeSystem";
 /** Everything that is saved between visits. */
 export interface GameState {
   board: Board;
-  /** IDs of finished quests. Emptied when a new broken shelf arrives. */
+  /** What the player is restoring now. */
+  project: ProjectId;
+  /** IDs of finished quests. A new broken shelf removes the shelf quests. */
   completedQuests: string[];
   /** The reading bingo card being played. */
   card: Card;

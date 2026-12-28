@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { projects } from "../data/quests";
 import { challenges } from "../data/challenges";
 import {
   FREE_SQUARE,
@@ -40,8 +41,9 @@ describe("suggestChallenge", () => {
 });
 
 describe("acceptChallenge", () => {
-  it("opens one square and brings a new broken shelf", () => {
-    const state = { ...newGame(["twig"]), completedQuests: ["a", "b"] };
+  it("opens one square and starts the next project", () => {
+    const shelfDone = projects.shelf.map(({ id }) => id);
+    const state = { ...newGame(["twig"]), completedQuests: shelfDone };
     const result = acceptChallenge(state, "cat", () => 0);
     expect(result?.square).toBe(0);
     expect(result?.state.card[0]).toEqual({
@@ -50,6 +52,7 @@ describe("acceptChallenge", () => {
       title: "",
     });
     expect(result?.state.completedQuests).toEqual([]);
+    expect(result?.state.project).toBe("corner");
     expect(result?.state.board).toEqual(["twig"]);
     expect(state.card).toEqual(newCard());
   });

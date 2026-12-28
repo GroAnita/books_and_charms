@@ -1,16 +1,34 @@
 import { describe, expect, it } from "vitest";
 import { getItem } from "../data/items";
-import { fillShelf, quests, repairShelf } from "../data/quests";
+import {
+  fillShelf,
+  finishCorner,
+  mendCorner,
+  projects,
+  quests,
+  repairShelf,
+} from "../data/quests";
 import { newGame } from "./bingoSystem";
-import { completeQuest, currentQuest, questNeeds } from "./questSystem";
+import {
+  bringGenerators,
+  completeQuest,
+  currentQuest,
+  questNeeds,
+  startNextProject,
+} from "./questSystem";
+
+const SHELF_DONE = [repairShelf.id, fillShelf.id];
+const CORNER_DONE = [mendCorner.id, finishCorner.id];
 
 const ready = newGame(["plank", "twig", "hammer", "plank", "plank", null]);
 
 describe("currentQuest", () => {
   it("moves on as quests are finished and stays on the last one", () => {
-    expect(currentQuest([])).toBe(repairShelf);
-    expect(currentQuest([repairShelf.id])).toBe(fillShelf);
-    expect(currentQuest([repairShelf.id, fillShelf.id])).toBe(fillShelf);
+    const at = (...completedQuests: string[]) =>
+      currentQuest({ project: "shelf", completedQuests });
+    expect(at()).toBe(repairShelf);
+    expect(at(repairShelf.id)).toBe(fillShelf);
+    expect(at(...SHELF_DONE)).toBe(fillShelf);
   });
 });
 
@@ -55,13 +73,86 @@ describe("completeQuest", () => {
   });
 });
 
+describe("startNextProject", () => {
+  const shelfDone = { ...newGame(["twig", null]), completedQuests: SHELF_DONE };
+
+  it("opens the reading corner after the first full shelf", () => {
+    const next = startNextProject(shelfDone);
+    expect(next.project).toBe("corner");
+    expect(currentQuest(next)).toBe(mendCorner);
+  });
+
+  it("brings a new shelf when the corner was finished before", () => {
+    const next = startNextProject({
+      ...shelfDone,
+      completedQuests: [...CORNER_DONE, ...SHELF_DONE],
+    });
+    expect(next.project).toBe("shelf");
+    expect(currentQuest(next)).toBe(repairShelf);
+    expect(next.completedQuests).toEqual(CORNER_DONE);
+  });
+
+  it("tidies only the corner's pieces away when leaving it", () => {
+    const next = startNextProject({
+      ...newGame(["twig", "beehive", "thread", "toolbox", "lantern", null]),
+      project: "corner",
+      completedQuests: CORNER_DONE,
+    });
+    expect(next.project).toBe("shelf");
+    expect(next.board).toEqual(["twig", null, null, "toolbox", null, null]);
+    expect(currentQuest(next)).toBe(repairShelf);
+  });
+
+  it("does not move on from an unfinished project", () => {
+    const state = { ...shelfDone, completedQuests: [repairShelf.id] };
+    expect(startNextProject(state)).toBe(state);
+  });
+});
+
+describe("bringGenerators", () => {
+  const corner = (board: (string | null)[], ...completedQuests: string[]) => ({
+    ...newGame(board),
+    project: "corner" as const,
+    completedQuests,
+  });
+
+  it("brings each generator with the quest that needs it", () => {
+    const first = bringGenerators(corner(["twig", null, null, null]));
+    expect(first?.state.board).toEqual(["twig", null, null, "sewing-basket"]);
+    expect(first?.cells).toEqual([3]);
+    const board = first!.state.board;
+    expect(bringGenerators(corner(board))).toBeNull();
+    expect(bringGenerators(corner(board, mendCorner.id))?.state.board).toEqual(
+      ["twig", "seed-pouch", "beehive", "sewing-basket"],
+    );
+  });
+
+  it("waits when the board is full, and brings nothing for a shelf", () => {
+    expect(bringGenerators(corner(["twig"]))).toBeNull();
+    expect(bringGenerators(newGame([null, null]))).toBeNull();
+  });
+});
+
+it("gives energy when the reading corner is finished", () => {
+  const state = {
+    ...newGame(["cushion", "cushion", "enchanted-lamp", "plant"]),
+    project: "corner" as const,
+    completedQuests: [mendCorner.id],
+  };
+  expect(completeQuest(state, finishCorner)?.state.energy.amount).toBe(120);
+});
+
 it("starts each quest with the drawing the one before it ended on", () => {
-  const starts = quests.slice(1).map(({ before }) => before);
-  expect(starts).toEqual(quests.slice(0, -1).map(({ after }) => after));
+  for (const list of Object.values(projects)) {
+    const starts = list.slice(1).map(({ before }) => before);
+    expect(starts).toEqual(list.slice(0, -1).map(({ after }) => after));
+  }
 });
 
 it("only has quests that ask for known items", () => {
-  for (const { itemId } of quests.flatMap((quest) => quest.needs)) {
-    expect(() => getItem(itemId)).not.toThrow();
+  for (const { needs, brings = [] } of quests) {
+    for (const id of [...needs.map(({ itemId }) => itemId), ...brings]) {
+      expect(() => getItem(id)).not.toThrow();
+    }
   }
 });

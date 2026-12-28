@@ -78,43 +78,43 @@ out all words, because the game writes them.
 | Cat sleeping on books       | `cat-books.png` | `cat-books.webp` | [x]   |
 | Daily gift chest            | `gift-chest.png` | `gift-chest.webp` | [x]  |
 
-## Reading corner (planned)
+## Reading corner
 
-Not in the game yet. Save the full-size drawings with these names in the desktop
-drawings folder: pieces in `merge-items`, rooms in `furniture`.
+Save the full-size drawings with these names in the desktop drawings folder.
+Pieces without a drawing are shown as a coloured tile with their name.
 
 To finish the corner, players need two planks, an armchair, two cushions, an
 enchanted lamp and a plant.
 
-| Chain   | Level | Item               | Original                 | Drawn |
-| ------- | ----- | ------------------ | ------------------------ | ----- |
-| Seating | 1     | Thread             | `thread.png`             | [ ]   |
-| Seating | 2     | Fabric             | `fabric.png`             | [ ]   |
-| Seating | 3     | Cushion            | `cushion.png`            | [ ]   |
-| Seating | 4     | Armchair           | `armchair.png`           | [ ]   |
-| Light   | 1     | Wax                | `wax.png`                | [ ]   |
-| Light   | 2     | Candle             | `candle.png`             | [ ]   |
-| Light   | 3     | Lantern            | `lantern.png`            | [ ]   |
-| Light   | 4     | Enchanted lamp     | `mushroomlampnobg.png`   | [x]   |
-| Plants  | 1     | Seed               | `seed.png`               | [ ]   |
-| Plants  | 2     | Sprout             | `sprout.png`             | [ ]   |
-| Plants  | 3     | Plant              | `greenivyflowerpot.png`  | [x]   |
-| Plants  | 4     | Flower arrangement | `roses.png`              | [x]   |
+| Chain   | Level | Item               | Original                | File name                 | Drawn |
+| ------- | ----- | ------------------ | ----------------------- | ------------------------- | ----- |
+| Seating | 1     | Thread             | `thread.png`            | `thread.webp`             | [ ]   |
+| Seating | 2     | Fabric             | `fabric.png`            | `fabric.webp`             | [ ]   |
+| Seating | 3     | Cushion            | `cushion.png`           | `cushion.webp`            | [ ]   |
+| Seating | 4     | Armchair           | `armchair.png`          | `armchair.webp`           | [ ]   |
+| Light   | 1     | Wax                | `wax.png`               | `wax.webp`                | [ ]   |
+| Light   | 2     | Candle             | `candle.png`            | `candle.webp`             | [ ]   |
+| Light   | 3     | Lantern            | `lantern.png`           | `lantern.webp`            | [ ]   |
+| Light   | 4     | Enchanted lamp     | `mushroomlampnobg.png`  | `enchanted-lamp.webp`     | [x]   |
+| Plants  | 1     | Seed               | `seed.png`              | `seed.webp`               | [ ]   |
+| Plants  | 2     | Sprout             | `sprout.png`            | `sprout.webp`             | [ ]   |
+| Plants  | 3     | Plant              | `greenivyflowerpot.png` | `plant.webp`              | [x]   |
+| Plants  | 4     | Flower arrangement | `roses.png`             | `flower-arrangement.webp` | [x]   |
 
-| Generator     | Makes  | Original            | Drawn |
-| ------------- | ------ | ------------------- | ----- |
-| Sewing basket | Thread | `sewing-basket.png` | [ ]   |
-| Beehive       | Wax    | `beehive.png`       | [ ]   |
-| Seed pouch    | Seed   | `seed-pouch.png`    | [ ]   |
+| Generator     | Makes  | Original            | File name            | Drawn |
+| ------------- | ------ | ------------------- | -------------------- | ----- |
+| Sewing basket | Thread | `sewing-basket.png` | `sewing-basket.webp` | [ ]   |
+| Beehive       | Wax    | `beehive.png`       | `beehive.webp`       | [ ]   |
+| Seed pouch    | Seed   | `seed-pouch.png`    | `seed-pouch.webp`    | [ ]   |
 
-The three rooms must have the same size and angle, 1457 × 1079 px like the
-shelves, so the game can fade from one to the next.
+The three rooms have the same size and angle, 1536 × 1024 px, so the game can
+fade from one to the next. They go in `public/assets/furniture/`.
 
-| Room                                          | Original              | Drawn |
-| --------------------------------------------- | --------------------- | ----- |
-| Empty, dusty corner with a broken floor       | `corner-empty.png`    | [ ]   |
-| Mended floor with the armchair                | `corner-chair.png`    | [ ]   |
-| Finished, with cushions, glowing lamp, plant  | `corner-finished.png` | [ ]   |
+| Room                                         | Original              | File name              | Drawn |
+| -------------------------------------------- | --------------------- | ---------------------- | ----- |
+| Dusty corner with a broken floor             | `corner-empty.png`    | `corner-empty.webp`    | [x]   |
+| Rug, armchair and side table                 | `corner-chair.png`    | `corner-chair.webp`    | [x]   |
+| Finished, with cushions, glowing lamp, plant | `corner-finished.png` | `corner-finished.webp` | [x]   |
 
 ## Format
 

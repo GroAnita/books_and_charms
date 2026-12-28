@@ -1,7 +1,19 @@
 import type { MergeItem } from "../types/MergeItem";
 
+interface ChainItem {
+  id: string;
+  name: string;
+  energy?: number;
+}
+
+interface Generator {
+  id: string;
+  name: string;
+  produces: string;
+}
+
 /** Each chain runs from level 1 upwards: two of one item make the next. */
-const chains: { id: string; name: string; energy?: number }[][] = [
+const chains: ChainItem[][] = [
   [
     { id: "twig", name: "Twig" },
     { id: "log", name: "Log" },
@@ -30,16 +42,45 @@ const chains: { id: string; name: string; energy?: number }[][] = [
   ],
 ];
 
+/** Only used while the reading corner is being restored. */
+const cornerChains: ChainItem[][] = [
+  [
+    { id: "thread", name: "Thread" },
+    { id: "fabric", name: "Fabric" },
+    { id: "cushion", name: "Cushion" },
+    { id: "armchair", name: "Armchair" },
+  ],
+  [
+    { id: "wax", name: "Wax" },
+    { id: "candle", name: "Candle" },
+    { id: "lantern", name: "Lantern" },
+    { id: "enchanted-lamp", name: "Enchanted lamp" },
+  ],
+  [
+    { id: "seed", name: "Seed" },
+    { id: "sprout", name: "Sprout" },
+    { id: "plant", name: "Plant" },
+    { id: "flower-arrangement", name: "Flower arrangement" },
+  ],
+];
+
 /** Pieces that stay on the board and make new items when tapped. */
-const generators: { id: string; name: string; produces: string }[] = [
+const generators: Generator[] = [
   { id: "toolbox", name: "Toolbox", produces: "mallet" },
   { id: "wood-basket", name: "Wood basket", produces: "twig" },
   { id: "inkwell", name: "Inkwell", produces: "page" },
 ];
 
+/** These arrive with the corner quest that needs them. See quests.ts. */
+const cornerGenerators: Generator[] = [
+  { id: "sewing-basket", name: "Sewing basket", produces: "thread" },
+  { id: "beehive", name: "Beehive", produces: "wax" },
+  { id: "seed-pouch", name: "Seed pouch", produces: "seed" },
+];
+
 const imagePath = (id: string) => `assets/merge-items/${id}.webp`;
 
-const chainItems: MergeItem[] = chains.flatMap((chain) =>
+const chainItems: MergeItem[] = [...chains, ...cornerChains].flatMap((chain) =>
   chain.map(({ id, name, energy }, index) => ({
     id,
     name,
@@ -52,7 +93,7 @@ const chainItems: MergeItem[] = chains.flatMap((chain) =>
 
 export const items: MergeItem[] = [
   ...chainItems,
-  ...generators.map((generator) => ({
+  ...[...generators, ...cornerGenerators].map((generator) => ({
     ...generator,
     level: 1,
     image: imagePath(generator.id),
@@ -60,7 +101,13 @@ export const items: MergeItem[] = [
   })),
 ];
 
+/** The generators that every board has. */
 export const generatorIds = generators.map(({ id }) => id);
+
+/** Everything that is tidied away when the reading corner is finished. */
+export const cornerItemIds = new Set(
+  [...cornerChains.flat(), ...cornerGenerators].map(({ id }) => id),
+);
 
 const itemsById = new Map(items.map((item) => [item.id, item]));
 

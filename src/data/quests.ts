@@ -9,6 +9,8 @@ export interface Quest {
   /** Furniture drawings, named after files in public/assets/furniture/. */
   before: string;
   after: string;
+  /** Generators that arrive on the board with this quest. */
+  brings?: string[];
 }
 
 export const repairShelf: Quest = {
@@ -34,5 +36,46 @@ export const fillShelf: Quest = {
   after: "shelf-full",
 };
 
-/** In the order they are played. Each starts where the one before it ended. */
-export const quests: [Quest, ...Quest[]] = [repairShelf, fillShelf];
+export const mendCorner: Quest = {
+  id: "mend-corner",
+  title: "Mend the reading corner",
+  action: "Mend",
+  doneText: "What a lovely place to sit!",
+  needs: [
+    { itemId: "plank", count: 2 },
+    { itemId: "armchair", count: 1 },
+  ],
+  before: "corner-empty",
+  after: "corner-chair",
+  brings: ["sewing-basket"],
+};
+
+export const finishCorner: Quest = {
+  id: "finish-corner",
+  title: "Make the corner cosy",
+  action: "Decorate",
+  doneText: "Your reading corner is ready!",
+  needs: [
+    { itemId: "cushion", count: 2 },
+    { itemId: "enchanted-lamp", count: 1 },
+    { itemId: "plant", count: 1 },
+  ],
+  before: "corner-chair",
+  after: "corner-finished",
+  brings: ["beehive", "seed-pouch"],
+};
+
+type QuestList = [Quest, ...Quest[]];
+
+/**
+ * What the player can restore. The quests are in the order they are played, and
+ * each starts with the drawing the one before it ended on.
+ */
+export const projects = {
+  shelf: [repairShelf, fillShelf] as QuestList,
+  corner: [mendCorner, finishCorner] as QuestList,
+};
+
+export type ProjectId = keyof typeof projects;
+
+export const quests: Quest[] = Object.values(projects).flat();

@@ -6,7 +6,12 @@ import { refillEnergy, spendEnergy } from "../systems/energySystem";
 import { isGiftReady, openGift, useEnergyItem } from "../systems/giftSystem";
 import { produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
-import { completeQuest, isShelfFull } from "../systems/questSystem";
+import {
+  bringGenerators,
+  completeQuest,
+  isShelfFull,
+  startNextProject,
+} from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 import { Parchment } from "../ui/Parchment";
 import { ReadingBingo } from "../ui/ReadingBingo";
@@ -79,13 +84,14 @@ export class MergeScene extends Phaser.Scene {
       parchment: this.parchment,
       getState: () => this.state,
       setState: (state) => this.updateState(state),
-      onNewShelf: () => this.repairView.startNewShelf(this.state),
+      onNextProject: () => this.repairView.startProject(this.state),
     });
     this.repairView = new RepairView(
       this,
       this.state,
       () => this.repair(),
       () => this.readingBingo.showChallenge(),
+      () => this.leaveCorner(),
     );
     this.drawBingoButton();
     this.drawBoard();
@@ -99,7 +105,7 @@ export class MergeScene extends Phaser.Scene {
       loop: true,
       callback: () => this.refill(),
     });
-    if (isShelfFull(this.state.completedQuests)) {
+    if (isShelfFull(this.state)) {
       this.time.delayedCall(600, () => this.readingBingo.showChallenge());
     }
     // Phaser's own dragDistanceThreshold makes pieces trail behind a quick drag,
@@ -131,6 +137,42 @@ export class MergeScene extends Phaser.Scene {
     } else {
       this.updateState({ ...this.state, energy });
     }
+    this.bringGenerators();
+  }
+
+  /** Lets the generators for a new quest pop up on the board. */
+  private bringGenerators() {
+    const result = bringGenerators(this.state);
+    if (!result) return;
+    this.updateState(result.state);
+    for (const cell of result.cells) {
+      const id = result.state.board[cell];
+      if (!id) continue;
+      const piece = this.createPiece(id, cell);
+      this.pieces[cell] = piece;
+      this.burst(piece);
+      this.popIn(piece);
+    }
+  }
+
+  /** Tidies away the corner's pieces and brings in the next broken shelf. */
+  private leaveCorner() {
+    this.updateState(startNextProject(this.state));
+    this.state.board.forEach((id, cell) => {
+      const piece = this.pieces[cell];
+      if (id || !piece) return;
+      this.pieces[cell] = null;
+      piece.disableInteractive();
+      this.tweens.killTweensOf(piece);
+      this.tweens.add({
+        targets: piece,
+        scale: 0,
+        duration: 260,
+        ease: "Quad.easeIn",
+        onComplete: () => piece.destroy(),
+      });
+    });
+    this.repairView.startProject(this.state);
   }
 
   private openGift() {
@@ -239,9 +281,13 @@ export class MergeScene extends Phaser.Scene {
     }
     const upgraded = this.createPiece(result.itemId, to);
     this.pieces[to] = upgraded;
-    upgraded.setScale(0.4);
+    this.popIn(upgraded);
+  }
+
+  private popIn(piece: Piece) {
+    piece.setScale(0.4);
     this.tweens.add({
-      targets: upgraded,
+      targets: piece,
       scale: 1,
       duration: 300,
       ease: "Back.easeOut",
