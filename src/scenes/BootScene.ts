@@ -1,0 +1,40 @@
+import * as Phaser from "phaser";
+import { items } from "../data/items";
+import { quests } from "../data/quests";
+import { startingBoard } from "../data/startingBoard";
+import { clearGame, loadGame } from "../services/saveGame";
+import type { GameState } from "../types/GameState";
+
+/** Loads artwork and the saved game. Items without a file yet get a placeholder in MergeScene. */
+export class BootScene extends Phaser.Scene {
+  constructor() {
+    super("BootScene");
+  }
+
+  preload() {
+    for (const item of items) this.load.image(item.id, item.image);
+    const drawings = quests.flatMap(({ before, after }) => [before, after]);
+    for (const key of new Set(drawings)) {
+      this.load.image(key, `assets/furniture/${key}.webp`);
+    }
+  }
+
+  async create() {
+    if (import.meta.env.DEV) await resetIfAsked();
+    const state: GameState = (await loadGame()) ?? {
+      board: startingBoard,
+      completedQuests: [],
+    };
+    this.scene.start("MergeScene", state);
+  }
+}
+
+/** While developing, opening the game with ?reset starts a new game. */
+async function resetIfAsked() {
+  const url = new URL(window.location.href);
+  if (!url.searchParams.has("reset")) return;
+  await clearGame();
+  // Drop ?reset from the address so the next refresh keeps the new game.
+  url.searchParams.delete("reset");
+  window.history.replaceState(null, "", url);
+}

@@ -1,0 +1,15 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: #052b29;
+}
+
+#app {
+  height: 100dvh;
+}
+
+canvas {
+  /* Stops the page from scrolling while a piece is dragged on a phone. */
+  touch-action: none;
+}
