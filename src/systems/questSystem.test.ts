@@ -118,19 +118,38 @@ describe("bringGenerators", () => {
 
   it("brings each generator with the quest that needs it", () => {
     const first = bringGenerators(corner(["twig", null, null, null]));
-    expect(first?.state.board).toEqual(["twig", null, null, "sewing-basket"]);
+    expect(first?.state.board).toEqual(["twig", null, null, "furniture-crate"]);
     expect(first?.cells).toEqual([3]);
     const board = first!.state.board;
     expect(bringGenerators(corner(board))).toBeNull();
-    expect(bringGenerators(corner(board, mendCorner.id))?.state.board).toEqual(
-      ["twig", "gardening-basket", "candlemaker-box", "sewing-basket"],
-    );
+    const second = corner(["twig", null, null, null], mendCorner.id);
+    expect(bringGenerators(second)?.state.board).toEqual([
+      "twig",
+      "gardening-basket",
+      "candlemaker-box",
+      "sewing-basket",
+    ]);
   });
 
   it("waits when the board is full, and brings nothing for a shelf", () => {
     expect(bringGenerators(corner(["twig"]))).toBeNull();
     expect(bringGenerators(newGame([null, null]))).toBeNull();
   });
+});
+
+it("tidies the crate and spare chair pieces away once the chair is in", () => {
+  const board = ["plank", "plank", "armchair", "furniture-crate"];
+  const state = {
+    ...newGame([...board, "chair-frame", "plank", "twig"]),
+    project: "corner" as const,
+  };
+  const result = completeQuest(state, mendCorner);
+  expect(result?.usedCells).toEqual([0, 1, 2]);
+  expect(result?.state.board).toEqual([
+    ...[null, null, null, null, null],
+    "plank",
+    "twig",
+  ]);
 });
 
 it("gives energy when the reading corner is finished", () => {

@@ -45,10 +45,14 @@ const chains: ChainItem[][] = [
 /** Only used while the reading corner is being restored. */
 const cornerChains: ChainItem[][] = [
   [
+    { id: "chair-frame", name: "Chair frame" },
+    { id: "padded-chair", name: "Padded chair" },
+    { id: "armchair", name: "Armchair" },
+  ],
+  [
     { id: "thread", name: "Thread" },
     { id: "fabric", name: "Fabric" },
     { id: "cushion", name: "Cushion" },
-    { id: "armchair", name: "Armchair" },
   ],
   [
     { id: "wax", name: "Wax" },
@@ -73,6 +77,7 @@ const generators: Generator[] = [
 
 /** These arrive with the corner quest that needs them. See quests.ts. */
 const cornerGenerators: Generator[] = [
+  { id: "furniture-crate", name: "Furniture crate", produces: "chair-frame" },
   { id: "sewing-basket", name: "Sewing basket", produces: "thread" },
   { id: "candlemaker-box", name: "Candlemaker box", produces: "wax" },
   { id: "gardening-basket", name: "Gardening basket", produces: "seed" },

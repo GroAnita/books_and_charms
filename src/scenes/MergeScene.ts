@@ -164,6 +164,12 @@ export class MergeScene extends Phaser.Scene {
     this.updateState(startNextProject(this.state));
     // The last piece put away could belong to the corner.
     this.putAwayBasket.hold(null);
+    this.tidyPieces();
+    this.repairView.startProject(this.state);
+  }
+
+  /** Shrinks away every piece that is no longer on the board. */
+  private tidyPieces() {
     this.state.board.forEach((id, cell) => {
       const piece = this.pieces[cell];
       if (id || !piece) return;
@@ -178,7 +184,6 @@ export class MergeScene extends Phaser.Scene {
         onComplete: () => piece.destroy(),
       });
     });
-    this.repairView.startProject(this.state);
   }
 
   private openGift() {
@@ -228,11 +233,15 @@ export class MergeScene extends Phaser.Scene {
   }
 
   private repair() {
-    const result = completeQuest(this.state, this.repairView.quest);
+    const { quest } = this.repairView;
+    const result = completeQuest(this.state, quest);
     if (!result) return;
     const used = result.usedCells.flatMap((cell) => this.pieces[cell] ?? []);
     for (const cell of result.usedCells) this.pieces[cell] = null;
     this.updateState(result.state);
+    this.tidyPieces();
+    const { held } = this.putAwayBasket;
+    if (held && quest.tidies?.includes(held)) this.putAwayBasket.hold(null);
     this.repairView.playRepair(used);
   }
 

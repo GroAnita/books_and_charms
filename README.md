@@ -22,7 +22,8 @@ The first full shelf leads to the reading corner, which is restored once. After
 that, new broken shelves keep arriving. The quests are in `src/data/quests.ts`,
 and the rules in `src/systems/questSystem.ts`.
 
-The corner's generators arrive with the quest that needs them. When the corner is
+The corner's generators arrive with the quest that needs them, and the furniture
+crate leaves once the armchair is in place. When the corner is
 finished, they and any pieces left from them are tidied off the board.
 
 ## Reading bingo

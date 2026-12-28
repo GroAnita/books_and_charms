@@ -11,6 +11,8 @@ export interface Quest {
   after: string;
   /** Generators that arrive on the board with this quest. */
   brings?: string[];
+  /** Items nobody needs after this quest, so they leave the board. */
+  tidies?: string[];
 }
 
 export const repairShelf: Quest = {
@@ -47,7 +49,8 @@ export const mendCorner: Quest = {
   ],
   before: "corner-empty",
   after: "corner-chair",
-  brings: ["sewing-basket"],
+  brings: ["furniture-crate"],
+  tidies: ["furniture-crate", "chair-frame", "padded-chair", "armchair"],
 };
 
 export const finishCorner: Quest = {
@@ -62,7 +65,7 @@ export const finishCorner: Quest = {
   ],
   before: "corner-chair",
   after: "corner-finished",
-  brings: ["candlemaker-box", "gardening-basket"],
+  brings: ["sewing-basket", "candlemaker-box", "gardening-basket"],
 };
 
 type QuestList = [Quest, ...Quest[]];

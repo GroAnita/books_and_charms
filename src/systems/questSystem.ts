@@ -60,11 +60,9 @@ export function startNextProject(state: GameState): GameState {
 export function bringGenerators(
   state: GameState,
 ): { state: GameState; cells: number[] } | null {
-  const quests = projects[state.project];
-  const reached = quests.slice(0, quests.indexOf(currentQuest(state)) + 1);
   const board = [...state.board];
   const cells: number[] = [];
-  for (const id of reached.flatMap(({ brings }) => brings ?? [])) {
+  for (const id of currentQuest(state).brings ?? []) {
     const cell = board.lastIndexOf(null);
     if (board.includes(id) || cell === -1) continue;
     board[cell] = id;
@@ -82,7 +80,8 @@ export function questNeeds(board: Board, quest: Quest): Need[] {
 }
 
 /**
- * Finishes a quest and takes its materials off the board, once only. The last
+ * Finishes a quest and takes its materials off the board, once only, along
+ * with anything the quest tidies away. The last
  * quest in a project also gives energy.
  * Returns null when it is already done or something is missing.
  */
@@ -107,7 +106,7 @@ export function completeQuest(
   return {
     state: {
       ...state,
-      board,
+      board: board.map((id) => (id && quest.tidies?.includes(id) ? null : id)),
       completedQuests,
       energy: isProjectDone({ project, completedQuests })
         ? addEnergy(state.energy, REWARDS[project])

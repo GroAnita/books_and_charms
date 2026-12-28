@@ -86,10 +86,12 @@ the same names, ending in `.png`.
 
 | Chain | Level | Item | File name | Drawn |
 | ----- | ----- | ---- | --------- | ----- |
-| Seating | 1 | Thread | `thread.webp` | [x] |
-| Seating | 2 | Fabric | `fabric.webp` | [x] |
-| Seating | 3 | Cushion | `cushion.webp` | [x] |
-| Seating | 4 | Armchair | `armchair.webp` | [x] |
+| Chair | 1 | Chair frame | `chair-frame.webp` | [x] |
+| Chair | 2 | Padded chair | `padded-chair.webp` | [x] |
+| Chair | 3 | Armchair | `armchair.webp` | [x] |
+| Cushion | 1 | Thread | `thread.webp` | [x] |
+| Cushion | 2 | Fabric | `fabric.webp` | [x] |
+| Cushion | 3 | Cushion | `cushion.webp` | [x] |
 | Light | 1 | Wax | `wax.webp` | [x] |
 | Light | 2 | Candle | `candle.webp` | [x] |
 | Light | 3 | Lantern | `lantern.webp` | [x] |
@@ -101,6 +103,7 @@ the same names, ending in `.png`.
 
 | Generator | Makes | File name | Drawn |
 | --------- | ----- | --------- | ----- |
+| Furniture crate | Chair frame | `furniture-crate.webp` | [x] |
 | Sewing basket | Thread | `sewing-basket.webp` | [x] |
 | Candlemaker box | Wax | `candlemaker-box.webp` | [x] |
 | Gardening basket | Seed | `gardening-basket.webp` | [x] |
