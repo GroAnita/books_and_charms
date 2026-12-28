@@ -6,6 +6,7 @@ import { refillEnergy, spendEnergy } from "../systems/energySystem";
 import { isGiftReady, openGift, useEnergyItem } from "../systems/giftSystem";
 import { produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
+import { canPutAway, putAway, takeBack } from "../systems/putAwaySystem";
 import {
   bringGenerators,
   completeQuest,
@@ -19,6 +20,7 @@ import { showGiftClosed } from "../ui/dailyGift";
 import { showMagicResting } from "../ui/magicResting";
 import { EnergyBar } from "./EnergyBar";
 import { GiftChest } from "./GiftChest";
+import { PutAwayBasket } from "./PutAwayBasket";
 import { RepairView } from "./RepairView";
 
 const CELL = 108;
@@ -26,7 +28,7 @@ const PIECE = 96;
 const BOARD_X = (720 - COLUMNS * CELL) / 2;
 const BOARD_Y = 760;
 
-const BINGO_BUTTON = { x: 360, y: 1242, width: 320, height: 56 };
+const BINGO_BUTTON = { x: 274, y: 1242, width: 488, height: 56 };
 
 const CREAM = 0xfffaef;
 const GOLD = 0xdfc078;
@@ -55,6 +57,7 @@ export class MergeScene extends Phaser.Scene {
   private parchment!: Parchment;
   private energyBar!: EnergyBar;
   private giftChest!: GiftChest;
+  private putAwayBasket!: PutAwayBasket;
   private bingoLabel!: Phaser.GameObjects.Text;
   /** The piece drawn in each cell, kept in step with the board. */
   private pieces: (Piece | null)[] = [];
@@ -94,6 +97,7 @@ export class MergeScene extends Phaser.Scene {
       () => this.leaveCorner(),
     );
     this.drawBingoButton();
+    this.putAwayBasket = new PutAwayBasket(this, () => this.takeBack());
     this.drawBoard();
     this.pieces = this.state.board.map((id, cell) =>
       id ? this.createPiece(id, cell) : null,
@@ -158,6 +162,8 @@ export class MergeScene extends Phaser.Scene {
   /** Tidies away the corner's pieces and brings in the next broken shelf. */
   private leaveCorner() {
     this.updateState(startNextProject(this.state));
+    // The last piece put away could belong to the corner.
+    this.putAwayBasket.hold(null);
     this.state.board.forEach((id, cell) => {
       const piece = this.pieces[cell];
       if (id || !piece) return;
@@ -243,17 +249,27 @@ export class MergeScene extends Phaser.Scene {
     x: number,
     y: number,
   ) {
-    if (pointer.getDistance() > TAP_DISTANCE) this.isTap = false;
+    if (this.isTap && pointer.getDistance() > TAP_DISTANCE) {
+      this.isTap = false;
+      const id = this.state.board[this.pieces.indexOf(piece)];
+      this.putAwayBasket.invite(canPutAway(id));
+    }
     piece.setPosition(x, y);
   }
 
   private onDragEnd(_pointer: Phaser.Input.Pointer, piece: Piece) {
     piece.setScale(1);
+    this.putAwayBasket.invite(false);
     const from = this.pieces.indexOf(piece);
     if (this.isTap) {
       const { x, y } = this.cellCentre(from);
       piece.setPosition(x, y);
       this.onTap(piece, from);
+      return;
+    }
+
+    if (this.putAwayBasket.contains(piece.x, piece.y)) {
+      this.putAway(piece, from);
       return;
     }
 
@@ -282,6 +298,43 @@ export class MergeScene extends Phaser.Scene {
     const upgraded = this.createPiece(result.itemId, to);
     this.pieces[to] = upgraded;
     this.popIn(upgraded);
+  }
+
+  private putAway(piece: Piece, from: number) {
+    const result = putAway(this.state.board, from);
+    if (!result) {
+      this.slideToCell(piece, from);
+      return;
+    }
+    this.pieces[from] = null;
+    this.updateBoard(result.board);
+    this.putAwayBasket.hold(result.itemId);
+    piece.disableInteractive();
+    this.tweens.add({
+      targets: piece,
+      x: this.putAwayBasket.x,
+      y: this.putAwayBasket.y,
+      scale: 0,
+      duration: 220,
+      ease: "Quad.easeIn",
+      onComplete: () => piece.destroy(),
+    });
+  }
+
+  /** Brings back the last piece that was put away. */
+  private takeBack() {
+    const { held } = this.putAwayBasket;
+    if (!held) return;
+    const result = takeBack(this.state.board, held);
+    if (!result) {
+      this.putAwayBasket.wobble();
+      return;
+    }
+    this.updateBoard(result.board);
+    this.putAwayBasket.hold(null);
+    const piece = this.createPiece(held, result.cell);
+    this.pieces[result.cell] = piece;
+    this.popIn(piece);
   }
 
   private popIn(piece: Piece) {

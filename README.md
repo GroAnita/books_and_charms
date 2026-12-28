@@ -34,6 +34,12 @@ themselves, and never need to read one to keep playing.
 Add challenges in `src/data/challenges.ts`. Saved cards use each challenge's
 `id`, so do not change it later.
 
+## Putting pieces away
+
+Players drag pieces they do not need to **Put away**, so the board never gets
+stuck. A tap brings the last one back. Generators and energy pieces stay. The
+rules are in `src/systems/putAwaySystem.ts`.
+
 ## Energy
 
 Each generator tap costs 1 energy. Merging is free. Energy starts at 100 and 1
