@@ -54,6 +54,17 @@ These go in `public/assets/furniture/`. The full-size originals are in
 | Repaired shelf | `fixedemptyshelf.png`  | `shelf-repaired.webp` | [x]   |
 | Full shelf     | `fullshelf.png`        | `shelf-full.webp`     | [x]   |
 
+## Reading bingo
+
+These go in `public/assets/ui/`. The full-size originals are in `art/ui/`. Leave
+out all words, because the game writes them.
+
+| Drawing                     | Original        | File name        | Drawn |
+| --------------------------- | --------------- | ---------------- | ----- |
+| Empty, tall parchment       | `parchment.png` | `parchment.webp` | [x]   |
+| Purple ribbon with the moon | `ribbon.png`    | `ribbon.webp`    | [x]   |
+| Cat sleeping on books       | `cat-books.png` | `cat-books.webp` | [x]   |
+
 ## Format
 
 - The game loads WebP. Full-size PNG originals are kept in `art/`.

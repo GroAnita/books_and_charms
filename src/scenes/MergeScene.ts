@@ -1,16 +1,20 @@
 import * as Phaser from "phaser";
 import { getItem } from "../data/items";
 import { saveGame } from "../services/saveGame";
+import { countRead } from "../systems/bingoSystem";
 import { produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
-import { completeQuest } from "../systems/questSystem";
+import { completeQuest, isShelfFull } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
+import { ReadingBingo } from "../ui/ReadingBingo";
 import { RepairView } from "./RepairView";
 
 const CELL = 108;
 const PIECE = 96;
 const BOARD_X = (720 - COLUMNS * CELL) / 2;
 const BOARD_Y = 760;
+
+const BINGO_BUTTON = { x: 360, y: 1242, width: 320, height: 56 };
 
 const CREAM = 0xfffaef;
 const GOLD = 0xdfc078;
@@ -35,6 +39,8 @@ type Piece = Phaser.GameObjects.Container;
 export class MergeScene extends Phaser.Scene {
   private state!: GameState;
   private repairView!: RepairView;
+  private readingBingo!: ReadingBingo;
+  private bingoLabel!: Phaser.GameObjects.Text;
   /** The piece drawn in each cell, kept in step with the board. */
   private pieces: (Piece | null)[] = [];
   /** True until the current press has moved far enough to be a drag. */
@@ -52,12 +58,26 @@ export class MergeScene extends Phaser.Scene {
 
   create() {
     this.drawRoom();
-    this.repairView = new RepairView(this, this.state, () => this.repair());
+    this.readingBingo = new ReadingBingo({
+      getState: () => this.state,
+      setState: (state) => this.updateState(state),
+      onNewShelf: () => this.repairView.startNewShelf(this.state),
+    });
+    this.repairView = new RepairView(
+      this,
+      this.state,
+      () => this.repair(),
+      () => this.readingBingo.showChallenge(),
+    );
+    this.drawBingoButton();
     this.drawBoard();
     this.pieces = this.state.board.map((id, cell) =>
       id ? this.createPiece(id, cell) : null,
     );
     this.refreshGenerators();
+    if (isShelfFull(this.state.completedQuests)) {
+      this.time.delayedCall(600, () => this.readingBingo.showChallenge());
+    }
     // Phaser's own dragDistanceThreshold makes pieces trail behind a quick drag,
     // so every press starts a drag and onDragEnd decides whether it was a tap.
     this.input.on("dragstart", this.onDragStart, this);
@@ -74,6 +94,7 @@ export class MergeScene extends Phaser.Scene {
     void saveGame(state);
     this.repairView.refresh(state);
     this.refreshGenerators();
+    this.refreshBingoButton();
   }
 
   private repair() {
@@ -350,6 +371,28 @@ export class MergeScene extends Phaser.Scene {
       const { x, y } = this.cellCentre(cell);
       grid.fillRoundedRect(x - 50, y - 50, 100, 100, 14);
     }
+  }
+
+  private drawBingoButton() {
+    const { x, y, width, height } = BINGO_BUTTON;
+    const shape = this.add.graphics();
+    shape.fillStyle(0x4b2a5c);
+    shape.fillRoundedRect(x - width / 2, y - height / 2, width, height, 20);
+    shape.lineStyle(2, GOLD);
+    shape.strokeRoundedRect(x - width / 2, y - height / 2, width, height, 20);
+    this.bingoLabel = this.add
+      .text(x, y, "", { fontFamily: FONT, fontSize: 26, color: "#fffaef" })
+      .setOrigin(0.5);
+    this.add
+      .zone(x, y, width, height)
+      .setInteractive({ useHandCursor: true })
+      .on("pointerdown", () => this.readingBingo.showCard());
+    this.refreshBingoButton();
+  }
+
+  private refreshBingoButton() {
+    const read = countRead(this.state.card);
+    this.bingoLabel.setText(`Reading Bingo  ${read}/8`);
   }
 
   private drawRoom() {

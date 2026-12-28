@@ -16,6 +16,11 @@ export function currentQuest(completedQuests: string[]): Quest {
   );
 }
 
+/** True when every quest for this shelf is done. */
+export function isShelfFull(completedQuests: string[]): boolean {
+  return quests.every(({ id }) => completedQuests.includes(id));
+}
+
 /** How much of each material is on the board, up to the amount needed. */
 export function questNeeds(board: Board, quest: Quest): Need[] {
   return quest.needs.map(({ itemId, count }) => {
@@ -45,7 +50,11 @@ export function completeQuest(
     }
   }
   return {
-    state: { board, completedQuests: [...state.completedQuests, quest.id] },
+    state: {
+      ...state,
+      board,
+      completedQuests: [...state.completedQuests, quest.id],
+    },
     usedCells,
   };
 }

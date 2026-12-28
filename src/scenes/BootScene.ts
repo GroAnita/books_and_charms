@@ -3,7 +3,7 @@ import { items } from "../data/items";
 import { quests } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
 import { clearGame, loadGame } from "../services/saveGame";
-import type { GameState } from "../types/GameState";
+import { newGame } from "../systems/bingoSystem";
 
 /** Loads artwork and the saved game. Items without a file yet get a placeholder in MergeScene. */
 export class BootScene extends Phaser.Scene {
@@ -21,10 +21,7 @@ export class BootScene extends Phaser.Scene {
 
   async create() {
     if (import.meta.env.DEV) await resetIfAsked();
-    const state: GameState = (await loadGame()) ?? {
-      board: startingBoard,
-      completedQuests: [],
-    };
+    const state = (await loadGame()) ?? newGame(startingBoard);
     this.scene.start("MergeScene", state);
   }
 }

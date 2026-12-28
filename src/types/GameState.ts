@@ -1,8 +1,13 @@
+import type { Card } from "../systems/bingoSystem";
 import type { Board } from "../systems/mergeSystem";
 
 /** Everything that is saved between visits. */
 export interface GameState {
   board: Board;
-  /** IDs of finished quests, so a repair stays done. */
+  /** IDs of finished quests. Emptied when a new broken shelf arrives. */
   completedQuests: string[];
+  /** The reading bingo card being played. */
+  card: Card;
+  /** Cards with every book read, oldest first. */
+  finishedCards: Card[];
 }
