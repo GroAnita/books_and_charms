@@ -18,11 +18,15 @@ developing, open http://localhost:5173/?reset.
 
 ## Restoring
 
-The first full shelf leads to the reading corner, which is restored once. After
-that, new broken shelves keep arriving. The quests are in `src/data/quests.ts`,
-and the rules in `src/systems/questSystem.ts`.
+The cards above the 7 × 9 board show up to three tasks. Finishing every task in a
+stage changes the drawing in the room, which has its own screen. The stages, tasks
+and their energy rewards are in `src/data/quests.ts`. Saved games use each task's
+ID, so add new tasks to the end of a stage.
 
-The corner's generators arrive with the quest that needs them, and the furniture
+The first full shelf leads to the reading corner, which is restored once. After
+that, new broken shelves keep arriving. The rules are in `src/systems/questSystem.ts`.
+
+The corner's generators arrive with the stage that needs them, and the furniture
 crate leaves once the armchair is in place. When the corner is
 finished, they and any pieces left from them are tidied off the board.
 
@@ -44,8 +48,8 @@ rules are in `src/systems/putAwaySystem.ts`.
 ## Energy
 
 Each generator tap costs 1 energy. Merging is free. Energy starts at 100 and 1
-comes back every 3 minutes, also while the game is closed. The amounts and
-rewards are at the top of `src/systems/energySystem.ts`.
+comes back every 3 minutes, also while the game is closed. The amounts
+and reading rewards are at the top of `src/systems/energySystem.ts`.
 
 The chest gives a few energy pieces once a day. Players tap a piece to use it, or
 merge two for more. The gifts are in `src/systems/giftSystem.ts`.

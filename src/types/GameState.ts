@@ -8,8 +8,10 @@ export interface GameState {
   board: Board;
   /** What the player is restoring now. */
   project: ProjectId;
-  /** IDs of finished quests. A new broken shelf removes the shelf quests. */
+  /** IDs of finished stages. A new broken shelf removes the shelf stages. */
   completedQuests: string[];
+  /** IDs of finished tasks in the current stage. */
+  completedTasks: string[];
   /** The reading bingo card being played. */
   card: Card;
   /** Rewards already given for this card, so none is given twice. */

@@ -9,10 +9,11 @@ import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
 import { canPutAway, putAway, takeBack } from "../systems/putAwaySystem";
 import {
   bringGenerators,
-  completeQuest,
+  completeTask,
   isShelfFull,
   startNextProject,
 } from "../systems/questSystem";
+import type { Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { Parchment } from "../ui/Parchment";
 import { ReadingBingo } from "../ui/ReadingBingo";
@@ -21,18 +22,19 @@ import { showMagicResting } from "../ui/magicResting";
 import { EnergyBar } from "./EnergyBar";
 import { GiftChest } from "./GiftChest";
 import { PutAwayBasket } from "./PutAwayBasket";
-import { RepairView } from "./RepairView";
+import { RoomView } from "./RoomView";
+import { TaskCards } from "./TaskCards";
+import { FONT, GOLD, createButton } from "./buttons";
 
-const CELL = 108;
-const PIECE = 96;
+const CELL = 96;
+const PIECE = 86;
 const BOARD_X = (720 - COLUMNS * CELL) / 2;
-const BOARD_Y = 760;
+const BOARD_Y = 316;
 
-const BINGO_BUTTON = { x: 274, y: 1242, width: 488, height: 56 };
+const ROOM_BUTTON = { x: 104, y: 1234, width: 160, height: 60 };
+const BINGO_BUTTON = { x: 358, y: 1234, width: 324, height: 60 };
 
 const CREAM = 0xfffaef;
-const GOLD = 0xdfc078;
-const FONT = "Georgia, serif";
 /** How far a press can wander, in game pixels, and still count as a tap. */
 const TAP_DISTANCE = 10;
 /** Placeholder colours for levels 1 to 5. */
@@ -43,16 +45,17 @@ const PULSE = "pulse";
 const TAP_SPARK = "tap-spark";
 /** Where the golden stars twinkle on a generator, and how big they are. */
 const SPARKLES = [
-  { x: 36, y: -38, size: 19 },
-  { x: -39, y: -30, size: 12 },
-  { x: 38, y: 34, size: 13 },
+  { x: 32, y: -34, size: 17 },
+  { x: -35, y: -27, size: 11 },
+  { x: 34, y: 30, size: 12 },
 ];
 
 type Piece = Phaser.GameObjects.Container;
 
 export class MergeScene extends Phaser.Scene {
   private state!: GameState;
-  private repairView!: RepairView;
+  private roomView!: RoomView;
+  private taskCards!: TaskCards;
   private readingBingo!: ReadingBingo;
   private parchment!: Parchment;
   private energyBar!: EnergyBar;
@@ -75,7 +78,7 @@ export class MergeScene extends Phaser.Scene {
   }
 
   create() {
-    this.drawRoom();
+    this.drawTitle();
     this.energyBar = new EnergyBar(this, this.state.energy);
     this.giftChest = new GiftChest(
       this,
@@ -87,16 +90,17 @@ export class MergeScene extends Phaser.Scene {
       parchment: this.parchment,
       getState: () => this.state,
       setState: (state) => this.updateState(state),
-      onNextProject: () => this.repairView.startProject(this.state),
+      onNextProject: () => this.roomView.startProject(this.state),
     });
-    this.repairView = new RepairView(
-      this,
-      this.state,
-      () => this.repair(),
-      () => this.readingBingo.showChallenge(),
-      () => this.leaveCorner(),
-    );
-    this.drawBingoButton();
+    this.taskCards = new TaskCards(this, this.state, {
+      onDone: (task, spot) => this.finishTask(task, spot),
+      onOpenRoom: () => this.roomView.open(),
+    });
+    this.roomView = new RoomView(this, this.state, {
+      onShelfFull: () => this.readingBingo.showChallenge(),
+      onLeaveCorner: () => this.leaveCorner(),
+    });
+    this.drawButtons();
     this.putAwayBasket = new PutAwayBasket(this, () => this.takeBack());
     this.drawBoard();
     this.pieces = this.state.board.map((id, cell) =>
@@ -110,6 +114,7 @@ export class MergeScene extends Phaser.Scene {
       callback: () => this.refill(),
     });
     if (isShelfFull(this.state)) {
+      this.roomView.open();
       this.time.delayedCall(600, () => this.readingBingo.showChallenge());
     }
     // Phaser's own dragDistanceThreshold makes pieces trail behind a quick drag,
@@ -126,7 +131,8 @@ export class MergeScene extends Phaser.Scene {
   private updateState(state: GameState) {
     this.state = state;
     void saveGame(state);
-    this.repairView.refresh(state);
+    this.taskCards.refresh(state);
+    this.roomView.refresh(state);
     this.refreshGenerators();
     this.refreshBingoButton();
     this.energyBar.refresh(state.energy);
@@ -165,7 +171,7 @@ export class MergeScene extends Phaser.Scene {
     // The last piece put away could belong to the corner.
     this.putAwayBasket.hold(null);
     this.tidyPieces();
-    this.repairView.startProject(this.state);
+    this.roomView.startProject(this.state);
   }
 
   /** Shrinks away every piece that is no longer on the board. */
@@ -220,29 +226,41 @@ export class MergeScene extends Phaser.Scene {
     this.pieces[cell] = null;
     this.burst(piece);
     this.updateState(state);
-    piece.disableInteractive();
-    this.children.bringToTop(piece);
-    this.tweens.add({
-      targets: piece,
-      ...this.energyBar.target,
-      scale: 0.3,
-      duration: 380,
-      ease: "Quad.easeIn",
-      onComplete: () => piece.destroy(),
-    });
+    this.flyTo(piece, this.energyBar.target);
   }
 
-  private repair() {
-    const { quest } = this.repairView;
-    const result = completeQuest(this.state, quest);
+  /** Sends the pieces up to the card, and opens the room after the last one. */
+  private finishTask(task: Task, spot: { x: number; y: number }) {
+    const result = completeTask(this.state, task.id);
     if (!result) return;
     const used = result.usedCells.flatMap((cell) => this.pieces[cell] ?? []);
     for (const cell of result.usedCells) this.pieces[cell] = null;
     this.updateState(result.state);
+    used.forEach((piece, index) => this.flyTo(piece, spot, index * 90));
+    this.burst(spot);
+
+    const { finished } = result;
+    if (!finished) return;
     this.tidyPieces();
     const { held } = this.putAwayBasket;
-    if (held && quest.tidies?.includes(held)) this.putAwayBasket.hold(null);
-    this.repairView.playRepair(used);
+    if (held && finished.tidies?.includes(held)) this.putAwayBasket.hold(null);
+    this.roomView.reveal(finished);
+  }
+
+  private flyTo(piece: Piece, spot: { x: number; y: number }, delay = 0) {
+    piece.disableInteractive();
+    this.tweens.killTweensOf(piece);
+    this.children.bringToTop(piece);
+    this.tweens.add({
+      targets: piece,
+      x: spot.x,
+      y: spot.y,
+      scale: 0.3,
+      delay,
+      duration: 380,
+      ease: "Quad.easeIn",
+      onComplete: () => piece.destroy(),
+    });
   }
 
   private onDragStart(_pointer: Phaser.Input.Pointer, piece: Piece) {
@@ -558,14 +576,14 @@ export class MergeScene extends Phaser.Scene {
       ? GENERATOR_COLOUR
       : LEVEL_COLOURS[(level - 1) % LEVEL_COLOURS.length];
     const tile = this.add.graphics();
-    tile.fillStyle(colour).fillRoundedRect(-44, -44, 88, 88, 16);
+    tile.fillStyle(colour).fillRoundedRect(-41, -41, 82, 82, 15);
     const label = this.add
       .text(0, 0, name, {
         fontFamily: FONT,
         fontSize: 19,
         color: level > 2 ? "#fffaef" : "#083c39",
         align: "center",
-        wordWrap: { width: 84 },
+        wordWrap: { width: 78 },
       })
       .setOrigin(0.5);
     return [tile, label];
@@ -575,33 +593,31 @@ export class MergeScene extends Phaser.Scene {
     const grid = this.add.graphics();
     grid.fillStyle(0x0d4a45);
     grid.fillRoundedRect(
-      BOARD_X - 12,
-      BOARD_Y - 12,
-      COLUMNS * CELL + 24,
-      ROWS * CELL + 24,
+      BOARD_X - 8,
+      BOARD_Y - 8,
+      COLUMNS * CELL + 16,
+      ROWS * CELL + 16,
       20,
     );
     grid.fillStyle(CREAM, 0.12);
     for (let cell = 0; cell < COLUMNS * ROWS; cell++) {
       const { x, y } = this.cellCentre(cell);
-      grid.fillRoundedRect(x - 50, y - 50, 100, 100, 14);
+      grid.fillRoundedRect(x - 45, y - 45, 90, 90, 13);
     }
   }
 
-  private drawBingoButton() {
-    const { x, y, width, height } = BINGO_BUTTON;
-    const shape = this.add.graphics();
-    shape.fillStyle(0x4b2a5c);
-    shape.fillRoundedRect(x - width / 2, y - height / 2, width, height, 20);
-    shape.lineStyle(2, GOLD);
-    shape.strokeRoundedRect(x - width / 2, y - height / 2, width, height, 20);
-    this.bingoLabel = this.add
-      .text(x, y, "", { fontFamily: FONT, fontSize: 26, color: "#fffaef" })
-      .setOrigin(0.5);
-    this.add
-      .zone(x, y, width, height)
-      .setInteractive({ useHandCursor: true })
-      .on("pointerdown", () => this.readingBingo.showCard());
+  private drawButtons() {
+    createButton(this, {
+      ...ROOM_BUTTON,
+      label: "My room",
+      onPress: () => this.roomView.open(),
+    });
+    this.bingoLabel = createButton(this, {
+      ...BINGO_BUTTON,
+      label: "",
+      colour: 0x4b2a5c,
+      onPress: () => this.readingBingo.showCard(),
+    }).label;
     this.refreshBingoButton();
   }
 
@@ -610,15 +626,13 @@ export class MergeScene extends Phaser.Scene {
     this.bingoLabel.setText(`Reading Bingo  ${read}/8`);
   }
 
-  private drawRoom() {
+  private drawTitle() {
     this.add
-      .text(360, 40, "Chapters & Charms", {
+      .text(360, 30, "Chapters & Charms", {
         fontFamily: FONT,
-        fontSize: 42,
+        fontSize: 32,
         color: "#fffaef",
       })
       .setOrigin(0.5);
-    const frame = this.add.graphics();
-    frame.lineStyle(2, GOLD).strokeRoundedRect(24, 132, 672, 584, 20);
   }
 }

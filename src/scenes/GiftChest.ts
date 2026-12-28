@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 
-const CHEST = { x: 84, y: 66, size: 100 };
+const CHEST = { x: 70, y: 56, size: 88 };
 
 /** The daily gift. It bobs while it can be opened, and is faded after that. */
 export class GiftChest {

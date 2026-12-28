@@ -1,29 +1,41 @@
+/** One card above the board. */
+export interface Task {
+  /** Saved while the stage is being played, so keep it unique. */
+  id: string;
+  needs: { itemId: string; count: number }[];
+}
+
+/** One stage of a project. Its drawing changes when every task is done. */
 export interface Quest {
   id: string;
   title: string;
-  /** The word on the button. */
-  action: string;
-  /** Shown once the quest is done. */
+  /** Shown once the stage is done. */
   doneText: string;
-  needs: { itemId: string; count: number }[];
+  tasks: Task[];
+  /** Energy the player gets for finishing the stage. */
+  energy?: number;
   /** Furniture drawings, named after files in public/assets/furniture/. */
   before: string;
   after: string;
-  /** Generators that arrive on the board with this quest. */
+  /** Generators that arrive on the board with this stage. */
   brings?: string[];
-  /** Items nobody needs after this quest, so they leave the board. */
+  /** Items nobody needs after this stage, so they leave the board. */
   tidies?: string[];
+}
+
+/** Numbers the tasks, from lists like { plank: 2, hammer: 1 }. */
+function tasks(stage: string, ...lists: Record<string, number>[]): Task[] {
+  return lists.map((list, index) => ({
+    id: `${stage}-${index + 1}`,
+    needs: Object.entries(list).map(([itemId, count]) => ({ itemId, count })),
+  }));
 }
 
 export const repairShelf: Quest = {
   id: "repair-bookshelf",
   title: "Repair the bookshelf",
-  action: "Repair",
   doneText: "The bookshelf is good as new!",
-  needs: [
-    { itemId: "plank", count: 2 },
-    { itemId: "hammer", count: 1 },
-  ],
+  tasks: tasks("repair", { plank: 1 }, { hammer: 1 }, { plank: 2 }),
   before: "shelf-broken",
   after: "shelf-repaired",
 };
@@ -31,9 +43,9 @@ export const repairShelf: Quest = {
 export const fillShelf: Quest = {
   id: "fill-bookshelf",
   title: "Fill the bookshelf",
-  action: "Fill",
   doneText: "Every shelf is full of stories!",
-  needs: [{ itemId: "book-stack", count: 1 }],
+  tasks: tasks("fill", { book: 1 }, { booklet: 2 }, { "book-stack": 1 }),
+  energy: 10,
   before: "shelf-repaired",
   after: "shelf-full",
 };
@@ -41,12 +53,9 @@ export const fillShelf: Quest = {
 export const mendCorner: Quest = {
   id: "mend-corner",
   title: "Mend the reading corner",
-  action: "Mend",
   doneText: "What a lovely place to sit!",
-  needs: [
-    { itemId: "plank", count: 2 },
-    { itemId: "armchair", count: 1 },
-  ],
+  tasks: tasks("mend", { plank: 1 }, { plank: 1 }, { armchair: 1 }),
+  energy: 10,
   before: "corner-empty",
   after: "corner-chair",
   brings: ["furniture-crate"],
@@ -56,13 +65,15 @@ export const mendCorner: Quest = {
 export const finishCorner: Quest = {
   id: "finish-corner",
   title: "Make the corner cosy",
-  action: "Decorate",
   doneText: "Your reading corner is ready!",
-  needs: [
-    { itemId: "cushion", count: 2 },
-    { itemId: "mushroom-lamp", count: 1 },
-    { itemId: "large-potted-plant", count: 1 },
-  ],
+  tasks: tasks(
+    "cosy",
+    { cushion: 1 },
+    { "mushroom-lamp": 1 },
+    { "large-potted-plant": 1 },
+    { cushion: 1 },
+  ),
+  energy: 20,
   before: "corner-chair",
   after: "corner-finished",
   brings: ["sewing-basket", "candlemaker-box", "gardening-basket"],
@@ -71,7 +82,7 @@ export const finishCorner: Quest = {
 type QuestList = [Quest, ...Quest[]];
 
 /**
- * What the player can restore. The quests are in the order they are played, and
+ * What the player can restore. The stages are in the order they are played, and
  * each starts with the drawing the one before it ended on.
  */
 export const projects = {

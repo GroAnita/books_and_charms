@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 
-const SPOT = { x: 612, y: 1242, width: 164, height: 56 };
+const SPOT = { x: 614, y: 1234, width: 164, height: 60 };
 /** Pieces can be let go a little outside the spot, but never over the board. */
 const REACH = { left: 24, right: 60, top: 8, bottom: 60 };
 const ICON = 40;

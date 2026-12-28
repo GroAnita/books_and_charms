@@ -11,6 +11,7 @@ describe("parseGameState", () => {
       board: startingBoard,
       project: "corner",
       completedQuests: ["a-quest"],
+      completedTasks: ["a-task"],
       card,
       claimedRewards: ["square-0"],
       finishedCards: [card],
@@ -40,6 +41,24 @@ describe("parseGameState", () => {
   ])("starts with full energy when it is %s", (_label, energy) => {
     const saved = { board: startingBoard, energy };
     expect(parseGameState(saved, 5000)?.energy.amount).toBe(100);
+  });
+
+  it("moves a small, older board onto the bottom of the big one", () => {
+    const old = Array(24).fill(null);
+    old[0] = "twig";
+    old[5] = "log";
+    old[18] = "wood-basket";
+    old[19] = "toolbox";
+    old[23] = "inkwell";
+    const board = parseGameState({ board: old })?.board;
+    expect(board).toHaveLength(63);
+    expect(board?.filter(Boolean)).toHaveLength(5);
+    expect([board?.[35], board?.[40]]).toEqual(["twig", "log"]);
+    expect([56, 57, 61].map((cell) => board?.[cell])).toEqual([
+      "wood-basket",
+      "toolbox",
+      "inkwell",
+    ]);
   });
 
   it("empties cells whose item no longer exists", () => {

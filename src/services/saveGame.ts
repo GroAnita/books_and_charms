@@ -71,22 +71,22 @@ export function parseGameState(
   now = Date.now(),
 ): GameState | null {
   if (typeof saved !== "object" || saved === null) return null;
-  const board = "board" in saved ? saved.board : null;
-  if (!Array.isArray(board) || board.length !== COLUMNS * ROWS) return null;
+  const board = "board" in saved ? parseBoard(saved.board) : null;
+  if (!board) return null;
   // Older saves were made before some of these existed.
   const quests = "completedQuests" in saved ? saved.completedQuests : [];
   const project = "project" in saved ? saved.project : null;
+  const tasks = "completedTasks" in saved ? saved.completedTasks : [];
   const card = "card" in saved ? parseCard(saved.card) : null;
   const claimed = "claimedRewards" in saved ? saved.claimedRewards : [];
   const giftDay = "lastGiftDay" in saved ? saved.lastGiftDay : null;
   const energy = "energy" in saved ? parseEnergy(saved.energy) : null;
   const finished = "finishedCards" in saved ? saved.finishedCards : [];
   return {
-    board: addMissingGenerators(
-      board.map((id) => (isItemId(id) ? id : null)),
-    ),
+    board: addMissingGenerators(board),
     project: project === "corner" ? "corner" : "shelf",
     completedQuests: stringsIn(quests),
+    completedTasks: stringsIn(tasks),
     claimedRewards: stringsIn(claimed),
     card: card ?? newCard(),
     finishedCards: Array.isArray(finished)
@@ -95,6 +95,24 @@ export function parseGameState(
     energy: energy ?? fullEnergy(now),
     lastGiftDay: typeof giftDay === "string" ? giftDay : null,
   };
+}
+
+/** The board had six columns and four rows before it grew. */
+const OLD_COLUMNS = 6;
+const OLD_ROWS = 4;
+
+/** Returns null when it is not a board. A small, older one is moved over. */
+function parseBoard(saved: unknown): Board | null {
+  if (!Array.isArray(saved)) return null;
+  const cells: Board = saved.map((id) => (isItemId(id) ? id : null));
+  if (cells.length === COLUMNS * ROWS) return cells;
+  if (cells.length !== OLD_COLUMNS * OLD_ROWS) return null;
+  const board: Board = Array(COLUMNS * ROWS).fill(null);
+  cells.forEach((id, cell) => {
+    const row = Math.floor(cell / OLD_COLUMNS) + ROWS - OLD_ROWS;
+    board[row * COLUMNS + (cell % OLD_COLUMNS)] = id;
+  });
+  return board;
 }
 
 function stringsIn(value: unknown): string[] {

@@ -42,6 +42,7 @@ export function newGame(
     board,
     project: "shelf",
     completedQuests: [],
+    completedTasks: [],
     card: newCard(),
     claimedRewards: [],
     finishedCards: [],

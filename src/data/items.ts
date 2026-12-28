@@ -50,7 +50,9 @@ const cornerChains: ChainItem[][] = [
     { id: "armchair", name: "Armchair" },
   ],
   [
+    { id: "needle", name: "Needle" },
     { id: "thread", name: "Thread" },
+    { id: "needle-and-thread", name: "Needle and thread" },
     { id: "fabric", name: "Fabric" },
     { id: "cushion", name: "Cushion" },
   ],
@@ -78,7 +80,7 @@ const generators: Generator[] = [
 /** These arrive with the corner quest that needs them. See quests.ts. */
 const cornerGenerators: Generator[] = [
   { id: "furniture-crate", name: "Furniture crate", produces: "chair-frame" },
-  { id: "sewing-basket", name: "Sewing basket", produces: "thread" },
+  { id: "sewing-basket", name: "Sewing basket", produces: "needle" },
   { id: "candlemaker-box", name: "Candlemaker box", produces: "wax" },
   { id: "gardening-basket", name: "Gardening basket", produces: "seed" },
 ];

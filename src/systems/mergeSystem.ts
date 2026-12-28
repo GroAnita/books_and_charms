@@ -1,8 +1,8 @@
 import { getItem } from "../data/items";
 import type { MergeItem } from "../types/MergeItem";
 
-export const COLUMNS = 6;
-export const ROWS = 4;
+export const COLUMNS = 7;
+export const ROWS = 9;
 
 /** Item IDs, left to right and top to bottom. Null is an empty cell. */
 export type Board = (string | null)[];
