@@ -57,12 +57,12 @@ export const finishCorner: Quest = {
   doneText: "Your reading corner is ready!",
   needs: [
     { itemId: "cushion", count: 2 },
-    { itemId: "enchanted-lamp", count: 1 },
-    { itemId: "plant", count: 1 },
+    { itemId: "mushroom-lamp", count: 1 },
+    { itemId: "large-potted-plant", count: 1 },
   ],
   before: "corner-chair",
   after: "corner-finished",
-  brings: ["beehive", "seed-pouch"],
+  brings: ["candlemaker-box", "gardening-basket"],
 };
 
 type QuestList = [Quest, ...Quest[]];

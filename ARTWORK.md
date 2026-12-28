@@ -80,32 +80,30 @@ out all words, because the game writes them.
 
 ## Reading corner
 
-Save the full-size drawings with these names in the desktop drawings folder.
-Pieces without a drawing are shown as a coloured tile with their name.
+To finish the corner, players need two planks, an armchair, two cushions, a
+mushroom lamp and a large potted plant. The originals in `art/merge-items/` have
+the same names, ending in `.png`.
 
-To finish the corner, players need two planks, an armchair, two cushions, an
-enchanted lamp and a plant.
+| Chain | Level | Item | File name | Drawn |
+| ----- | ----- | ---- | --------- | ----- |
+| Seating | 1 | Thread | `thread.webp` | [x] |
+| Seating | 2 | Fabric | `fabric.webp` | [x] |
+| Seating | 3 | Cushion | `cushion.webp` | [x] |
+| Seating | 4 | Armchair | `armchair.webp` | [x] |
+| Light | 1 | Wax | `wax.webp` | [x] |
+| Light | 2 | Candle | `candle.webp` | [x] |
+| Light | 3 | Lantern | `lantern.webp` | [x] |
+| Light | 4 | Mushroom lamp | `mushroom-lamp.webp` | [x] |
+| Plants | 1 | Seed | `seed.webp` | [x] |
+| Plants | 2 | Sprout | `sprout.webp` | [x] |
+| Plants | 3 | Small plant | `small-plant.webp` | [x] |
+| Plants | 4 | Large potted plant | `large-potted-plant.webp` | [x] |
 
-| Chain   | Level | Item               | Original                | File name                 | Drawn |
-| ------- | ----- | ------------------ | ----------------------- | ------------------------- | ----- |
-| Seating | 1     | Thread             | `thread.png`            | `thread.webp`             | [ ]   |
-| Seating | 2     | Fabric             | `fabric.png`            | `fabric.webp`             | [ ]   |
-| Seating | 3     | Cushion            | `cushion.png`           | `cushion.webp`            | [ ]   |
-| Seating | 4     | Armchair           | `armchair.png`          | `armchair.webp`           | [ ]   |
-| Light   | 1     | Wax                | `wax.png`               | `wax.webp`                | [ ]   |
-| Light   | 2     | Candle             | `candle.png`            | `candle.webp`             | [ ]   |
-| Light   | 3     | Lantern            | `lantern.png`           | `lantern.webp`            | [ ]   |
-| Light   | 4     | Enchanted lamp     | `mushroomlampnobg.png`  | `enchanted-lamp.webp`     | [x]   |
-| Plants  | 1     | Seed               | `seed.png`              | `seed.webp`               | [ ]   |
-| Plants  | 2     | Sprout             | `sprout.png`            | `sprout.webp`             | [ ]   |
-| Plants  | 3     | Plant              | `greenivyflowerpot.png` | `plant.webp`              | [x]   |
-| Plants  | 4     | Flower arrangement | `roses.png`             | `flower-arrangement.webp` | [x]   |
-
-| Generator     | Makes  | Original            | File name            | Drawn |
-| ------------- | ------ | ------------------- | -------------------- | ----- |
-| Sewing basket | Thread | `sewing-basket.png` | `sewing-basket.webp` | [ ]   |
-| Beehive       | Wax    | `beehive.png`       | `beehive.webp`       | [ ]   |
-| Seed pouch    | Seed   | `seed-pouch.png`    | `seed-pouch.webp`    | [ ]   |
+| Generator | Makes | File name | Drawn |
+| --------- | ----- | --------- | ----- |
+| Sewing basket | Thread | `sewing-basket.webp` | [x] |
+| Candlemaker box | Wax | `candlemaker-box.webp` | [x] |
+| Gardening basket | Seed | `gardening-basket.webp` | [x] |
 
 The three rooms have the same size and angle, 1536 × 1024 px, so the game can
 fade from one to the next. They go in `public/assets/furniture/`.

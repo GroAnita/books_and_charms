@@ -54,13 +54,13 @@ const cornerChains: ChainItem[][] = [
     { id: "wax", name: "Wax" },
     { id: "candle", name: "Candle" },
     { id: "lantern", name: "Lantern" },
-    { id: "enchanted-lamp", name: "Enchanted lamp" },
+    { id: "mushroom-lamp", name: "Mushroom lamp" },
   ],
   [
     { id: "seed", name: "Seed" },
     { id: "sprout", name: "Sprout" },
-    { id: "plant", name: "Plant" },
-    { id: "flower-arrangement", name: "Flower arrangement" },
+    { id: "small-plant", name: "Small plant" },
+    { id: "large-potted-plant", name: "Large potted plant" },
   ],
 ];
 
@@ -74,8 +74,8 @@ const generators: Generator[] = [
 /** These arrive with the corner quest that needs them. See quests.ts. */
 const cornerGenerators: Generator[] = [
   { id: "sewing-basket", name: "Sewing basket", produces: "thread" },
-  { id: "beehive", name: "Beehive", produces: "wax" },
-  { id: "seed-pouch", name: "Seed pouch", produces: "seed" },
+  { id: "candlemaker-box", name: "Candlemaker box", produces: "wax" },
+  { id: "gardening-basket", name: "Gardening basket", produces: "seed" },
 ];
 
 const imagePath = (id: string) => `assets/merge-items/${id}.webp`;

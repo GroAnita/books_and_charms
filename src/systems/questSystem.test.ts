@@ -94,7 +94,7 @@ describe("startNextProject", () => {
 
   it("tidies only the corner's pieces away when leaving it", () => {
     const next = startNextProject({
-      ...newGame(["twig", "beehive", "thread", "toolbox", "lantern", null]),
+      ...newGame(["twig", "candlemaker-box", "thread", "toolbox", "lantern", null]),
       project: "corner",
       completedQuests: CORNER_DONE,
     });
@@ -123,7 +123,7 @@ describe("bringGenerators", () => {
     const board = first!.state.board;
     expect(bringGenerators(corner(board))).toBeNull();
     expect(bringGenerators(corner(board, mendCorner.id))?.state.board).toEqual(
-      ["twig", "seed-pouch", "beehive", "sewing-basket"],
+      ["twig", "gardening-basket", "candlemaker-box", "sewing-basket"],
     );
   });
 
@@ -135,7 +135,7 @@ describe("bringGenerators", () => {
 
 it("gives energy when the reading corner is finished", () => {
   const state = {
-    ...newGame(["cushion", "cushion", "enchanted-lamp", "plant"]),
+    ...newGame(["cushion", "cushion", "mushroom-lamp", "large-potted-plant"]),
     project: "corner" as const,
     completedQuests: [mendCorner.id],
   };
