@@ -21,6 +21,8 @@ export interface Quest {
   asker: (typeof askers)[number];
   /** What the asker says once the stage is done. */
   doneText: string;
+  /** Said instead, when the text above does not suit the asker. */
+  thanks?: string;
   tasks: Task[];
   /** Energy the player gets for finishing the stage. */
   energy?: number;
@@ -173,6 +175,143 @@ export const welcomeCat: Quest = {
   after: "corner-cat",
 };
 
+// The garden takes 400 generator taps. The plan for it is in GARDEN.md.
+
+export const clearPath: Quest = {
+  id: "garden-path",
+  title: "Clear the path",
+  asker: "mons",
+  doneText: "At last, a warm stone to nap on!",
+  tasks: tasks(
+    "path",
+    { stone: 2, hammer: 1 },
+    { "paving-stone": 2 },
+    { "stone-path": 1 },
+    { "paving-stone": 1, "tool-kit": 1 },
+    { "stone-path": 1, "tool-kit": 1 },
+    { "garden-wall": 1 },
+  ),
+  energy: 10,
+  before: "garden-overgrown",
+  after: "garden-path",
+  brings: ["wheelbarrow"],
+};
+
+export const bringWater: Quest = {
+  id: "garden-water",
+  title: "Bring back the water",
+  asker: "odin",
+  doneText: "I only want to look at the fish.",
+  tasks: tasks(
+    "water",
+    { "rain-jar": 2 },
+    { "paving-stone": 1, "tool-kit": 1 },
+    { "watering-can": 2 },
+    { "bird-bath": 1 },
+    { "stone-path": 1, "tool-kit": 1 },
+    { fountain: 1 },
+  ),
+  energy: 10,
+  before: "garden-path",
+  after: "garden-water",
+  brings: ["rain-barrel"],
+  tidies: [
+    "wheelbarrow",
+    "pebble",
+    "stone",
+    "paving-stone",
+    "stone-path",
+    "garden-wall",
+  ],
+};
+
+export const growRoses: Quest = {
+  id: "garden-roses",
+  title: "Grow the rose arch",
+  asker: "comfort-reader",
+  doneText: "It smells like a happy ending!",
+  tasks: tasks(
+    "roses",
+    { blossom: 2 },
+    { plank: 2 },
+    { "rose-bunch": 1, "watering-can": 1 },
+    { "plank-stack": 1, hammer: 1 },
+    { "rose-garland": 1 },
+    { "bird-bath": 1, "rose-bunch": 1 },
+    { "rose-arch": 1 },
+  ),
+  energy: 10,
+  before: "garden-water",
+  after: "garden-roses",
+  brings: ["flower-cart"],
+};
+
+export const fillBeds: Quest = {
+  id: "garden-flowers",
+  title: "Fill the flower beds",
+  asker: "comfort-reader",
+  doneText: "Even the butterflies came back!",
+  tasks: tasks(
+    "flowers",
+    { sprout: 2 },
+    { "small-plant": 1, "rain-jar": 1 },
+    { butterfly: 1 },
+    { "large-potted-plant": 1 },
+    { "small-plant": 2, "watering-can": 1 },
+    { "rose-garland": 1 },
+    { "butterfly-house": 1 },
+    { "large-potted-plant": 1, butterfly: 1 },
+  ),
+  energy: 10,
+  before: "garden-roses",
+  after: "garden-flowers",
+  brings: ["gardening-basket"],
+};
+
+export const lightGarden: Quest = {
+  id: "garden-lights",
+  title: "Light the garden",
+  asker: "dragon-reader",
+  doneText: "Now we can read until midnight!",
+  tasks: tasks(
+    "lights",
+    { candle: 2 },
+    { "plank-stack": 1, hammer: 1 },
+    { lantern: 2 },
+    { "mushroom-lamp": 1 },
+    { "rose-garland": 1, candle: 1 },
+    { lantern: 1, "tool-kit": 1 },
+    { "book-stack": 1 },
+    { "mushroom-lamp": 1, "plank-stack": 1 },
+  ),
+  energy: 10,
+  before: "garden-flowers",
+  after: "garden-lights",
+  brings: ["candlemaker-box"],
+};
+
+export const plantSeed: Quest = {
+  id: "garden-seed",
+  title: "Plant the Story Seed",
+  asker: "odin",
+  doneText: "The first Story Seed is planted!",
+  thanks: "I found it between two pages.",
+  tasks: tasks(
+    "seed",
+    { book: 1, candle: 1 },
+    { butterfly: 1, "rose-bunch": 1 },
+    { "watering-can": 1, sprout: 1 },
+    { "large-potted-plant": 1, butterfly: 1 },
+    { "book-stack": 1, lantern: 1 },
+    { "rose-garland": 1, "rain-jar": 1 },
+    { "bird-bath": 1, "rose-garland": 1 },
+    { "large-potted-plant": 2 },
+  ),
+  energy: 20,
+  before: "garden-lights",
+  after: "garden-seed",
+};
+
 type QuestList = [Quest, ...Quest[]];
 
 /**
@@ -189,8 +328,19 @@ export const projects = {
     makeCosy,
     welcomeCat,
   ] as QuestList,
+  garden: [
+    clearPath,
+    bringWater,
+    growRoses,
+    fillBeds,
+    lightGarden,
+    plantSeed,
+  ] as QuestList,
 };
 
 export type ProjectId = keyof typeof projects;
+
+/** Rooms are restored once, in this order, with a bookshelf before each. */
+export const rooms: ProjectId[] = ["corner", "garden"];
 
 export const quests: Quest[] = Object.values(projects).flat();

@@ -14,6 +14,7 @@ export class BootScene extends Phaser.Scene {
   preload() {
     for (const item of items) this.load.image(item.id, item.image);
     this.load.image("gift-chest", "assets/ui/gift-chest.webp");
+    this.load.image("story-seed", "assets/plants/story-seed.webp");
     for (const asker of askers) {
       for (const key of [asker, `${asker}-thanks`]) {
         this.load.image(key, `assets/portraits/${key}.webp`);

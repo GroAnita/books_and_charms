@@ -1,5 +1,6 @@
 import { findChallenge } from "../data/challenges";
 import { generatorIds, isItemId } from "../data/items";
+import { projects, type ProjectId } from "../data/quests";
 import { newCard, type Card, type Square } from "../systems/bingoSystem";
 import { fullEnergy, type Energy } from "../systems/energySystem";
 import { COLUMNS, ROWS, type Board } from "../systems/mergeSystem";
@@ -84,7 +85,7 @@ export function parseGameState(
   const finished = "finishedCards" in saved ? saved.finishedCards : [];
   return {
     board: addMissingGenerators(board),
-    project: project === "corner" ? "corner" : "shelf",
+    project: isProjectId(project) ? project : "shelf",
     completedQuests: stringsIn(quests),
     completedTasks: stringsIn(tasks),
     claimedRewards: stringsIn(claimed),
@@ -113,6 +114,10 @@ function parseBoard(saved: unknown): Board | null {
     board[row * COLUMNS + (cell % OLD_COLUMNS)] = id;
   });
   return board;
+}
+
+function isProjectId(value: unknown): value is ProjectId {
+  return typeof value === "string" && Object.hasOwn(projects, value);
 }
 
 function stringsIn(value: unknown): string[] {

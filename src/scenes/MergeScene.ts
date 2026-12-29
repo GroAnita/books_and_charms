@@ -25,6 +25,7 @@ import { PutAwayBasket } from "./PutAwayBasket";
 import { RoomView } from "./RoomView";
 import { TaskCards } from "./TaskCards";
 import { FONT, GOLD, createButton } from "./buttons";
+import { createPlaceholder } from "./placeholder";
 
 const CELL = 96;
 const PIECE = 86;
@@ -37,9 +38,6 @@ const BINGO_BUTTON = { x: 358, y: 1234, width: 324, height: 60 };
 const CREAM = 0xfffaef;
 /** How far a press can wander, in game pixels, and still count as a tap. */
 const TAP_DISTANCE = 10;
-/** Placeholder colours for levels 1 to 5. */
-const LEVEL_COLOURS = [0xe8d3a8, 0xd9a566, 0xc77b58, 0x9c4055, 0x6b3a5e];
-const GENERATOR_COLOUR = 0x8fb58a;
 const READY_ICON = "ready-icon";
 const PULSE = "pulse";
 const TAP_SPARK = "tap-spark";
@@ -98,7 +96,7 @@ export class MergeScene extends Phaser.Scene {
     });
     this.roomView = new RoomView(this, this.state, {
       onShelfFull: () => this.readingBingo.showChallenge(),
-      onLeaveCorner: () => this.leaveCorner(),
+      onLeaveRoom: () => this.leaveRoom(),
     });
     this.drawButtons();
     this.putAwayBasket = new PutAwayBasket(this, () => this.takeBack());
@@ -165,10 +163,10 @@ export class MergeScene extends Phaser.Scene {
     }
   }
 
-  /** Tidies away the corner's pieces and brings in the next broken shelf. */
-  private leaveCorner() {
+  /** Tidies away the room's pieces and brings in the next broken shelf. */
+  private leaveRoom() {
     this.updateState(startNextProject(this.state));
-    // The last piece put away could belong to the corner.
+    // The last piece put away could belong to the room.
     this.putAwayBasket.hold(null);
     this.tidyPieces();
     this.roomView.startProject(this.state);
@@ -452,7 +450,7 @@ export class MergeScene extends Phaser.Scene {
       image.setScale(PIECE / Math.max(image.width, image.height));
       piece.add(image);
     } else {
-      piece.add(this.createPlaceholder(id));
+      piece.add(createPlaceholder(this, id));
     }
     piece.setSize(PIECE, PIECE);
     piece.setInteractive({ draggable: true, useHandCursor: true });
@@ -570,25 +568,6 @@ export class MergeScene extends Phaser.Scene {
     star.lineStyle(1.5, 0x9a6a16).strokePoints(points, true);
     star.fillStyle(0xfff6d0).fillCircle(centre, centre, size * 0.2);
     return star;
-  }
-
-  private createPlaceholder(id: string) {
-    const { name, level, produces } = getItem(id);
-    const colour = produces
-      ? GENERATOR_COLOUR
-      : LEVEL_COLOURS[(level - 1) % LEVEL_COLOURS.length];
-    const tile = this.add.graphics();
-    tile.fillStyle(colour).fillRoundedRect(-41, -41, 82, 82, 15);
-    const label = this.add
-      .text(0, 0, name, {
-        fontFamily: FONT,
-        fontSize: 19,
-        color: level > 2 ? "#fffaef" : "#083c39",
-        align: "center",
-        wordWrap: { width: 78 },
-      })
-      .setOrigin(0.5);
-    return [tile, label];
   }
 
   private drawBoard() {

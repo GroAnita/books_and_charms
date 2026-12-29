@@ -12,9 +12,17 @@ import {
   suggestChallenge,
   type Square,
 } from "../systems/bingoSystem";
+import type { ProjectId } from "../data/quests";
 import { startNextProject } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 import { button, cat, element, icon, type Parchment } from "./Parchment";
+
+/** What needs help next, after a square has opened. */
+const NEXT_PROJECT: Record<ProjectId, string> = {
+  shelf: "another old shelf",
+  corner: "the old reading corner",
+  garden: "the overgrown garden",
+};
 
 interface Options {
   parchment: Parchment;
@@ -187,9 +195,7 @@ export class ReadingBingo {
     this.options.setState(result.state);
     this.options.onNextProject();
     this.showCard(
-      result.state.project === "corner"
-        ? "A new square is open, and the old reading corner needs your help!"
-        : "A new square is open, and another old shelf needs your help!",
+      `A new square is open, and ${NEXT_PROJECT[result.state.project]} needs your help!`,
       result.square,
     );
   }

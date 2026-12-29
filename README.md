@@ -23,13 +23,16 @@ stage changes the drawing in the room, which has its own screen. The stages,
 their tasks, energy rewards and who is asking are in `src/data/quests.ts`. Saved
 games use each task's ID, so add new tasks to the end of a stage.
 
-The first full shelf leads to the reading corner, which is restored once. After
-that, new broken shelves keep arriving. The rules are in `src/systems/questSystem.ts`.
+A full shelf leads to the next room: first the reading corner, then the magical
+garden. Each is restored once, with a new broken shelf in between. After the last
+room, only shelves keep arriving. The rules are in `src/systems/questSystem.ts`.
 
-The corner has six stages and takes 200 energy. Its generators arrive with the
-stage that needs them, and the furniture crate leaves once the armchair is in
-place. When the corner is finished, the rest are tidied off the board with any
-pieces left from them.
+Each room has six stages. The corner takes 200 energy and the garden 400, as
+planned in `GARDEN.md`. Generators arrive with the stage that needs them, and some
+leave when their work is done. When a room is finished, the rest are tidied off the
+board with any pieces left from them.
+
+A room drawing that is missing is replaced by the newest one before it.
 
 A generator can have a surprise, like the sewing basket's buttons. It appears now
 and then, only while a task needs it.

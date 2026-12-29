@@ -137,13 +137,13 @@ same size and angle every time. Each drawing is the one before it plus one chang
 
 | File name | What is new | Drawn |
 | --------- | ----------- | ----- |
-| `garden-overgrown.png` | Weeds, a hidden path, a dry fountain, a bare arch and empty beds | [ ] |
-| `garden-path.png` | Weeds gone, stone path laid, low garden wall mended | [ ] |
-| `garden-water.png` | Fountain mended, with water, and a bird bath | [ ] |
-| `garden-roses.png` | Red roses on the arch | [ ] |
-| `garden-flowers.png` | Full flower beds, a butterfly house and butterflies | [ ] |
-| `garden-lights.png` | Bench, lanterns and a mushroom lamp, all glowing | [ ] |
-| `garden-seed.png` | A small purple Story Seed, glowing in its own bed | [ ] |
+| `garden-overgrown.png` | Weeds, a hidden path, a dry fountain, a bare arch and empty beds | [x] |
+| `garden-path.png` | Weeds gone, stone path laid, low garden wall mended | [x] |
+| `garden-water.png` | Fountain mended, with water, and a bird bath | [x] |
+| `garden-roses.png` | Red roses on the arch | [x] |
+| `garden-flowers.png` | Full flower beds, a butterfly house and butterflies | [x] |
+| `garden-lights.png` | Bench, lanterns and a mushroom lamp, all glowing | [x] |
+| `garden-seed.png` | A small purple Story Seed, glowing in its own bed | [x] |
 
 ### Merge pieces for part one
 
@@ -151,18 +151,21 @@ Square, transparent background, bold shapes and no words.
 
 | Chain | File names, lowest level first | Drawn |
 | ----- | ------------------------------ | ----- |
-| Stones | `pebble.png`, `stone.png`, `paving-stone.png`, `stone-path.png`, `garden-wall.png` | [ ] |
-| Water | `raindrop.png`, `rain-jar.png`, `watering-can.png`, `bird-bath.png`, `fountain.png` | [ ] |
-| Roses | `petal.png`, `blossom.png`, `rose-bunch.png`, `rose-garland.png`, `rose-arch.png` | [ ] |
-| Butterflies | `caterpillar.png`, `cocoon.png`, `butterfly.png`, `butterfly-house.png` | [ ] |
-| Generators | `wheelbarrow.png`, `rain-barrel.png`, `flower-cart.png` | [ ] |
+| Stones | `pebble.png`, `stone.png`, `paving-stone.png`, `stone-path.png`, `garden-wall.png` | [x] |
+| Water | `raindrop.png`, `rain-jar.png`, `watering-can.png`, `bird-bath.png`, `fountain.png` | [x] |
+| Roses | `petal.png`, `blossom.png`, `rose-bunch.png`, `rose-garland.png`, `rose-arch.png` | [x] |
+| Butterflies | `caterpillar.png`, `cocoon.png`, `butterfly.png`, `butterfly-house.png` | [x] |
+| Generators | `wheelbarrow.png`, `rain-barrel.png`, `flower-cart.png` | [x] |
 
 ### Plants for part two
 
+These are in `public/assets/plants/`, with the originals in `art/plants/`. The Story
+Seed already glows in the finished garden.
+
 | File name | Looks like | Drawn |
 | --------- | ---------- | ----- |
-| `story-seed.png` | Purple, glowing, two green leaves, as in the game plan | [ ] |
-| `weeping-rose.png` | A rose that sheds glowing petals | [ ] |
-| `whispering-willow.png` | A small willow with hanging branches | [ ] |
-| `midnight-lily.png` | A dark purple lily | [ ] |
-| `ember-blossom.png` | A fiery orange flower | [ ] |
+| `story-seed.png` | Purple, glowing, two green leaves, as in the game plan | [x] |
+| `weeping-rose.png` | A rose that sheds glowing petals | [x] |
+| `whispering-willow.png` | A small willow with hanging branches | [x] |
+| `midnight-lily.png` | A dark purple lily | [x] |
+| `ember-blossom.png` | A fiery orange flower | [x] |

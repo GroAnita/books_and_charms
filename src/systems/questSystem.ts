@@ -1,10 +1,5 @@
-import { cornerItemIds } from "../data/items";
-import {
-  projects,
-  type ProjectId,
-  type Quest,
-  type Task,
-} from "../data/quests";
+import { roomItemIds } from "../data/items";
+import { projects, rooms, type Quest, type Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { addEnergy } from "./energySystem";
 import type { Board } from "./mergeSystem";
@@ -47,25 +42,25 @@ export function isShelfFull(state: Progress): boolean {
 }
 
 /**
- * Moves on from a finished project. The reading corner comes after the first
- * full shelf and is restored once. Then new broken shelves keep arriving.
+ * Moves on from a finished project. A full shelf leads to the next room,
+ * and a finished room to a new broken shelf. Later only shelves keep arriving.
  */
 export function startNextProject(state: GameState): GameState {
   if (!isProjectDone(state)) return state;
-  if (state.project === "corner") {
+  if (state.project !== "shelf") {
     // Nothing else uses these pieces, so they make room on the board.
     const board = state.board.map((id) =>
-      id && cornerItemIds.has(id) ? null : id,
+      id && roomItemIds.has(id) ? null : id,
     );
     return { ...state, board, project: "shelf" };
   }
   const completedQuests = state.completedQuests.filter((done) =>
     projects.shelf.every(({ id }) => id !== done),
   );
-  const next: ProjectId = isProjectDone({ project: "corner", completedQuests })
-    ? "shelf"
-    : "corner";
-  return { ...state, completedQuests, project: next };
+  const room = rooms.find(
+    (project) => !isProjectDone({ project, completedQuests }),
+  );
+  return { ...state, completedQuests, project: room ?? "shelf" };
 }
 
 /**
