@@ -19,7 +19,7 @@ export interface Quest {
   title: string;
   /** Whose portrait is beside the cards. */
   asker: (typeof askers)[number];
-  /** Shown once the stage is done. */
+  /** What the asker says once the stage is done. */
   doneText: string;
   tasks: Task[];
   /** Energy the player gets for finishing the stage. */

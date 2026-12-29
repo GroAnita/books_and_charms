@@ -138,6 +138,18 @@ the "Cats & customers" page of the game plan. They go in `public/assets/portrait
 | Comfort reader | Big knitted scarf, kind and a little teary after a sad book | The books, the rug and the cosy things | `comfort-reader.png` | `comfort-reader.webp` | [x] |
 | Dragon reader | Dark green cloak, gold dragon brooch, a daring smile | The light and stories | `dragon-reader.png` | `dragon-reader.webp` | [x] |
 
+When a stage is finished, the same character says thank you in the room. These
+drawings show more of them, about 380 px tall.
+
+| Thank-you | Looks like | Original | File name | Drawn |
+| --------- | ---------- | -------- | --------- | ----- |
+| Mons | Sitting, very pleased | `mons-thanks.png` | `mons-thanks.webp` | [x] |
+| Odin | Sitting, looking sideways | `odin-thanks.png` | `odin-thanks.webp` | [x] |
+| Comfort reader | Holding a teacup | `comfort-reader-thanks.png` | `comfort-reader-thanks.webp` | [x] |
+| Dragon reader | Hugging a dragon book | `dragon-reader-thanks.png` | `dragon-reader-thanks.webp` | [x] |
+
+For the portraits beside the cards:
+
 - Square, at least 1024 × 1024 px, with a transparent background
 - Head and shoulders only, with the face filling most of the square. They show at
   about 120 px, so big eyes and clear shapes matter more than small details

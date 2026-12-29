@@ -15,7 +15,9 @@ export class BootScene extends Phaser.Scene {
     for (const item of items) this.load.image(item.id, item.image);
     this.load.image("gift-chest", "assets/ui/gift-chest.webp");
     for (const asker of askers) {
-      this.load.image(asker, `assets/portraits/${asker}.webp`);
+      for (const key of [asker, `${asker}-thanks`]) {
+        this.load.image(key, `assets/portraits/${key}.webp`);
+      }
     }
     const drawings = quests.flatMap(({ before, after }) => [before, after]);
     for (const key of new Set(drawings)) {

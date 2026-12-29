@@ -12,14 +12,17 @@ import { FONT, GOLD, createButton } from "./buttons";
 const FRAME = { x: 24, y: 156, width: 672, height: 500 };
 const DRAWING = { x: 360, y: 406, width: 640, height: 470 };
 const LIST = { x: 24, y: 680, width: 672, row: 58, padding: 14 };
+/** Where the asker says thank you, in place of the list. */
+const THANKS = { x: 24, y: 680, width: 672, height: 410 };
+const BUBBLE = { x: 356, y: 716, width: 316, height: 236 };
 const BUTTONS_Y = 1160;
 const SPARK = "spark";
 /** Above the board and any piece on it. */
 const DEPTH = 1000;
 /** How long the player sees the old drawing before it changes, in ms. */
 const REVEAL_DELAY = 500;
-/** How long the finished message stays, in ms. */
-const MESSAGE_TIME = 2200;
+/** How long the new drawing is shown before the thank-you, in ms. */
+const THANKS_DELAY = 700;
 
 interface Options {
   /** Called when the shelf is full and it is time for a reading challenge. */
@@ -39,6 +42,8 @@ export class RoomView {
   private details: Phaser.GameObjects.Container;
   /** The stage whose new drawing is being shown. */
   private celebrating: Quest | null = null;
+  /** True while the asker is saying thank you for that stage. */
+  private thanking = false;
 
   constructor(scene: Phaser.Scene, state: GameState, options: Options) {
     this.scene = scene;
@@ -79,14 +84,18 @@ export class RoomView {
     const quest = currentQuest(state);
     const done = isProjectDone(state);
     this.heading.setText(
-      this.celebrating?.doneText ?? (done ? quest.doneText : quest.title),
+      this.celebrating?.title ?? (done ? quest.doneText : quest.title),
     );
     this.details.removeAll(true);
+    if (this.celebrating && this.thanking) {
+      this.addThanks(this.celebrating);
+      return;
+    }
     this.addList();
     if (!this.celebrating) this.addButtons(done);
   }
 
-  /** Opens the room and shows what a finished stage changed. */
+  /** Opens the room, shows what a finished stage changed and says thank you. */
   reveal(quest: Quest) {
     this.celebrating = quest;
     this.swapDrawing(quest.before, 0);
@@ -101,7 +110,7 @@ export class RoomView {
       onComplete: () => {
         this.swapDrawing(quest.after);
         this.sparkle();
-        this.scene.time.delayedCall(MESSAGE_TIME, () => this.finishReveal());
+        this.scene.time.delayedCall(THANKS_DELAY, () => this.sayThanks());
       },
     });
   }
@@ -113,8 +122,16 @@ export class RoomView {
     this.refresh(state);
   }
 
+  private sayThanks() {
+    this.thanking = true;
+    this.refresh(this.state);
+    this.details.setAlpha(0);
+    this.scene.tweens.add({ targets: this.details, alpha: 1, duration: 300 });
+  }
+
   private finishReveal() {
     this.celebrating = null;
+    this.thanking = false;
     this.refresh(this.state);
     if (isShelfFull(this.state)) this.options.onShelfFull();
   }
@@ -122,6 +139,59 @@ export class RoomView {
   private currentDrawing() {
     const { before, after } = currentQuest(this.state);
     return isProjectDone(this.state) ? after : before;
+  }
+
+  /** The asker with a speech bubble. Stays until the player answers. */
+  private addThanks({ asker, doneText, energy }: Quest) {
+    const { x, y, width, height } = THANKS;
+    const corners = { tl: 20, tr: 20, bl: 6, br: 6 };
+    const paper = this.scene.add.graphics();
+    paper.fillStyle(0x2c655c).fillRoundedRect(x, y, width, height, corners);
+    const face = this.scene.add.image(x + 168, y + height, `${asker}-thanks`);
+    face.setOrigin(0.5, 1);
+    face.setScale(Math.min(300 / face.width, (height - 24) / face.height));
+    const border = this.scene.add.graphics();
+    border.lineStyle(3, GOLD).strokeRoundedRect(x, y, width, height, corners);
+
+    const middle = BUBBLE.x + BUBBLE.width / 2;
+    const tail = BUBBLE.y + 104;
+    border.fillStyle(0xfffaef);
+    border.fillRoundedRect(
+      BUBBLE.x,
+      BUBBLE.y,
+      BUBBLE.width,
+      BUBBLE.height,
+      24,
+    );
+    border.fillTriangle(
+      BUBBLE.x + 2,
+      tail - 16,
+      BUBBLE.x + 2,
+      tail + 16,
+      BUBBLE.x - 24,
+      tail + 8,
+    );
+    const thanks = this.text(middle, BUBBLE.y + 44, "Thank you!", 34, "#8c3447");
+    const words = this.text(middle, BUBBLE.y + 122, doneText, 28, "#083c39")
+      .setAlign("center")
+      .setWordWrapWidth(BUBBLE.width - 36);
+    this.details.add([paper, face, border, thanks, words]);
+    if (energy) {
+      const gift = `+${energy} energy`;
+      this.details.add(
+        this.text(middle, BUBBLE.y + 200, gift, 26, "#4b2a5c"),
+      );
+    }
+    const answer = {
+      x: 360,
+      y: BUTTONS_Y,
+      width: 310,
+      height: 76,
+      fontSize: 28,
+      label: "You're welcome!",
+      onPress: () => this.finishReveal(),
+    };
+    this.details.add(createButton(this.scene, answer).parts);
   }
 
   /** The stages of this project, with a tick for each finished one. */
