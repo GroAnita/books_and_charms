@@ -203,7 +203,7 @@ canvas {
 }
 
 .parchment .square.free {
-  background: #4b2a5c;
+  background: var(--theme);
   color: #fff3d6;
 }
 
@@ -266,7 +266,7 @@ canvas {
 }
 
 .small-card span:nth-child(5) {
-  background: #4b2a5c;
+  background: var(--theme);
 }
 
 .parchment .plant {
@@ -327,6 +327,7 @@ canvas {
   -webkit-line-clamp: 4;
 }
 
+.parchment .theme,
 .parchment .feeling {
   display: flex;
   align-items: center;
@@ -338,12 +339,19 @@ canvas {
   line-height: 1.2;
 }
 
+.parchment .theme .icon {
+  flex: none;
+  width: 40px;
+  text-align: center;
+}
+
 .parchment .feeling .plant {
   flex: none;
   width: 56px;
   margin: 0;
 }
 
+.parchment .theme small,
 .parchment .feeling small {
   display: block;
   color: #6b3a5e;

@@ -1,3 +1,4 @@
+import type { ThemeId } from "../data/cardThemes";
 import type { ProjectId } from "../data/quests";
 import type { Card } from "../systems/bingoSystem";
 import type { Energy } from "../systems/energySystem";
@@ -18,6 +19,8 @@ export interface GameState {
   claimedRewards: string[];
   /** Cards with every book read, oldest first. */
   finishedCards: Card[];
+  /** The theme of each finished card, then of the card being played. */
+  cardThemes: ThemeId[];
   energy: Energy;
   /** The day the last gift was opened, or null before the first one. */
   lastGiftDay: string | null;

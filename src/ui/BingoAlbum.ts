@@ -1,7 +1,8 @@
+import { cardThemes, themeIds } from "../data/cardThemes";
 import { findChallenge } from "../data/challenges";
 import { findPlant } from "../data/storyPlants";
 import { finishedOn } from "../systems/albumSystem";
-import { FREE_SQUARE, type Card } from "../systems/bingoSystem";
+import { FREE_SQUARE, finishedThemes, themeOf } from "../systems/bingoSystem";
 import { findBook, rateBook, type Book } from "../systems/storyGarden";
 import type { GameState } from "../types/GameState";
 import {
@@ -31,12 +32,14 @@ export class BingoAlbum {
 
   /** Every finished card, newest first. */
   show() {
-    const { finishedCards } = this.options.getState();
+    const state = this.options.getState();
+    const { finishedCards } = state;
     const album = element("div", { className: "album" });
-    finishedCards.forEach((card, index) => {
-      album.prepend(this.createCard(card, index));
+    finishedCards.forEach((_, index) => {
+      album.prepend(this.createCard(index));
     });
     const books = finishedCards.length * 8;
+    const themes = finishedThemes(state).length;
     this.options.parchment.show(
       "My Album",
       element(
@@ -46,22 +49,34 @@ export class BingoAlbum {
           ? "Read all eight books on a card, and it is kept here."
           : `${books} books read. Tap a card to remember them.`,
       ),
+      ...(themes > 0
+        ? [
+            element(
+              "p",
+              {},
+              `${themes} of ${themeIds.length - 1} themed cards collected.`,
+            ),
+          ]
+        : []),
       album,
       button("My bingo card", () => this.options.onShowCard(), "quiet"),
     );
   }
 
-  private createCard(card: Card, index: number) {
+  private createCard(index: number) {
+    const state = this.options.getState();
+    const card = state.finishedCards[index];
     const small = element("span", { className: "small-card" });
     small.setAttribute("aria-hidden", "true");
+    small.style.setProperty("--theme", cardThemes[themeOf(state, index)].colour);
     card.forEach((_, square) => {
-      small.append(element("span", {}, symbolOf(card, square)));
+      small.append(element("span", {}, symbolOf(state, index, square)));
     });
     const day = finishedOn(card);
     const page = button("", () => this.showCard(index), "album-card");
     page.append(
       small,
-      element("strong", {}, `Card ${index + 1}`),
+      element("strong", {}, cardName(state, index)),
       ...(day ? [element("small", {}, formatDay(day))] : []),
     );
     return page;
@@ -73,8 +88,9 @@ export class BingoAlbum {
     const card = state.finishedCards[index];
     const day = finishedOn(card);
     const grid = element("div", { className: "bingo-grid" });
+    grid.style.setProperty("--theme", cardThemes[themeOf(state, index)].colour);
     card.forEach((_, square) => {
-      const symbol = icon(symbolOf(card, square));
+      const symbol = icon(symbolOf(state, index, square));
       const book = findBook(state, { card: index, square });
       if (!book) {
         const text = square === FREE_SQUARE ? "Free space" : "";
@@ -91,7 +107,7 @@ export class BingoAlbum {
       grid.append(cell);
     });
     this.options.parchment.show(
-      `Card ${index + 1}`,
+      cardName(state, index),
       element(
         "p",
         {},
@@ -115,7 +131,7 @@ export class BingoAlbum {
             src: `assets/plants/${plant.id}.webp`,
             alt: plant.name,
           })
-        : icon(symbolOf(getState().finishedCards[card], square)),
+        : icon(symbolOf(getState(), card, square)),
       ...createBookFacts(book),
       ...(plant
         ? [element("p", { className: "felt" }, `“${plant.feeling}”`)]
@@ -125,13 +141,20 @@ export class BingoAlbum {
         this.showBook(book);
         parchment.focus(starSelector(value));
       }),
-      button(`Back to card ${card + 1}`, () => this.showCard(card), "quiet"),
+      button("Back to this card", () => this.showCard(card), "quiet"),
     );
   }
 }
 
+/** The theme's name, or a number for a card without one. */
+function cardName(state: GameState, card: number): string {
+  const theme = themeOf(state, card);
+  return theme === "mixed" ? `Card ${card + 1}` : cardThemes[theme].name;
+}
+
 /** A square's drawing. Challenges that no longer exist get a plain book. */
-function symbolOf(card: Card, square: number): string {
-  if (square === FREE_SQUARE) return "🌙";
-  return findChallenge(card[square]?.challengeId ?? "")?.icon ?? "📖";
+function symbolOf(state: GameState, card: number, square: number): string {
+  if (square === FREE_SQUARE) return cardThemes[themeOf(state, card)].icon;
+  const challengeId = state.finishedCards[card][square]?.challengeId ?? "";
+  return findChallenge(challengeId)?.icon ?? "📖";
 }

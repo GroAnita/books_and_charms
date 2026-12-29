@@ -2,7 +2,8 @@ import { expect, test } from "vitest";
 import { isGardenOpen, waitingSeeds } from "../systems/storyGarden";
 import { currentQuest } from "../systems/questSystem";
 import { projects } from "../data/quests";
-import { restoredGame, yardGame } from "./devShortcuts";
+import { canChangeTheme, isCardDone } from "../systems/bingoSystem";
+import { finishedCardGame, restoredGame, yardGame } from "./devShortcuts";
 import { parseGameState } from "./saveGame";
 
 test("the test game has an open garden and one waiting seed", () => {
@@ -22,4 +23,11 @@ test("the yard test game starts at the chosen stage", () => {
   expect(currentQuest(yardGame(5))).toBe(projects.yard[4]);
   expect(yardGame(5).board).toContain("rope-crate");
   expect(yardGame(5).board).toContain("fruit-basket");
+});
+
+test("the bingo test game has a finished card that cannot pay twice", () => {
+  const state = finishedCardGame();
+  expect(isCardDone(state.card)).toBe(true);
+  expect(canChangeTheme(state)).toBe(false);
+  expect(state.claimedRewards).toContain("card");
 });
