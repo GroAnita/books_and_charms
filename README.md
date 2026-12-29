@@ -51,6 +51,9 @@ themselves, and never need to read one to keep playing.
 Add challenges in `src/data/challenges.ts`. Saved cards use each challenge's
 `id`, so do not change it later.
 
+A finished card is kept in **My Album**, opened from the bingo card. It shows the
+books, the day each was read and an optional rating.
+
 ## Story Garden
 
 Once the magical garden is restored, every book marked as read gives a Story Seed.
