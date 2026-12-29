@@ -102,6 +102,48 @@ const roomChains: ChainItem[][] = [
     { id: "butterfly", name: "Butterfly" },
     { id: "butterfly-house", name: "Butterfly house" },
   ],
+  [
+    { id: "straw", name: "Straw" },
+    { id: "straw-bundle", name: "Straw bundle" },
+    { id: "nest", name: "Nest" },
+    { id: "cushioned-nest", name: "Cushioned nest" },
+    { id: "royal-dragon-nest", name: "Royal dragon nest" },
+  ],
+  [
+    { id: "berry", name: "Berry" },
+    { id: "berry-handful", name: "Handful of berries" },
+    { id: "food-bowl", name: "Food bowl" },
+    { id: "treat-basket", name: "Treat basket" },
+    { id: "dragon-feast", name: "Dragon feast" },
+  ],
+  [
+    { id: "rope", name: "Rope" },
+    { id: "small-hoop", name: "Small hoop" },
+    { id: "training-hoop", name: "Training hoop" },
+    { id: "training-obstacle", name: "Training obstacle" },
+    { id: "training-course", name: "Training course" },
+  ],
+  [
+    { id: "crystal-shard", name: "Crystal shard" },
+    { id: "small-crystal", name: "Small crystal" },
+    { id: "crystal", name: "Crystal" },
+    { id: "crystal-cluster", name: "Crystal cluster" },
+    { id: "enchanted-crystal", name: "Enchanted crystal" },
+  ],
+  [
+    { id: "paper", name: "Paper" },
+    { id: "scroll", name: "Scroll" },
+    { id: "training-notes", name: "Training notes" },
+    { id: "dragon-handbook", name: "Dragon handbook" },
+    { id: "dragon-encyclopedia", name: "Dragon encyclopedia" },
+  ],
+  [
+    { id: "dragon-fabric", name: "Velvet" },
+    { id: "dragon-cushion", name: "Velvet cushion" },
+    { id: "blanket", name: "Blanket" },
+    { id: "dragon-bed", name: "Dragon bed" },
+    { id: "luxury-dragon-bed", name: "Luxury dragon bed" },
+  ],
 ];
 
 /** Pieces that stay on the board and make new items when tapped. */
@@ -130,6 +172,12 @@ const roomGenerators: Generator[] = [
   { id: "wheelbarrow", name: "Wheelbarrow", produces: "pebble" },
   { id: "rain-barrel", name: "Rain barrel", produces: "raindrop" },
   { id: "flower-cart", name: "Flower cart", produces: "petal" },
+  { id: "rope-crate", name: "Wooden crate", produces: "rope" },
+  { id: "hay-barrel", name: "Hay barrel", produces: "straw" },
+  { id: "fruit-basket", name: "Fruit basket", produces: "berry" },
+  { id: "book-pile", name: "Pile of books", produces: "paper" },
+  { id: "mossy-rocks", name: "Mossy rocks", produces: "crystal-shard" },
+  { id: "linen-chest", name: "Linen chest", produces: "dragon-fabric" },
 ];
 
 const imagePath = (id: string) => `assets/merge-items/${id}.webp`;

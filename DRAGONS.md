@@ -127,7 +127,7 @@ two are called `dragon-fabric` and `dragon-cushion` in the game.
 | Hay barrel | Straw | 2 | Cut from the stations sheet |
 | Fruit basket | Berry | 3 | Cut from the stations sheet |
 | Pile of books | Paper | 5 | Cut from the stations sheet |
-| Mossy rocks | Crystal shard | 6 | Cut from the stations sheet |
+| Mossy rocks | Crystal shard | 6 | Cut from the stations sheet, with crystals behind |
 | Linen chest | Velvet | 6 | Missing |
 
 ## Room pictures

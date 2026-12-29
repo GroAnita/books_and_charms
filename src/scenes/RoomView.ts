@@ -11,7 +11,8 @@ import { FONT, GOLD, createButton } from "./buttons";
 
 const FRAME = { x: 24, y: 156, width: 672, height: 500 };
 const DRAWING = { x: 360, y: 406, width: 640, height: 470 };
-const LIST = { x: 24, y: 680, width: 672, row: 58, padding: 14 };
+const LIST = { x: 24, y: 680, width: 672, maxHeight: 420, padding: 14 };
+const LIST_ROW = 58;
 /** Where the asker says thank you, in place of the list. */
 const THANKS = { x: 24, y: 680, width: 672, height: 410 };
 const BUBBLE = { x: 356, y: 716, width: 316, height: 236 };
@@ -203,7 +204,9 @@ export class RoomView {
   /** The stages of this project, with a tick for each finished one. */
   private addList() {
     const quests = projects[this.state.project];
-    const { x, y, width, row, padding } = LIST;
+    const { x, y, width, maxHeight, padding } = LIST;
+    const room = (maxHeight - padding * 2) / quests.length;
+    const row = Math.min(LIST_ROW, room);
     const height = quests.length * row + padding * 2;
     const paper = this.scene.add.graphics();
     paper.fillStyle(0xfffaef).fillRoundedRect(x, y, width, height, 18);

@@ -18,8 +18,9 @@ developing, open http://localhost:5173/?reset.
 
 To test the Story Garden without restoring every room, open
 http://localhost:5173/?garden. It is a test game with its own save, so your real
-game is safe: take `?garden` away to go back to it. `?garden&reset` starts the
-test game over. The shortcuts do nothing in the finished build.
+game is safe: take `?garden` away to go back to it. `?yard` does the same for the
+dragon yard, with plenty of energy, and `?yard=5` starts at its fifth stage. Add
+`&reset` to start a test game over. The shortcuts do nothing in the finished build.
 
 ## Restoring
 
@@ -29,11 +30,11 @@ their tasks, energy rewards and who is asking are in `src/data/quests.ts`. Saved
 games use each task's ID, so add new tasks to the end of a stage.
 
 A full shelf leads to the next room: first the reading corner, then the magical
-garden. Each is restored once, with a new broken shelf in between. After the last
+garden and then the baby dragon training yard. Each is restored once, with a new broken shelf in between. After the last
 room, only shelves keep arriving. The rules are in `src/systems/questSystem.ts`.
 
-Each room has six stages. The corner takes 200 energy and the garden 400, as
-planned in `GARDEN.md`. Generators arrive with the stage that needs them, and some
+The corner takes 200 energy, the garden 400 (planned in `GARDEN.md`) and the dragon
+yard 500 (planned in `DRAGONS.md`). Generators arrive with the stage that needs them, and some
 leave when their work is done. When a room is finished, the rest are tidied off the
 board with any pieces left from them.
 

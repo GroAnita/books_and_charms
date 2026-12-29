@@ -3,6 +3,7 @@ import { getItem } from "../data/items";
 import {
   bringWater,
   clearPath,
+  clearYard,
   fillShelf,
   mendFloor,
   placeChair,
@@ -27,6 +28,7 @@ import {
 
 const SHELF_DONE = [repairShelf.id, fillShelf.id];
 const CORNER_DONE = projects.corner.map(({ id }) => id);
+const ROOMS_DONE = rooms.flatMap((room) => projects[room].map(({ id }) => id));
 const GARDEN_DONE = projects.garden.map(({ id }) => id);
 
 const ready = newGame(["plank", "twig", "hammer", "plank", "plank", null]);
@@ -126,14 +128,23 @@ describe("startNextProject", () => {
     expect(next.completedQuests).toEqual(CORNER_DONE);
   });
 
-  it("brings a new shelf when every room was finished before", () => {
+  it("opens the dragon yard after the garden and another shelf", () => {
     const next = startNextProject({
       ...shelfDone,
       completedQuests: [...CORNER_DONE, ...GARDEN_DONE, ...SHELF_DONE],
     });
+    expect(next.project).toBe("yard");
+    expect(currentQuest(next)).toBe(clearYard);
+  });
+
+  it("brings a new shelf when every room was finished before", () => {
+    const next = startNextProject({
+      ...shelfDone,
+      completedQuests: [...ROOMS_DONE, ...SHELF_DONE],
+    });
     expect(next.project).toBe("shelf");
     expect(currentQuest(next)).toBe(repairShelf);
-    expect(next.completedQuests).toEqual([...CORNER_DONE, ...GARDEN_DONE]);
+    expect(next.completedQuests).toEqual(ROOMS_DONE);
   });
 
   it("tidies the garden's pieces away when leaving it", () => {
@@ -229,7 +240,8 @@ describe("finishing a room's stages", () => {
       (quest) =>
         lastTask(quest, [], room)!.state.energy.amount - 100,
     );
-    expect(gained).toEqual([10, 10, 10, 10, 10, 20]);
+    const early = Array(gained.length - 1).fill(10);
+    expect(gained).toEqual([...early, 20]);
   });
 
   it("has no more tasks after the last stage", () => {
@@ -239,6 +251,7 @@ describe("finishing a room's stages", () => {
   it.each([
     ["corner", 200],
     ["garden", 400],
+    ["yard", 500],
   ] as const)("takes the right number of taps in the %s", (room, expected) => {
     const taps = projects[room]
       .flatMap(({ tasks }) => tasks.flatMap(({ needs }) => needs))
