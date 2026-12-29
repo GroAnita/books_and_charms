@@ -123,11 +123,11 @@ two are called `dragon-fabric` and `dragon-cushion` in the game.
 
 | Generator | Makes | Arrives in stage | Drawing |
 | --------- | ----- | ---------------- | ------- |
-| Wooden crate | Rope | 1 | Cut from the stations sheet |
-| Hay barrel | Straw | 2 | Cut from the stations sheet |
-| Fruit basket | Berry | 3 | Cut from the stations sheet |
-| Pile of books | Paper | 5 | Cut from the stations sheet |
-| Mossy rocks | Crystal shard | 6 | Cut from the stations sheet, with crystals behind |
+| Wooden crate | Rope | 1 | Own drawing |
+| Hay barrel | Straw | 2 | Own drawing |
+| Fruit basket | Berry | 3 | Own drawing |
+| Pile of books | Paper | 5 | Own drawing |
+| Mossy rocks | Crystal shard | 6 | Own drawing |
 | Linen chest | Velvet | 6 | Own drawing |
 
 ## Room pictures
@@ -149,5 +149,3 @@ Each picture is the one before it plus one change.
 ## Drawings
 
 Everything the yard needs is drawn. The two baby dragons are kept in `art/stations/`.
-
-Optional: own drawings for the other five generators.
