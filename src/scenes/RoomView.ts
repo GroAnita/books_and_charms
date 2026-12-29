@@ -27,8 +27,8 @@ const THANKS_DELAY = 700;
 interface Options {
   /** Called when the shelf is full and it is time for a reading challenge. */
   onShelfFull: () => void;
-  /** Called when the player has seen the finished corner and moves on. */
-  onLeaveCorner: () => void;
+  /** Called when the player has seen a finished room and moves on. */
+  onLeaveRoom: () => void;
 }
 
 /** A screen of its own for what the player is restoring. */
@@ -142,7 +142,7 @@ export class RoomView {
   }
 
   /** The asker with a speech bubble. Stays until the player answers. */
-  private addThanks({ asker, doneText, energy }: Quest) {
+  private addThanks({ asker, doneText, thanks = doneText, energy }: Quest) {
     const { x, y, width, height } = THANKS;
     const corners = { tl: 20, tr: 20, bl: 6, br: 6 };
     const paper = this.scene.add.graphics();
@@ -171,11 +171,11 @@ export class RoomView {
       BUBBLE.x - 24,
       tail + 8,
     );
-    const thanks = this.text(middle, BUBBLE.y + 44, "Thank you!", 34, "#8c3447");
-    const words = this.text(middle, BUBBLE.y + 122, doneText, 28, "#083c39")
+    const heading = this.text(middle, BUBBLE.y + 44, "Thank you!", 34, "#8c3447");
+    const words = this.text(middle, BUBBLE.y + 122, thanks, 28, "#083c39")
       .setAlign("center")
       .setWordWrapWidth(BUBBLE.width - 36);
-    this.details.add([paper, face, border, thanks, words]);
+    this.details.add([paper, face, border, heading, words]);
     if (energy) {
       const gift = `+${energy} energy`;
       this.details.add(
@@ -251,10 +251,10 @@ export class RoomView {
     };
     this.details.add(createButton(this.scene, back).parts);
     if (!done) return;
-    const { onShelfFull, onLeaveCorner } = this.options;
+    const { onShelfFull, onLeaveRoom } = this.options;
     const next = isShelfFull(this.state)
       ? { label: "Reading challenge", onPress: onShelfFull }
-      : { label: "What is next?", onPress: onLeaveCorner };
+      : { label: "What is next?", onPress: onLeaveRoom };
     this.details.add(
       createButton(this.scene, { ...size, x: 529, ...next }).parts,
     );
@@ -282,9 +282,22 @@ export class RoomView {
     });
   }
 
+  /** This drawing, or the last one before it that has been drawn. */
+  private newestDrawing(key: string) {
+    const quests = Object.values(projects).find((list) =>
+      list.some(({ before, after }) => before === key || after === key),
+    );
+    if (!quests) return key;
+    const keys = [quests[0].before, ...quests.map(({ after }) => after)];
+    const drawn = keys
+      .slice(0, keys.indexOf(key) + 1)
+      .filter((name) => this.scene.textures.exists(name));
+    return drawn[drawn.length - 1] ?? key;
+  }
+
   private createDrawing(key: string) {
     const { x, y, width, height } = DRAWING;
-    const drawing = this.scene.add.image(x, y, key);
+    const drawing = this.scene.add.image(x, y, this.newestDrawing(key));
     return drawing.setScale(
       Math.min(width / drawing.width, height / drawing.height),
     );

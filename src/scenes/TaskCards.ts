@@ -9,6 +9,7 @@ import {
 } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
+import { PLACEHOLDER, createPlaceholder } from "./placeholder";
 
 const GAP = 12;
 const PORTRAIT = { x: 24, width: 130 };
@@ -80,6 +81,10 @@ export class TaskCards {
         const icon = this.scene.add.image(x, AREA.y + 44, itemId);
         icon.setScale(size / Math.max(icon.width, icon.height));
         this.cards?.add(icon);
+      } else {
+        const tile = createPlaceholder(this.scene, itemId);
+        const icon = this.scene.add.container(x, AREA.y + 44, tile);
+        this.cards?.add(icon.setScale(size / PLACEHOLDER));
       }
       const colour = have === count ? "#2f6b3a" : "#8a3b4a";
       this.text(x, AREA.y + 114, `${have}/${count}`, 22).setColor(colour);

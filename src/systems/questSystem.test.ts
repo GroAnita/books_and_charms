@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { getItem } from "../data/items";
 import {
+  bringWater,
+  clearPath,
   fillShelf,
   mendFloor,
   placeChair,
@@ -9,6 +11,8 @@ import {
   repairShelf,
   rollOutRug,
   welcomeCat,
+  rooms,
+  type ProjectId,
   type Quest,
 } from "../data/quests";
 import { newGame } from "./bingoSystem";
@@ -23,6 +27,7 @@ import {
 
 const SHELF_DONE = [repairShelf.id, fillShelf.id];
 const CORNER_DONE = projects.corner.map(({ id }) => id);
+const GARDEN_DONE = projects.garden.map(({ id }) => id);
 
 const ready = newGame(["plank", "twig", "hammer", "plank", "plank", null]);
 
@@ -111,14 +116,34 @@ describe("startNextProject", () => {
     expect(currentQuest(next)).toBe(mendFloor);
   });
 
-  it("brings a new shelf when the corner was finished before", () => {
+  it("opens the garden after the next full shelf", () => {
     const next = startNextProject({
       ...shelfDone,
       completedQuests: [...CORNER_DONE, ...SHELF_DONE],
     });
+    expect(next.project).toBe("garden");
+    expect(currentQuest(next)).toBe(clearPath);
+    expect(next.completedQuests).toEqual(CORNER_DONE);
+  });
+
+  it("brings a new shelf when every room was finished before", () => {
+    const next = startNextProject({
+      ...shelfDone,
+      completedQuests: [...CORNER_DONE, ...GARDEN_DONE, ...SHELF_DONE],
+    });
     expect(next.project).toBe("shelf");
     expect(currentQuest(next)).toBe(repairShelf);
-    expect(next.completedQuests).toEqual(CORNER_DONE);
+    expect(next.completedQuests).toEqual([...CORNER_DONE, ...GARDEN_DONE]);
+  });
+
+  it("tidies the garden's pieces away when leaving it", () => {
+    const next = startNextProject({
+      ...newGame(["flower-cart", "petal", "caterpillar", "seed", "plank"]),
+      project: "garden",
+      completedQuests: [...CORNER_DONE, ...GARDEN_DONE],
+    });
+    expect(next.project).toBe("shelf");
+    expect(next.board).toEqual([null, null, null, null, "plank"]);
   });
 
   it("tidies only the corner's pieces away when leaving it", () => {
@@ -165,18 +190,22 @@ describe("bringGenerators", () => {
   });
 });
 
-describe("finishing the corner's stages", () => {
-  /** A corner with only the last task of this stage left. */
-  const lastTask = (quest: Quest, extra: string[] = []) => {
-    const { corner } = projects;
+describe("finishing a room's stages", () => {
+  /** A room with only the last task of this stage left. */
+  const lastTask = (
+    quest: Quest,
+    extra: string[] = [],
+    project: ProjectId = "corner",
+  ) => {
+    const stages = projects[project];
     const task = quest.tasks[quest.tasks.length - 1];
     const pieces = task.needs.flatMap(({ itemId, count }) =>
       Array<string>(count).fill(itemId),
     );
     const state = {
       ...newGame([...pieces, ...extra]),
-      project: "corner" as const,
-      completedQuests: corner.slice(0, corner.indexOf(quest)).map((q) => q.id),
+      project,
+      completedQuests: stages.slice(0, stages.indexOf(quest)).map((q) => q.id),
       completedTasks: quest.tasks.slice(0, -1).map(({ id }) => id),
     };
     return completeTask(state, task.id);
@@ -189,21 +218,56 @@ describe("finishing the corner's stages", () => {
     expect(result?.state.board).toEqual([null, null, null, "twig"]);
   });
 
-  it("gives ten energy for each stage and twenty at the end", () => {
-    const gained = projects.corner.map(
-      (quest) => lastTask(quest)!.state.energy.amount - 100,
+  it("tidies the wheelbarrow and spare stones away", () => {
+    const extra = ["wheelbarrow", "pebble", "rain-barrel"];
+    const result = lastTask(bringWater, extra, "garden");
+    expect(result?.state.board).toEqual([null, null, null, "rain-barrel"]);
+  });
+
+  it.each(rooms)("gives ten energy for each %s stage, then twenty", (room) => {
+    const gained = projects[room].map(
+      (quest) =>
+        lastTask(quest, [], room)!.state.energy.amount - 100,
     );
     expect(gained).toEqual([10, 10, 10, 10, 10, 20]);
+  });
+
+  it("has no more tasks after the last stage", () => {
     expect(currentTasks(lastTask(welcomeCat)!.state)).toEqual([]);
   });
 
-  it("takes 200 generator taps", () => {
-    const taps = projects.corner
+  it.each([
+    ["corner", 200],
+    ["garden", 400],
+  ] as const)("takes the right number of taps in the %s", (room, expected) => {
+    const taps = projects[room]
       .flatMap(({ tasks }) => tasks.flatMap(({ needs }) => needs))
       .reduce((sum, need) => {
         return sum + need.count * 2 ** (getItem(need.itemId).level - 1);
       }, 0);
-    expect(taps).toBe(200);
+    expect(taps).toBe(expected);
+  });
+
+  it("can make everything a stage asks for with the generators in the room", () => {
+    for (const room of rooms) {
+      const made = new Set(["twig", "mallet", "page"]);
+      for (const { tasks, brings = [], tidies = [] } of projects[room]) {
+        for (const id of brings) {
+          const { produces, surprise } = getItem(id);
+          for (const item of [produces, surprise]) if (item) made.add(item);
+        }
+        const makes = (id: string) =>
+          [...made].some((first) => {
+            let next: string | null = first;
+            while (next && next !== id) next = getItem(next).mergesInto;
+            return next === id;
+          });
+        for (const { itemId } of tasks.flatMap(({ needs }) => needs)) {
+          expect(makes(itemId), itemId).toBe(true);
+        }
+        for (const id of tidies) made.delete(id);
+      }
+    }
   });
 });
 

@@ -44,8 +44,8 @@ const chains: ChainItem[][] = [
   ],
 ];
 
-/** Only used while the reading corner is being restored. */
-const cornerChains: ChainItem[][] = [
+/** Only used while a room is being restored. */
+const roomChains: ChainItem[][] = [
   [
     { id: "chair-frame", name: "Chair frame" },
     { id: "padded-chair", name: "Padded chair" },
@@ -75,6 +75,33 @@ const cornerChains: ChainItem[][] = [
     { id: "small-plant", name: "Small plant" },
     { id: "large-potted-plant", name: "Large potted plant" },
   ],
+  [
+    { id: "pebble", name: "Pebble" },
+    { id: "stone", name: "Stone" },
+    { id: "paving-stone", name: "Paving stone" },
+    { id: "stone-path", name: "Stone path" },
+    { id: "garden-wall", name: "Garden wall" },
+  ],
+  [
+    { id: "raindrop", name: "Raindrop" },
+    { id: "rain-jar", name: "Rain jar" },
+    { id: "watering-can", name: "Watering can" },
+    { id: "bird-bath", name: "Bird bath" },
+    { id: "fountain", name: "Fountain" },
+  ],
+  [
+    { id: "petal", name: "Petal" },
+    { id: "blossom", name: "Blossom" },
+    { id: "rose-bunch", name: "Bunch of roses" },
+    { id: "rose-garland", name: "Rose garland" },
+    { id: "rose-arch", name: "Rose arch" },
+  ],
+  [
+    { id: "caterpillar", name: "Caterpillar" },
+    { id: "cocoon", name: "Cocoon" },
+    { id: "butterfly", name: "Butterfly" },
+    { id: "butterfly-house", name: "Butterfly house" },
+  ],
 ];
 
 /** Pieces that stay on the board and make new items when tapped. */
@@ -84,8 +111,8 @@ const generators: Generator[] = [
   { id: "inkwell", name: "Inkwell", produces: "page" },
 ];
 
-/** These arrive with the corner quest that needs them. See quests.ts. */
-const cornerGenerators: Generator[] = [
+/** These arrive with the stage that needs them. See quests.ts. */
+const roomGenerators: Generator[] = [
   { id: "furniture-crate", name: "Furniture crate", produces: "chair-frame" },
   {
     id: "sewing-basket",
@@ -94,12 +121,20 @@ const cornerGenerators: Generator[] = [
     surprise: "button",
   },
   { id: "candlemaker-box", name: "Candlemaker box", produces: "wax" },
-  { id: "gardening-basket", name: "Gardening basket", produces: "seed" },
+  {
+    id: "gardening-basket",
+    name: "Gardening basket",
+    produces: "seed",
+    surprise: "caterpillar",
+  },
+  { id: "wheelbarrow", name: "Wheelbarrow", produces: "pebble" },
+  { id: "rain-barrel", name: "Rain barrel", produces: "raindrop" },
+  { id: "flower-cart", name: "Flower cart", produces: "petal" },
 ];
 
 const imagePath = (id: string) => `assets/merge-items/${id}.webp`;
 
-const chainItems: MergeItem[] = [...chains, ...cornerChains].flatMap((chain) =>
+const chainItems: MergeItem[] = [...chains, ...roomChains].flatMap((chain) =>
   chain.map(({ id, name, energy }, index) => ({
     id,
     name,
@@ -112,7 +147,7 @@ const chainItems: MergeItem[] = [...chains, ...cornerChains].flatMap((chain) =>
 
 export const items: MergeItem[] = [
   ...chainItems,
-  ...[...generators, ...cornerGenerators].map((generator) => ({
+  ...[...generators, ...roomGenerators].map((generator) => ({
     ...generator,
     level: 1,
     image: imagePath(generator.id),
@@ -123,9 +158,9 @@ export const items: MergeItem[] = [
 /** The generators that every board has. */
 export const generatorIds = generators.map(({ id }) => id);
 
-/** Everything that is tidied away when the reading corner is finished. */
-export const cornerItemIds = new Set(
-  [...cornerChains.flat(), ...cornerGenerators].map(({ id }) => id),
+/** Everything that is tidied away when a room is finished. */
+export const roomItemIds = new Set(
+  [...roomChains.flat(), ...roomGenerators].map(({ id }) => id),
 );
 
 const itemsById = new Map(items.map((item) => [item.id, item]));
