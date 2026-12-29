@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { items } from "../data/items";
-import { quests } from "../data/quests";
+import { askers, quests } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
 import { clearGame, loadGame } from "../services/saveGame";
 import { newGame } from "../systems/bingoSystem";
@@ -14,6 +14,9 @@ export class BootScene extends Phaser.Scene {
   preload() {
     for (const item of items) this.load.image(item.id, item.image);
     this.load.image("gift-chest", "assets/ui/gift-chest.webp");
+    for (const asker of askers) {
+      this.load.image(asker, `assets/portraits/${asker}.webp`);
+    }
     const drawings = quests.flatMap(({ before, after }) => [before, after]);
     for (const key of new Set(drawings)) {
       this.load.image(key, `assets/furniture/${key}.webp`);

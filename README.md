@@ -19,9 +19,9 @@ developing, open http://localhost:5173/?reset.
 ## Restoring
 
 The cards above the 7 × 9 board show up to three tasks. Finishing every task in a
-stage changes the drawing in the room, which has its own screen. The stages, tasks
-and their energy rewards are in `src/data/quests.ts`. Saved games use each task's
-ID, so add new tasks to the end of a stage.
+stage changes the drawing in the room, which has its own screen. The stages,
+their tasks, energy rewards and who is asking are in `src/data/quests.ts`. Saved
+games use each task's ID, so add new tasks to the end of a stage.
 
 The first full shelf leads to the reading corner, which is restored once. After
 that, new broken shelves keep arriving. The rules are in `src/systems/questSystem.ts`.

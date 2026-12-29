@@ -126,6 +126,26 @@ copying the lamp and books from the cosy room into the chair room.
 | Cushions, blanket and plant      | `corner-finished.png` | `corner-finished.webp` | [x]   |
 | Black cat on the armchair        | `corner-cat.png`      | `corner-cat.webp`      | [x]   |
 
+## Portraits
+
+One sits beside the task cards, to show who is asking. The characters come from
+the "Cats & customers" page of the game plan. They go in `public/assets/portraits/`, with the originals in `art/portraits/`.
+
+| Portrait | Looks like | Asks for | Original | File name | Drawn |
+| -------- | ---------- | -------- | -------- | --------- | ----- |
+| Mons | Orange cat, sleepy, eyes half open, pleased with himself | The shelf repair, the floor and the chair | `mons.png` | `mons.webp` | [x] |
+| Odin | Black cat, wide yellow eyes, up to something | The last stage, when he moves in | `odin.png` | `odin.webp` | [x] |
+| Comfort reader | Big knitted scarf, kind and a little teary after a sad book | The books, the rug and the cosy things | `comfort-reader.png` | `comfort-reader.webp` | [x] |
+| Dragon reader | Dark green cloak, gold dragon brooch, a daring smile | The light and stories | `dragon-reader.png` | `dragon-reader.webp` | [x] |
+
+- Square, at least 1024 × 1024 px, with a transparent background
+- Head and shoulders only, with the face filling most of the square. They show at
+  about 120 px, so big eyes and clear shapes matter more than small details
+- Turned a little to the right, towards the task
+- Whole ears and hair inside the square, with the shoulders cut off flat at the bottom
+- The same light and outlines as the merge pieces
+- No frame, background or words, because the game adds those
+
 ## Format
 
 - The game loads WebP. Full-size PNG originals are kept in `art/`.

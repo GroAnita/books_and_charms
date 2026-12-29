@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { getItem } from "../data/items";
-import type { Task } from "../data/quests";
+import type { Quest, Task } from "../data/quests";
 import {
   currentQuest,
   currentTasks,
@@ -10,18 +10,19 @@ import {
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
 
-const AREA = { x: 24, y: 112, width: 672, height: 188 };
 const GAP = 12;
+const PORTRAIT = { x: 24, width: 130 };
+const AREA = { x: 166, y: 112, width: 530, height: 188 };
 const CARDS = 3;
 const CARD_WIDTH = (AREA.width - GAP * (CARDS - 1)) / CARDS;
-const ICON = 74;
+const ICON = 72;
 
 interface Options {
   onDone: (task: Task, spot: { x: number; y: number }) => void;
   onOpenRoom: () => void;
 }
 
-/** The next few things to make, above the board. */
+/** The next few things to make and who is asking, above the board. */
 export class TaskCards {
   private scene: Phaser.Scene;
   private options: Options;
@@ -37,11 +38,34 @@ export class TaskCards {
   refresh(state: GameState) {
     this.cards?.destroy();
     this.cards = this.scene.add.container(0, 0);
+    this.addPortrait(currentQuest(state));
     const tasks = currentTasks(state).slice(0, CARDS);
     if (tasks.length === 0) this.addFinishedCard(state);
     tasks.forEach((task, index) => {
       this.addCard(state, task, AREA.x + index * (CARD_WIDTH + GAP));
     });
+  }
+
+  private addPortrait({ asker, title }: Quest) {
+    const { x, width } = PORTRAIT;
+    const middle = x + width / 2;
+    const bottom = AREA.y + AREA.height;
+    const corners = { tl: 18, tr: 18, bl: 6, br: 6 };
+    const frame = this.scene.add.graphics();
+    frame.fillStyle(0x2c655c);
+    frame.fillRoundedRect(x, AREA.y, width, AREA.height, corners);
+    this.cards?.add(frame);
+    const face = this.scene.add.image(middle, bottom - 2, asker);
+    face.setOrigin(0.5, 1).setDisplaySize(width - 8, width - 8);
+    this.cards?.add(face);
+    const border = this.scene.add.graphics();
+    border.lineStyle(3, GOLD);
+    border.strokeRoundedRect(x, AREA.y, width, AREA.height, corners);
+    this.cards?.add(border);
+    this.text(middle, AREA.y + 32, title, 19)
+      .setColor("#fffaef")
+      .setAlign("center")
+      .setWordWrapWidth(width - 14);
   }
 
   private addCard(state: GameState, task: Task, left: number) {
@@ -53,14 +77,15 @@ export class TaskCards {
     needs.forEach(({ itemId, have, count }, index) => {
       const x = left + column * (index + 0.5);
       if (this.scene.textures.exists(itemId)) {
-        const icon = this.scene.add.image(x, AREA.y + 48, itemId);
+        const icon = this.scene.add.image(x, AREA.y + 44, itemId);
         icon.setScale(size / Math.max(icon.width, icon.height));
         this.cards?.add(icon);
       }
-      const name = needs.length === 1 ? `${getItem(itemId).name} ` : "";
-      const label = this.text(x, AREA.y + 105, `${name}${have}/${count}`, 22);
-      label.setColor(have === count ? "#2f6b3a" : "#8a3b4a");
-      label.setScale(Math.min(1, (column - 12) / label.width));
+      const colour = have === count ? "#2f6b3a" : "#8a3b4a";
+      this.text(x, AREA.y + 114, `${have}/${count}`, 22).setColor(colour);
+      if (needs.length > 1) return;
+      const name = this.text(x, AREA.y + 92, getItem(itemId).name, 20);
+      name.setColor(colour).setScale(Math.min(1, (column - 14) / name.width));
     });
     const spot = { x: left + CARD_WIDTH / 2, y: AREA.y + 154 };
     this.addButton({

@@ -5,10 +5,20 @@ export interface Task {
   needs: { itemId: string; count: number }[];
 }
 
+/** Who can ask for things. Portraits are in public/assets/portraits/. */
+export const askers = [
+  "mons",
+  "odin",
+  "comfort-reader",
+  "dragon-reader",
+] as const;
+
 /** One stage of a project. Its drawing changes when every task is done. */
 export interface Quest {
   id: string;
   title: string;
+  /** Whose portrait is beside the cards. */
+  asker: (typeof askers)[number];
   /** Shown once the stage is done. */
   doneText: string;
   tasks: Task[];
@@ -34,6 +44,7 @@ function tasks(stage: string, ...lists: Record<string, number>[]): Task[] {
 export const repairShelf: Quest = {
   id: "repair-bookshelf",
   title: "Repair the bookshelf",
+  asker: "mons",
   doneText: "The bookshelf is good as new!",
   tasks: tasks("repair", { plank: 1 }, { hammer: 1 }, { plank: 2 }),
   before: "shelf-broken",
@@ -43,6 +54,7 @@ export const repairShelf: Quest = {
 export const fillShelf: Quest = {
   id: "fill-bookshelf",
   title: "Fill the bookshelf",
+  asker: "comfort-reader",
   doneText: "Every shelf is full of stories!",
   tasks: tasks("fill", { book: 1 }, { booklet: 2 }, { "book-stack": 1 }),
   energy: 10,
@@ -55,6 +67,7 @@ export const fillShelf: Quest = {
 export const mendFloor: Quest = {
   id: "corner-floor",
   title: "Mend the floor",
+  asker: "mons",
   doneText: "Not a creak to be heard!",
   tasks: tasks(
     "floor",
@@ -71,6 +84,7 @@ export const mendFloor: Quest = {
 export const rollOutRug: Quest = {
   id: "corner-rug",
   title: "Roll out the rug",
+  asker: "comfort-reader",
   doneText: "So soft under your feet!",
   tasks: tasks(
     "rug",
@@ -88,6 +102,7 @@ export const rollOutRug: Quest = {
 export const placeChair: Quest = {
   id: "corner-chair",
   title: "Find a place to sit",
+  asker: "mons",
   doneText: "What a lovely place to sit!",
   tasks: tasks(
     "chair",
@@ -107,6 +122,7 @@ export const placeChair: Quest = {
 export const lightCorner: Quest = {
   id: "corner-light",
   title: "Bring light and stories",
+  asker: "dragon-reader",
   doneText: "Just right for reading at night!",
   tasks: tasks(
     "light",
@@ -125,6 +141,7 @@ export const lightCorner: Quest = {
 export const makeCosy: Quest = {
   id: "corner-cosy",
   title: "Make the corner cosy",
+  asker: "comfort-reader",
   doneText: "Now you will never want to leave!",
   tasks: tasks(
     "cosy",
@@ -143,6 +160,7 @@ export const makeCosy: Quest = {
 export const welcomeCat: Quest = {
   id: "corner-cat",
   title: "A cat moves in",
+  asker: "odin",
   doneText: "Your reading corner is ready!",
   tasks: tasks(
     "cat",
