@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import { getItem } from "../data/items";
 import {
   fillShelf,
-  finishCorner,
-  mendCorner,
+  mendFloor,
+  placeChair,
   projects,
   quests,
   repairShelf,
+  rollOutRug,
+  welcomeCat,
   type Quest,
 } from "../data/quests";
 import { newGame } from "./bingoSystem";
@@ -20,7 +22,7 @@ import {
 } from "./questSystem";
 
 const SHELF_DONE = [repairShelf.id, fillShelf.id];
-const CORNER_DONE = [mendCorner.id, finishCorner.id];
+const CORNER_DONE = projects.corner.map(({ id }) => id);
 
 const ready = newGame(["plank", "twig", "hammer", "plank", "plank", null]);
 
@@ -106,7 +108,7 @@ describe("startNextProject", () => {
   it("opens the reading corner after the first full shelf", () => {
     const next = startNextProject(shelfDone);
     expect(next.project).toBe("corner");
-    expect(currentQuest(next)).toBe(mendCorner);
+    expect(currentQuest(next)).toBe(mendFloor);
   });
 
   it("brings a new shelf when the corner was finished before", () => {
@@ -143,47 +145,65 @@ describe("bringGenerators", () => {
     completedQuests,
   });
 
-  it("brings each generator with the quest that needs it", () => {
-    const first = bringGenerators(corner(["twig", null, null, null]));
-    expect(first?.state.board).toEqual(["twig", null, null, "furniture-crate"]);
-    expect(first?.cells).toEqual([3]);
-    const board = first!.state.board;
-    expect(bringGenerators(corner(board))).toBeNull();
-    const second = corner(["twig", null, null, null], mendCorner.id);
-    expect(bringGenerators(second)?.state.board).toEqual([
+  it("brings each generator with the stage that needs it", () => {
+    expect(bringGenerators(corner([null, null]))).toBeNull();
+    const rug = bringGenerators(corner(["twig", null, null], mendFloor.id));
+    expect(rug?.state.board).toEqual(["twig", null, "sewing-basket"]);
+    expect(rug?.cells).toEqual([2]);
+    expect(bringGenerators(rug!.state)).toBeNull();
+    const chair = corner(rug!.state.board, mendFloor.id, rollOutRug.id);
+    expect(bringGenerators(chair)?.state.board).toEqual([
       "twig",
-      "gardening-basket",
-      "candlemaker-box",
+      "furniture-crate",
       "sewing-basket",
     ]);
   });
 
   it("waits when the board is full, and brings nothing for a shelf", () => {
-    expect(bringGenerators(corner(["twig"]))).toBeNull();
+    expect(bringGenerators(corner(["twig"], mendFloor.id))).toBeNull();
     expect(bringGenerators(newGame([null, null]))).toBeNull();
   });
 });
 
 describe("finishing the corner's stages", () => {
-  const corner = (board: string[], quest: Quest, ...done: string[]) => ({
-    ...newGame(board),
-    project: "corner" as const,
-    completedQuests: done,
-    completedTasks: quest.tasks.slice(0, -1).map(({ id }) => id),
-  });
-  const lastOf = (quest: Quest) => quest.tasks[quest.tasks.length - 1].id;
+  /** A corner with only the last task of this stage left. */
+  const lastTask = (quest: Quest, extra: string[] = []) => {
+    const { corner } = projects;
+    const task = quest.tasks[quest.tasks.length - 1];
+    const pieces = task.needs.flatMap(({ itemId, count }) =>
+      Array<string>(count).fill(itemId),
+    );
+    const state = {
+      ...newGame([...pieces, ...extra]),
+      project: "corner" as const,
+      completedQuests: corner.slice(0, corner.indexOf(quest)).map((q) => q.id),
+      completedTasks: quest.tasks.slice(0, -1).map(({ id }) => id),
+    };
+    return completeTask(state, task.id);
+  };
 
   it("tidies the crate and spare chair pieces away", () => {
-    const board = ["armchair", "furniture-crate", "chair-frame", "twig"];
-    const result = completeTask(corner(board, mendCorner), lastOf(mendCorner));
+    const extra = ["furniture-crate", "chair-frame", "twig"];
+    const result = lastTask(placeChair, extra);
     expect(result?.usedCells).toEqual([0]);
     expect(result?.state.board).toEqual([null, null, null, "twig"]);
   });
 
-  it("gives twenty energy at the end", () => {
-    const state = corner(["cushion"], finishCorner, mendCorner.id);
-    const result = completeTask(state, lastOf(finishCorner));
-    expect(result?.state.energy.amount).toBe(120);
+  it("gives ten energy for each stage and twenty at the end", () => {
+    const gained = projects.corner.map(
+      (quest) => lastTask(quest)!.state.energy.amount - 100,
+    );
+    expect(gained).toEqual([10, 10, 10, 10, 10, 20]);
+    expect(currentTasks(lastTask(welcomeCat)!.state)).toEqual([]);
+  });
+
+  it("takes 200 generator taps", () => {
+    const taps = projects.corner
+      .flatMap(({ tasks }) => tasks.flatMap(({ needs }) => needs))
+      .reduce((sum, need) => {
+        return sum + need.count * 2 ** (getItem(need.itemId).level - 1);
+      }, 0);
+    expect(taps).toBe(200);
   });
 });
 

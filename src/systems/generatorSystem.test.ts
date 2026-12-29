@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { getItem, items } from "../data/items";
-import { produceItem } from "./generatorSystem";
+import { mendFloor, rollOutRug } from "../data/quests";
+import { newGame } from "./bingoSystem";
+import { chooseProduct, produceItem } from "./generatorSystem";
 import { COLUMNS, ROWS, type Board } from "./mergeSystem";
 
 const emptyBoard = (): Board => Array(COLUMNS * ROWS).fill(null);
@@ -44,8 +46,45 @@ describe("produceItem", () => {
   });
 
   it("only has generators that produce known items", () => {
-    for (const { produces } of items) {
+    for (const { produces, surprise } of items) {
       if (produces) expect(() => getItem(produces)).not.toThrow();
+      if (surprise) expect(() => getItem(surprise)).not.toThrow();
     }
+  });
+});
+
+describe("chooseProduct", () => {
+  const rug = (board: Board) => ({
+    ...newGame(board),
+    project: "corner" as const,
+    completedQuests: [mendFloor.id],
+  });
+  const basket = "sewing-basket";
+  const low = () => 0.1;
+  const high = () => 0.9;
+
+  it("makes a button now and then while a task needs one", () => {
+    expect(chooseProduct(rug([]), basket, low)).toBe("button");
+    expect(chooseProduct(rug([]), basket, high)).toBe("needle");
+  });
+
+  it("stops when there are enough buttons on the board", () => {
+    expect(chooseProduct(rug(["button", "button"]), basket, low)).toBe(
+      "needle",
+    );
+    expect(chooseProduct(rug(["button-pile"]), basket, low)).toBe("needle");
+    expect(chooseProduct(rug(["button"]), basket, low)).toBe("button");
+  });
+
+  it("makes only buttons when nothing else is needed", () => {
+    const sewn = ["cushion", "cushion", "cushion"];
+    expect(chooseProduct(rug(sewn), basket, high)).toBe("button");
+  });
+
+  it("has no surprises when no task needs them", () => {
+    expect(chooseProduct(newGame([]), basket, low)).toBe("needle");
+    expect(chooseProduct(newGame([]), "toolbox", low)).toBe("mallet");
+    const done = { ...rug([]), completedQuests: [mendFloor.id, rollOutRug.id] };
+    expect(chooseProduct(done, basket, low)).toBe("button");
   });
 });

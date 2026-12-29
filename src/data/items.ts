@@ -10,6 +10,8 @@ interface Generator {
   id: string;
   name: string;
   produces: string;
+  /** Made now and then instead, while a task still needs it. */
+  surprise?: string;
 }
 
 /** Each chain runs from level 1 upwards: two of one item make the next. */
@@ -57,6 +59,11 @@ const cornerChains: ChainItem[][] = [
     { id: "cushion", name: "Cushion" },
   ],
   [
+    { id: "button", name: "Button" },
+    { id: "button-pile", name: "Pile of buttons" },
+    { id: "button-jar", name: "Button jar" },
+  ],
+  [
     { id: "wax", name: "Wax" },
     { id: "candle", name: "Candle" },
     { id: "lantern", name: "Lantern" },
@@ -80,7 +87,12 @@ const generators: Generator[] = [
 /** These arrive with the corner quest that needs them. See quests.ts. */
 const cornerGenerators: Generator[] = [
   { id: "furniture-crate", name: "Furniture crate", produces: "chair-frame" },
-  { id: "sewing-basket", name: "Sewing basket", produces: "needle" },
+  {
+    id: "sewing-basket",
+    name: "Sewing basket",
+    produces: "needle",
+    surprise: "button",
+  },
   { id: "candlemaker-box", name: "Candlemaker box", produces: "wax" },
   { id: "gardening-basket", name: "Gardening basket", produces: "seed" },
 ];

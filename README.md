@@ -26,9 +26,13 @@ ID, so add new tasks to the end of a stage.
 The first full shelf leads to the reading corner, which is restored once. After
 that, new broken shelves keep arriving. The rules are in `src/systems/questSystem.ts`.
 
-The corner's generators arrive with the stage that needs them, and the furniture
-crate leaves once the armchair is in place. When the corner is
-finished, they and any pieces left from them are tidied off the board.
+The corner has six stages and takes 200 energy. Its generators arrive with the
+stage that needs them, and the furniture crate leaves once the armchair is in
+place. When the corner is finished, the rest are tidied off the board with any
+pieces left from them.
+
+A generator can have a surprise, like the sewing basket's buttons. It appears now
+and then, only while a task needs it.
 
 ## Reading bingo
 

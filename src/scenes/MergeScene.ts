@@ -4,7 +4,7 @@ import { saveGame } from "../services/saveGame";
 import { countRead } from "../systems/bingoSystem";
 import { refillEnergy, spendEnergy } from "../systems/energySystem";
 import { isGiftReady, openGift, useEnergyItem } from "../systems/giftSystem";
-import { produceItem } from "../systems/generatorSystem";
+import { chooseProduct, produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
 import { canPutAway, putAway, takeBack } from "../systems/putAwaySystem";
 import {
@@ -379,7 +379,9 @@ export class MergeScene extends Phaser.Scene {
     if (id && getItem(id).energy) this.useEnergy(piece, from);
     if (!id || !getItem(id).produces) return;
 
-    const result = produceItem(this.state.board, from);
+    const result = produceItem(this.state.board, from, (generator) =>
+      chooseProduct(this.state, generator),
+    );
     if (!result) {
       this.wobble(piece);
       return;

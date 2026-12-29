@@ -80,20 +80,22 @@ out all words, because the game writes them.
 
 ## Reading corner
 
-To finish the corner, players need two planks, an armchair, two cushions, a
-mushroom lamp and a large potted plant. The originals in `art/merge-items/` have
-the same names, ending in `.png`.
+The corner has six stages, listed in `src/data/quests.ts`. The originals in
+`art/merge-items/` have the same names, ending in `.png`.
 
 | Chain | Level | Item | File name | Drawn |
 | ----- | ----- | ---- | --------- | ----- |
 | Chair | 1 | Chair frame | `chair-frame.webp` | [x] |
 | Chair | 2 | Padded chair | `padded-chair.webp` | [x] |
 | Chair | 3 | Armchair | `armchair.webp` | [x] |
-| Cushion | 1 | Needle | `needle.webp` | [ ] |
+| Cushion | 1 | Needle | `needle.webp` | [x] |
 | Cushion | 2 | Thread | `thread.webp` | [x] |
-| Cushion | 3 | Needle and thread | `needle-and-thread.webp` | [ ] |
+| Cushion | 3 | Needle and thread | `needle-and-thread.webp` | [x] |
 | Cushion | 4 | Fabric | `fabric.webp` | [x] |
 | Cushion | 5 | Cushion | `cushion.webp` | [x] |
+| Buttons | 1 | Button | `button.webp` | [x] |
+| Buttons | 2 | Pile of buttons | `button-pile.webp` | [x] |
+| Buttons | 3 | Button jar | `button-jar.webp` | [x] |
 | Light | 1 | Wax | `wax.webp` | [x] |
 | Light | 2 | Candle | `candle.webp` | [x] |
 | Light | 3 | Lantern | `lantern.webp` | [x] |
@@ -106,18 +108,23 @@ the same names, ending in `.png`.
 | Generator | Makes | File name | Drawn |
 | --------- | ----- | --------- | ----- |
 | Furniture crate | Chair frame | `furniture-crate.webp` | [x] |
-| Sewing basket | Needle | `sewing-basket.webp` | [x] |
+| Sewing basket | Needle, sometimes a button | `sewing-basket.webp` | [x] |
 | Candlemaker box | Wax | `candlemaker-box.webp` | [x] |
 | Gardening basket | Seed | `gardening-basket.webp` | [x] |
 
-The three rooms have the same size and angle, 1536 × 1024 px, so the game can
-fade from one to the next. They go in `public/assets/furniture/`.
+The rooms have the same size and angle, 1536 × 1024 px, so the game can fade from
+one to the next. They go in `public/assets/furniture/`. The lamp room was made by
+copying the lamp and books from the cosy room into the chair room.
 
-| Room                                         | Original              | File name              | Drawn |
-| -------------------------------------------- | --------------------- | ---------------------- | ----- |
-| Dusty corner with a broken floor             | `corner-empty.png`    | `corner-empty.webp`    | [x]   |
-| Rug, armchair and side table                 | `corner-chair.png`    | `corner-chair.webp`    | [x]   |
-| Finished, with cushions, glowing lamp, plant | `corner-finished.png` | `corner-finished.webp` | [x]   |
+| Room                             | Original              | File name              | Drawn |
+| -------------------------------- | --------------------- | ---------------------- | ----- |
+| Dusty corner with a broken floor | `corner-empty.png`    | `corner-empty.webp`    | [x]   |
+| Mended floor                     | `corner-floor.png`    | `corner-floor.webp`    | [x]   |
+| Rug                              | `corner-rug.png`      | `corner-rug.webp`      | [x]   |
+| Armchair and side table          | `corner-chair.png`    | `corner-chair.webp`    | [x]   |
+| Lamp and books                   | `corner-lamp.png`     | `corner-lamp.webp`     | [x]   |
+| Cushions, blanket and plant      | `corner-finished.png` | `corner-finished.webp` | [x]   |
+| Black cat on the armchair        | `corner-cat.png`      | `corner-cat.webp`      | [x]   |
 
 ## Format
 

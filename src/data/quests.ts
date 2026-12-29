@@ -50,33 +50,109 @@ export const fillShelf: Quest = {
   after: "shelf-full",
 };
 
-export const mendCorner: Quest = {
-  id: "mend-corner",
-  title: "Mend the reading corner",
-  doneText: "What a lovely place to sit!",
-  tasks: tasks("mend", { plank: 1 }, { plank: 1 }, { armchair: 1 }),
+// The corner takes 200 generator taps in all, which a test keeps an eye on.
+
+export const mendFloor: Quest = {
+  id: "corner-floor",
+  title: "Mend the floor",
+  doneText: "Not a creak to be heard!",
+  tasks: tasks(
+    "floor",
+    { plank: 2 },
+    { "plank-stack": 1 },
+    { plank: 2, "tool-kit": 1 },
+    { "plank-stack": 1, "tool-kit": 1 },
+  ),
   energy: 10,
   before: "corner-empty",
+  after: "corner-floor",
+};
+
+export const rollOutRug: Quest = {
+  id: "corner-rug",
+  title: "Roll out the rug",
+  doneText: "So soft under your feet!",
+  tasks: tasks(
+    "rug",
+    { "needle-and-thread": 2 },
+    { fabric: 1 },
+    { "needle-and-thread": 1, "button-pile": 1 },
+    { thread: 1, fabric: 1 },
+  ),
+  energy: 10,
+  before: "corner-floor",
+  after: "corner-rug",
+  brings: ["sewing-basket"],
+};
+
+export const placeChair: Quest = {
+  id: "corner-chair",
+  title: "Find a place to sit",
+  doneText: "What a lovely place to sit!",
+  tasks: tasks(
+    "chair",
+    { plank: 1, hammer: 1 },
+    { "plank-stack": 1 },
+    { "tool-kit": 1 },
+    { fabric: 1, "button-pile": 1 },
+    { armchair: 1 },
+  ),
+  energy: 10,
+  before: "corner-rug",
   after: "corner-chair",
   brings: ["furniture-crate"],
   tidies: ["furniture-crate", "chair-frame", "padded-chair", "armchair"],
 };
 
-export const finishCorner: Quest = {
-  id: "finish-corner",
+export const lightCorner: Quest = {
+  id: "corner-light",
+  title: "Bring light and stories",
+  doneText: "Just right for reading at night!",
+  tasks: tasks(
+    "light",
+    { candle: 2 },
+    { "book-stack": 1 },
+    { lantern: 1 },
+    { "mushroom-lamp": 1 },
+    { "book-stack": 1 },
+  ),
+  energy: 10,
+  before: "corner-chair",
+  after: "corner-lamp",
+  brings: ["candlemaker-box"],
+};
+
+export const makeCosy: Quest = {
+  id: "corner-cosy",
   title: "Make the corner cosy",
-  doneText: "Your reading corner is ready!",
+  doneText: "Now you will never want to leave!",
   tasks: tasks(
     "cosy",
+    { "small-plant": 1 },
     { cushion: 1 },
-    { "mushroom-lamp": 1 },
+    { "button-jar": 1 },
     { "large-potted-plant": 1 },
     { cushion: 1 },
   ),
-  energy: 20,
-  before: "corner-chair",
+  energy: 10,
+  before: "corner-lamp",
   after: "corner-finished",
-  brings: ["sewing-basket", "candlemaker-box", "gardening-basket"],
+  brings: ["gardening-basket"],
+};
+
+export const welcomeCat: Quest = {
+  id: "corner-cat",
+  title: "A cat moves in",
+  doneText: "Your reading corner is ready!",
+  tasks: tasks(
+    "cat",
+    { "needle-and-thread": 1 },
+    { book: 1, candle: 1 },
+    { sprout: 1, lantern: 1 },
+  ),
+  energy: 20,
+  before: "corner-finished",
+  after: "corner-cat",
 };
 
 type QuestList = [Quest, ...Quest[]];
@@ -87,7 +163,14 @@ type QuestList = [Quest, ...Quest[]];
  */
 export const projects = {
   shelf: [repairShelf, fillShelf] as QuestList,
-  corner: [mendCorner, finishCorner] as QuestList,
+  corner: [
+    mendFloor,
+    rollOutRug,
+    placeChair,
+    lightCorner,
+    makeCosy,
+    welcomeCat,
+  ] as QuestList,
 };
 
 export type ProjectId = keyof typeof projects;
