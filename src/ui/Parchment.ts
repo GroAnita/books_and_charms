@@ -7,6 +7,13 @@ export class Parchment {
   constructor() {
     this.dialog.className = "parchment";
     this.dialog.setAttribute("aria-labelledby", "parchment-title");
+    // Phaser also listens for presses outside the canvas, and would press the
+    // game's button behind the popup. Releases still reach it, to end a drag.
+    for (const press of ["mousedown", "touchstart"]) {
+      this.dialog.addEventListener(press, (event) => event.stopPropagation(), {
+        passive: true,
+      });
+    }
     document.body.append(this.dialog);
     // Fetch the drawings early, so the first popup does not appear without them.
     for (const name of ["parchment", "ribbon", "cat-books"]) {

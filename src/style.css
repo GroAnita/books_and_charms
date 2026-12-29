@@ -227,6 +227,48 @@ canvas {
   line-height: 22px;
 }
 
+.album {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.parchment .album-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 6px;
+  border-color: #c9a35c;
+  border-radius: 14px;
+  background: #fff6df;
+  line-height: 1.3;
+}
+
+.parchment .album-card small {
+  font-size: 14px;
+}
+
+.small-card {
+  display: grid;
+  grid-template-columns: repeat(3, 30px);
+  gap: 3px;
+  margin-bottom: 6px;
+}
+
+.small-card span {
+  border-radius: 6px;
+  background: #ffe08a;
+  font-size: 18px;
+  line-height: 30px;
+}
+
+.small-card span:nth-child(5) {
+  background: #4b2a5c;
+}
+
 .parchment .plant {
   display: block;
   width: 110px;
@@ -271,13 +313,18 @@ canvas {
   margin-bottom: 4px;
 }
 
-/* Long titles are shown in full when the plant is opened. */
+/* Long titles are shown in full when the plant or book is opened. */
+.parchment .square .short-name,
 .parchment .story-bed span {
   display: -webkit-box;
   overflow: hidden;
   overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+}
+
+.parchment .square .short-name {
+  -webkit-line-clamp: 4;
 }
 
 .parchment .feeling {

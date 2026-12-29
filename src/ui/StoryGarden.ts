@@ -1,7 +1,5 @@
-import { findChallenge } from "../data/challenges";
 import { findPlant, storyPlants } from "../data/storyPlants";
 import {
-  MAX_RATING,
   findBook,
   plantSeed,
   rateBook,
@@ -9,7 +7,13 @@ import {
   type Book,
 } from "../systems/storyGarden";
 import type { GameState } from "../types/GameState";
-import { button, capitalise, element, type Parchment } from "./Parchment";
+import {
+  bookName,
+  createBookFacts,
+  createStars,
+  starSelector,
+} from "./bookDetails";
+import { button, element, type Parchment } from "./Parchment";
 
 interface Options {
   parchment: Parchment;
@@ -101,40 +105,20 @@ export class StoryGarden {
     const book = findBook(this.options.getState(), { card, square });
     const plant = findPlant(book?.details.plant);
     if (!book || !plant) return;
-    const { title, readOn } = book.details;
-    const facts = [
-      ...(title ? [challengeText(book)] : []),
-      ...(readOn ? [`Read on ${formatDay(readOn)}`] : []),
-    ];
     this.options.parchment.show(
       plant.name,
       picture(plant.id),
-      element("p", { className: "book-name" }, bookName(book)),
-      ...facts.map((fact) => element("p", {}, fact)),
+      ...createBookFacts(book),
       element("p", { className: "felt" }, `“${plant.feeling}”`),
-      this.createStars(book),
-      button("Back to my garden", () => this.show()),
-      button("Choose another plant", () => this.askFeeling(book), "quiet"),
-    );
-  }
-
-  private createStars(book: Book) {
-    const { rating = 0 } = book.details;
-    const stars = element("div", { className: "rating" });
-    stars.setAttribute("role", "group");
-    stars.setAttribute("aria-label", "Your rating (optional)");
-    for (let value = 1; value <= MAX_RATING; value++) {
-      const star = button(value <= rating ? "★" : "☆", () => {
+      createStars(book, (value) => {
         const { getState, setState, parchment } = this.options;
         setState(rateBook(getState(), book, value));
         this.showPlant(book);
-        parchment.focus(`.rating button:nth-child(${value})`);
-      });
-      star.setAttribute("aria-label", `${value} of ${MAX_RATING} stars`);
-      star.setAttribute("aria-pressed", String(value === rating));
-      stars.append(star);
-    }
-    return stars;
+        parchment.focus(starSelector(value));
+      }),
+      button("Back to my garden", () => this.show()),
+      button("Choose another plant", () => this.askFeeling(book), "quiet"),
+    );
   }
 }
 
@@ -147,25 +131,6 @@ function gardenMessage(books: Book[]): string {
   return seeds === 1
     ? "A Story Seed is waiting to be planted."
     : `${seeds} Story Seeds are waiting to be planted.`;
-}
-
-/** The title, or the challenge when the player did not write one. */
-function bookName(book: Book): string {
-  return book.details.title || challengeText(book);
-}
-
-function challengeText({ details }: Book): string {
-  return capitalise(findChallenge(details.challengeId)?.text ?? "A book");
-}
-
-/** Writes a saved day, such as 2026-12-29, the way people read it. */
-function formatDay(day: string): string {
-  const [year, month, date] = day.split("-").map(Number);
-  return new Date(year, month - 1, date).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
 }
 
 function picture(id: string) {

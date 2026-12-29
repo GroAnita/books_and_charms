@@ -16,6 +16,7 @@ import {
 import type { Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { Parchment } from "../ui/Parchment";
+import { BingoAlbum } from "../ui/BingoAlbum";
 import { ReadingBingo } from "../ui/ReadingBingo";
 import { StoryGarden } from "../ui/StoryGarden";
 import { showGiftClosed } from "../ui/dailyGift";
@@ -95,6 +96,12 @@ export class MergeScene extends Phaser.Scene {
     this.readingBingo = new ReadingBingo({
       parchment: this.parchment,
       storyGarden: this.storyGarden,
+      album: new BingoAlbum({
+        parchment: this.parchment,
+        getState: () => this.state,
+        setState: (state) => this.updateState(state),
+        onShowCard: () => this.readingBingo.showCard(),
+      }),
       getState: () => this.state,
       setState: (state) => this.updateState(state),
       onNextProject: () => this.roomView.startProject(this.state),

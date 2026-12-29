@@ -25,6 +25,7 @@ import {
   icon,
   type Parchment,
 } from "./Parchment";
+import type { BingoAlbum } from "./BingoAlbum";
 import type { StoryGarden } from "./StoryGarden";
 
 /** What needs help next, after a square has opened. */
@@ -37,6 +38,7 @@ const NEXT_PROJECT: Record<ProjectId, string> = {
 interface Options {
   parchment: Parchment;
   storyGarden: StoryGarden;
+  album: BingoAlbum;
   getState: () => GameState;
   setState: (state: GameState) => void;
   /** Called when the full shelf has made way for something new. */
@@ -96,6 +98,9 @@ export class ReadingBingo {
         ? [button("Start a new card", () => this.replaceCard())]
         : []),
       ...(isGardenOpen(state) ? [this.createGardenButton(state)] : []),
+      ...(state.finishedCards.length > 0
+        ? [button("My Album", () => this.options.album.show(), "quiet")]
+        : []),
     );
   }
 
@@ -247,6 +252,6 @@ export class ReadingBingo {
 
   private replaceCard() {
     this.options.setState(startNewCard(this.options.getState()));
-    this.showCard();
+    this.showCard("Your finished card is safe in your album. Here is a new one!");
   }
 }
