@@ -33,6 +33,7 @@ const NEXT_PROJECT: Record<ProjectId, string> = {
   shelf: "another old shelf",
   corner: "the old reading corner",
   garden: "the overgrown garden",
+  yard: "the baby dragon training yard",
 };
 
 interface Options {

@@ -1,4 +1,4 @@
-import { projects, rooms } from "../data/quests";
+import { projects, type Quest } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
 import { storyPlants } from "../data/storyPlants";
 import {
@@ -13,23 +13,27 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
 
 /**
  * Shortcuts in the address, only used while developing:
- * - ?garden plays a test game with every room restored. It has its own save,
- *   so the real game is still there when ?garden is taken away.
- * - ?reset starts the game over, or the test game with ?garden&reset.
+ * - ?garden plays a test game where the garden was just finished.
+ * - ?yard plays one where the dragon yard begins. ?yard=5 starts at stage 5.
+ * - ?reset starts the game over, or a test game with ?garden&reset.
  *
- * Returns the test game when it is new, and otherwise null.
+ * Each test game has its own save, so the real game is still there when the
+ * shortcut is taken away. Returns a test game when it is new, otherwise null.
  */
 export async function useShortcuts(): Promise<GameState | null> {
   const url = new URL(window.location.href);
-  const garden = url.searchParams.has("garden");
-  if (garden) useSaveSlot("garden-test");
+  const stage = url.searchParams.get("yard");
+  const isGarden = url.searchParams.has("garden");
+  if (stage !== null) useSaveSlot(`yard-test-${stage}`);
+  else if (isGarden) useSaveSlot("garden-test");
   if (url.searchParams.has("reset")) {
     await clearGame();
     // Drop ?reset from the address so the next refresh keeps the new game.
     url.searchParams.delete("reset");
     window.history.replaceState(null, "", url);
   }
-  return garden && !(await loadGame()) ? restoredGame() : null;
+  if ((stage === null && !isGarden) || (await loadGame())) return null;
+  return stage === null ? restoredGame() : yardGame(Number(stage) || 1);
 }
 
 /** Books for the finished card. One has no title, as titles are optional. */
@@ -69,9 +73,30 @@ export function restoredGame(): GameState {
   return {
     ...newGame(startingBoard),
     project: "garden",
-    completedQuests: rooms.flatMap((room) => projects[room].map(({ id }) => id)),
+    completedQuests: idsOf([...projects.corner, ...projects.garden]),
     card,
     claimedRewards: ["square-0"],
     finishedCards: [finishedCard()],
   };
+}
+
+/** The dragon yard at this stage, with energy to play it to the end. */
+export function yardGame(stage: number): GameState {
+  const state = restoredGame();
+  const done = projects.yard.slice(0, stage - 1);
+  const board = [...state.board];
+  for (const id of done.flatMap(({ brings = [] }) => brings)) {
+    board[board.lastIndexOf(null)] = id;
+  }
+  return {
+    ...state,
+    board,
+    project: "yard",
+    completedQuests: [...state.completedQuests, ...idsOf(done)],
+    energy: { ...state.energy, amount: 1000 },
+  };
+}
+
+function idsOf(quests: Quest[]): string[] {
+  return quests.map(({ id }) => id);
 }

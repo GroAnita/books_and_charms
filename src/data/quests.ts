@@ -312,6 +312,161 @@ export const plantSeed: Quest = {
   after: "garden-seed",
 };
 
+// The dragon yard takes 500 generator taps. The plan for it is in DRAGONS.md.
+
+export const clearYard: Quest = {
+  id: "yard-clean",
+  title: "Clear the yard",
+  asker: "mons",
+  doneText: "Sunny stones and no brambles. Approved.",
+  tasks: tasks(
+    "yard-clear",
+    { hammer: 1, plank: 1 },
+    { "small-hoop": 2 },
+    { "plank-stack": 1 },
+    { "tool-kit": 1, rope: 2 },
+    { "training-hoop": 1, plank: 1 },
+    { "plank-stack": 1, "tool-kit": 1 },
+    { "training-hoop": 1, "plank-stack": 1 },
+  ),
+  energy: 10,
+  before: "yard-overgrown",
+  after: "yard-clean",
+  brings: ["rope-crate"],
+};
+
+export const buildNests: Quest = {
+  id: "yard-nests",
+  title: "Build the nests",
+  asker: "comfort-reader",
+  doneText: "Look, somebody left two eggs!",
+  tasks: tasks(
+    "yard-nests",
+    { "straw-bundle": 2 },
+    { nest: 1 },
+    { nest: 1, plank: 1 },
+    { "cushioned-nest": 1 },
+    { "plank-stack": 1, hammer: 1 },
+    { "cushioned-nest": 1, "straw-bundle": 1 },
+    { "royal-dragon-nest": 1 },
+  ),
+  energy: 10,
+  before: "yard-clean",
+  after: "yard-nests",
+  brings: ["hay-barrel"],
+};
+
+export const fillStore: Quest = {
+  id: "yard-food",
+  title: "Fill the food store",
+  asker: "odin",
+  doneText: "I tasted everything, to be safe.",
+  tasks: tasks(
+    "yard-food",
+    { "berry-handful": 2 },
+    { "food-bowl": 1 },
+    { "food-bowl": 1, plank: 1 },
+    { "treat-basket": 1 },
+    { "food-bowl": 2 },
+    { "treat-basket": 1, nest: 1 },
+    { "dragon-feast": 1 },
+  ),
+  energy: 10,
+  before: "yard-nests",
+  after: "yard-food",
+  brings: ["fruit-basket"],
+};
+
+export const buildCourse: Quest = {
+  id: "yard-course",
+  title: "Build the training course",
+  asker: "dragon-reader",
+  doneText: "I would try it myself, if I had wings!",
+  tasks: tasks(
+    "yard-course",
+    { "small-hoop": 2 },
+    { "training-hoop": 1 },
+    { "plank-stack": 1, hammer: 1 },
+    { "training-obstacle": 1 },
+    { "training-hoop": 1, nest: 1 },
+    { "training-obstacle": 1, "tool-kit": 1 },
+    { "treat-basket": 1, "training-hoop": 1 },
+    { "training-course": 1 },
+  ),
+  energy: 10,
+  before: "yard-food",
+  after: "yard-course",
+};
+
+export const openLibrary: Quest = {
+  id: "yard-library",
+  title: "Open the dragon library",
+  asker: "dragon-reader",
+  doneText: "Chapter one: never wake a sleeping dragon.",
+  tasks: tasks(
+    "yard-library",
+    { scroll: 2 },
+    { "training-notes": 1 },
+    { "plank-stack": 1, hammer: 1 },
+    { "training-notes": 1, book: 1 },
+    { "dragon-handbook": 1 },
+    { "book-stack": 1 },
+    { "dragon-handbook": 1, "training-notes": 1 },
+    { "dragon-encyclopedia": 1 },
+  ),
+  energy: 10,
+  before: "yard-course",
+  after: "yard-library",
+  brings: ["book-pile"],
+};
+
+export const makeCave: Quest = {
+  id: "yard-cave",
+  title: "Make a cosy cave",
+  asker: "comfort-reader",
+  doneText: "The crystals glow like a night light!",
+  tasks: tasks(
+    "yard-cave",
+    { "small-crystal": 2 },
+    { "dragon-cushion": 2 },
+    { crystal: 1 },
+    { blanket: 1 },
+    { blanket: 1, crystal: 1 },
+    { "crystal-cluster": 1 },
+    { "dragon-bed": 1 },
+    { "dragon-bed": 1, "small-crystal": 1 },
+    { "enchanted-crystal": 1 },
+    { "luxury-dragon-bed": 1 },
+  ),
+  energy: 10,
+  before: "yard-library",
+  after: "yard-cave",
+  brings: ["mossy-rocks", "linen-chest"],
+};
+
+export const welcomeDragons: Quest = {
+  id: "yard-dragons",
+  title: "Welcome the baby dragons",
+  asker: "odin",
+  doneText: "The baby dragons are here!",
+  thanks: "They hatched! Mons is pretending not to care.",
+  tasks: tasks(
+    "yard-dragons",
+    { "food-bowl": 1 },
+    { nest: 1, "dragon-cushion": 1 },
+    { crystal: 1, blanket: 1 },
+    { "treat-basket": 1, "training-hoop": 1 },
+    { "dragon-handbook": 1, crystal: 1 },
+    { "cushioned-nest": 1, blanket: 1 },
+    { "dragon-bed": 1, "food-bowl": 1 },
+    { "dragon-feast": 1 },
+    { "royal-dragon-nest": 1 },
+  ),
+  energy: 20,
+  before: "yard-cave",
+  after: "yard-dragons",
+};
+
 type QuestList = [Quest, ...Quest[]];
 
 /**
@@ -336,11 +491,20 @@ export const projects = {
     lightGarden,
     plantSeed,
   ] as QuestList,
+  yard: [
+    clearYard,
+    buildNests,
+    fillStore,
+    buildCourse,
+    openLibrary,
+    makeCave,
+    welcomeDragons,
+  ] as QuestList,
 };
 
 export type ProjectId = keyof typeof projects;
 
 /** Rooms are restored once, in this order, with a bookshelf before each. */
-export const rooms: ProjectId[] = ["corner", "garden"];
+export const rooms: ProjectId[] = ["corner", "garden", "yard"];
 
 export const quests: Quest[] = Object.values(projects).flat();
