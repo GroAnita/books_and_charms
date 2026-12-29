@@ -2,7 +2,8 @@ import * as Phaser from "phaser";
 import { items } from "../data/items";
 import { askers, quests } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
-import { clearGame, loadGame } from "../services/saveGame";
+import { useShortcuts } from "../services/devShortcuts";
+import { loadGame } from "../services/saveGame";
 import { newGame } from "../systems/bingoSystem";
 
 /** Loads artwork and the saved game. Items without a file yet get a placeholder in MergeScene. */
@@ -27,18 +28,8 @@ export class BootScene extends Phaser.Scene {
   }
 
   async create() {
-    if (import.meta.env.DEV) await resetIfAsked();
-    const state = (await loadGame()) ?? newGame(startingBoard);
+    const testGame = import.meta.env.DEV ? await useShortcuts() : null;
+    const state = testGame ?? (await loadGame()) ?? newGame(startingBoard);
     this.scene.start("MergeScene", state);
   }
-}
-
-/** While developing, opening the game with ?reset starts a new game. */
-async function resetIfAsked() {
-  const url = new URL(window.location.href);
-  if (!url.searchParams.has("reset")) return;
-  await clearGame();
-  // Drop ?reset from the address so the next refresh keeps the new game.
-  url.searchParams.delete("reset");
-  window.history.replaceState(null, "", url);
 }

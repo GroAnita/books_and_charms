@@ -16,6 +16,11 @@ A cosy merge game set in a bookshop. Built with Phaser 4, TypeScript and Vite.
 The board saves in your browser after every move. To start over while
 developing, open http://localhost:5173/?reset.
 
+To test the Story Garden without restoring every room, open
+http://localhost:5173/?garden. It is a test game with its own save, so your real
+game is safe: take `?garden` away to go back to it. `?garden&reset` starts the
+test game over. The shortcuts do nothing in the finished build.
+
 ## Restoring
 
 The cards above the 7 × 9 board show up to three tasks. Finishing every task in a

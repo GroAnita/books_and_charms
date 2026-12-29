@@ -10,7 +10,7 @@ import type { GameState } from "../types/GameState";
 
 const DATABASE = "chapters-and-charms";
 const STORE = "saves";
-const SLOT = "current";
+let slot = "current";
 
 let database: Promise<IDBDatabase> | null = null;
 
@@ -22,6 +22,11 @@ function openDatabase(): Promise<IDBDatabase> {
     request.onerror = () => reject(request.error);
   });
   return database;
+}
+
+/** Saves and loads another game from now on. */
+export function useSaveSlot(name: string) {
+  slot = name;
 }
 
 /** Runs one request and waits until its transaction is safely stored. */
@@ -41,7 +46,7 @@ async function run<T>(
 /** Saves in the background. If it fails, the game stays playable. */
 export async function saveGame(state: GameState): Promise<void> {
   try {
-    await run("readwrite", (store) => store.put(state, SLOT));
+    await run("readwrite", (store) => store.put(state, slot));
   } catch (error) {
     console.warn("Could not save the game.", error);
   }
@@ -50,7 +55,7 @@ export async function saveGame(state: GameState): Promise<void> {
 /** Returns the saved game, or null when there is none that can be used. */
 export async function loadGame(): Promise<GameState | null> {
   try {
-    return parseGameState(await run("readonly", (store) => store.get(SLOT)));
+    return parseGameState(await run("readonly", (store) => store.get(slot)));
   } catch (error) {
     console.warn("Could not load the saved game.", error);
     return null;
@@ -59,7 +64,7 @@ export async function loadGame(): Promise<GameState | null> {
 
 export async function clearGame(): Promise<void> {
   try {
-    await run("readwrite", (store) => store.delete(SLOT));
+    await run("readwrite", (store) => store.delete(slot));
   } catch (error) {
     console.warn("Could not clear the saved game.", error);
   }
