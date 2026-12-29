@@ -46,6 +46,15 @@ themselves, and never need to read one to keep playing.
 Add challenges in `src/data/challenges.ts`. Saved cards use each challenge's
 `id`, so do not change it later.
 
+## Story Garden
+
+Once the magical garden is restored, every book marked as read gives a Story Seed.
+How the book felt decides what grows from it. Players open their plants from the
+bingo card. Books read earlier have a seed waiting.
+
+The plants are in `src/data/storyPlants.ts` and the rules in
+`src/systems/storyGarden.ts`. Each plant is saved with its book's bingo square.
+
 ## Putting pieces away
 
 Players drag pieces they do not need to **Put away**, so the board never gets

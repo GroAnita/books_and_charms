@@ -1,8 +1,10 @@
 import { findChallenge } from "../data/challenges";
 import { generatorIds, isItemId } from "../data/items";
+import { findPlant } from "../data/storyPlants";
 import { projects, type ProjectId } from "../data/quests";
 import { newCard, type Card, type Square } from "../systems/bingoSystem";
 import { fullEnergy, type Energy } from "../systems/energySystem";
+import { MAX_RATING } from "../systems/storyGarden";
 import { COLUMNS, ROWS, type Board } from "../systems/mergeSystem";
 import type { GameState } from "../types/GameState";
 
@@ -143,7 +145,8 @@ function parseCard(saved: unknown): Card | null {
 /** A square whose challenge no longer exists is locked again. */
 function parseSquare(saved: unknown): Square | null {
   if (typeof saved !== "object" || saved === null) return null;
-  const { challengeId, read, title } = saved as Partial<Square>;
+  const { challengeId, read, title, readOn, plant, rating } =
+    saved as Partial<Square>;
   if (typeof challengeId !== "string" || !findChallenge(challengeId)) {
     return null;
   }
@@ -151,7 +154,21 @@ function parseSquare(saved: unknown): Square | null {
     challengeId,
     read: read === true,
     title: typeof title === "string" ? title : "",
+    ...(isDay(readOn) && { readOn }),
+    // A plant that no longer exists is a seed again.
+    ...(findPlant(plant) && { plant }),
+    ...(isRating(rating) && { rating }),
   };
+}
+
+/** A date such as 2026-12-29. */
+function isDay(value: unknown): value is string {
+  return typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value);
+}
+
+function isRating(value: unknown): value is number {
+  if (typeof value !== "number" || !Number.isInteger(value)) return false;
+  return value >= 1 && value <= MAX_RATING;
 }
 
 /**

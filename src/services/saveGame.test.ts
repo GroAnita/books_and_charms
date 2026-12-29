@@ -6,7 +6,14 @@ import { parseGameState } from "./saveGame";
 describe("parseGameState", () => {
   it("keeps a valid save as it was", () => {
     const card = newCard();
-    card[0] = { challengeId: "cat", read: true, title: "Emma" };
+    card[0] = {
+      challengeId: "cat",
+      read: true,
+      title: "Emma",
+      readOn: "2026-12-29",
+      plant: "midnight-lily",
+      rating: 4,
+    };
     const state = {
       board: startingBoard,
       project: "corner",
@@ -32,6 +39,15 @@ describe("parseGameState", () => {
     card[0] = { challengeId: "renamed", read: true, title: "" };
     const saved = { board: startingBoard, card };
     expect(parseGameState(saved)?.card).toEqual(newCard());
+  });
+
+  it("leaves out book details it cannot use", () => {
+    const card = newCard();
+    const book = { challengeId: "cat", read: true, title: "Emma" };
+    card[0] = { ...book, readOn: "yesterday", plant: "renamed", rating: 9 };
+    expect(parseGameState({ board: startingBoard, card })?.card[0]).toEqual(
+      book,
+    );
   });
 
   it.each([

@@ -112,7 +112,8 @@ needs them, and every time when nothing else is needed.
 
 ## Part two: Story Seeds from real books
 
-Built after part one, so the garden can be played first.
+Seeds can be planted once the garden is restored. Players find their plants under
+**My Story Garden** on the bingo card.
 
 - A book marked as finished on the bingo card gives a Story Seed.
 - The game asks how the book felt, and the answer decides what grows. The player
