@@ -9,7 +9,7 @@ import {
 } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
-import { PLACEHOLDER, createPlaceholder } from "./placeholder";
+import { PLACEHOLDER, createPlaceholder, findPortrait } from "./placeholder";
 
 const GAP = 12;
 const PORTRAIT = { x: 24, width: 130 };
@@ -56,7 +56,7 @@ export class TaskCards {
     frame.fillStyle(0x2c655c);
     frame.fillRoundedRect(x, AREA.y, width, AREA.height, corners);
     this.cards?.add(frame);
-    const face = this.scene.add.image(middle, bottom - 2, asker);
+    const face = this.scene.add.image(middle, bottom - 2, findPortrait(this.scene, asker));
     face.setOrigin(0.5, 1).setDisplaySize(width - 8, width - 8);
     this.cards?.add(face);
     const border = this.scene.add.graphics();

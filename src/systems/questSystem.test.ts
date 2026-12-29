@@ -137,6 +137,21 @@ describe("startNextProject", () => {
     expect(currentQuest(next)).toBe(clearYard);
   });
 
+  it("opens the academy after the yard and another shelf", () => {
+    const yardDone = projects.yard.map(({ id }) => id);
+    const next = startNextProject({
+      ...shelfDone,
+      completedQuests: [
+        ...CORNER_DONE,
+        ...GARDEN_DONE,
+        ...yardDone,
+        ...SHELF_DONE,
+      ],
+    });
+    expect(next.project).toBe("academy");
+    expect(currentQuest(next)).toBe(projects.academy[0]);
+  });
+
   it("brings a new shelf when every room was finished before", () => {
     const next = startNextProject({
       ...shelfDone,
@@ -235,13 +250,18 @@ describe("finishing a room's stages", () => {
     expect(result?.state.board).toEqual([null, null, null, "rain-barrel"]);
   });
 
-  it.each(rooms)("gives ten energy for each %s stage, then twenty", (room) => {
+  it.each([
+    ["corner", 10],
+    ["garden", 10],
+    ["yard", 10],
+    ["academy", 20],
+  ] as const)("gives the same energy for each %s stage, then double", (room, energy) => {
     const gained = projects[room].map(
       (quest) =>
         lastTask(quest, [], room)!.state.energy.amount - 100,
     );
-    const early = Array(gained.length - 1).fill(10);
-    expect(gained).toEqual([...early, 20]);
+    const early = Array(gained.length - 1).fill(energy);
+    expect(gained).toEqual([...early, energy * 2]);
   });
 
   it("has no more tasks after the last stage", () => {
@@ -252,6 +272,7 @@ describe("finishing a room's stages", () => {
     ["corner", 200],
     ["garden", 400],
     ["yard", 500],
+    ["academy", 2200],
   ] as const)("takes the right number of taps in the %s", (room, expected) => {
     const taps = projects[room]
       .flatMap(({ tasks }) => tasks.flatMap(({ needs }) => needs))

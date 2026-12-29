@@ -8,6 +8,7 @@ import {
 } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
+import { createEmptyRoom, findPortrait } from "./placeholder";
 
 const FRAME = { x: 24, y: 156, width: 672, height: 500 };
 const DRAWING = { x: 360, y: 406, width: 640, height: 470 };
@@ -154,7 +155,8 @@ export class RoomView {
     const corners = { tl: 20, tr: 20, bl: 6, br: 6 };
     const paper = this.scene.add.graphics();
     paper.fillStyle(0x2c655c).fillRoundedRect(x, y, width, height, corners);
-    const face = this.scene.add.image(x + 168, y + height, `${asker}-thanks`);
+    const portrait = findPortrait(this.scene, `${asker}-thanks`);
+    const face = this.scene.add.image(x + 168, y + height, portrait);
     face.setOrigin(0.5, 1);
     face.setScale(Math.min(300 / face.width, (height - 24) / face.height));
     const border = this.scene.add.graphics();
@@ -297,12 +299,12 @@ export class RoomView {
     const quests = Object.values(projects).find((list) =>
       list.some(({ before, after }) => before === key || after === key),
     );
-    if (!quests) return key;
+    if (!quests) return createEmptyRoom(this.scene);
     const keys = [quests[0].before, ...quests.map(({ after }) => after)];
     const drawn = keys
       .slice(0, keys.indexOf(key) + 1)
       .filter((name) => this.scene.textures.exists(name));
-    return drawn[drawn.length - 1] ?? key;
+    return drawn[drawn.length - 1] ?? createEmptyRoom(this.scene);
   }
 
   private createDrawing(key: string) {

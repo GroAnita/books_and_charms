@@ -1,4 +1,4 @@
-import { projects, type Quest } from "../data/quests";
+import { projects, rooms, type ProjectId, type Quest } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
 import { storyPlants } from "../data/storyPlants";
 import {
@@ -17,6 +17,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?garden plays a test game where the garden was just finished.
  * - ?bingo plays one where a bingo card was just finished.
  * - ?yard plays one where the dragon yard begins. ?yard=5 starts at stage 5.
+ * - ?academy does the same for the Moonveil Academy.
  * - ?reset starts the game over, or a test game with ?garden&reset.
  *
  * Each test game has its own save, so the real game is still there when the
@@ -24,10 +25,13 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  */
 export async function useShortcuts(): Promise<GameState | null> {
   const url = new URL(window.location.href);
-  const stage = url.searchParams.get("yard");
+  const room = (["yard", "academy"] as const).find((name) =>
+    url.searchParams.has(name),
+  );
+  const stage = room ? url.searchParams.get(room) : null;
   const isBingo = url.searchParams.has("bingo");
   const isGarden = url.searchParams.has("garden");
-  if (stage !== null) useSaveSlot(`yard-test-${stage}`);
+  if (room) useSaveSlot(`${room}-test-${stage}`);
   else if (isBingo) useSaveSlot("bingo-test");
   else if (isGarden) useSaveSlot("garden-test");
   if (url.searchParams.has("reset")) {
@@ -36,9 +40,9 @@ export async function useShortcuts(): Promise<GameState | null> {
     url.searchParams.delete("reset");
     window.history.replaceState(null, "", url);
   }
-  const isTest = stage !== null || isBingo || isGarden;
+  const isTest = room || isBingo || isGarden;
   if (!isTest || (await loadGame())) return null;
-  if (stage !== null) return yardGame(Number(stage) || 1);
+  if (room) return roomGame(room, Number(stage) || 1);
   return isBingo ? finishedCardGame() : restoredGame();
 }
 
@@ -93,10 +97,11 @@ export function finishedCardGame(): GameState {
   return claimRewards(state).state;
 }
 
-/** The dragon yard at this stage, with energy to play it to the end. */
-export function yardGame(stage: number): GameState {
+/** A room at this stage, with energy to play it to the end. */
+export function roomGame(room: ProjectId, stage: number): GameState {
   const state = restoredGame();
-  const done = projects.yard.slice(0, stage - 1);
+  const before = rooms.slice(0, rooms.indexOf(room));
+  const done = projects[room].slice(0, stage - 1);
   const board = [...state.board];
   for (const id of done.flatMap(({ brings = [] }) => brings)) {
     board[board.lastIndexOf(null)] = id;
@@ -104,9 +109,12 @@ export function yardGame(stage: number): GameState {
   return {
     ...state,
     board,
-    project: "yard",
-    completedQuests: [...state.completedQuests, ...idsOf(done)],
-    energy: { ...state.energy, amount: 1000 },
+    project: room,
+    completedQuests: idsOf([
+      ...before.flatMap((id) => projects[id]),
+      ...done,
+    ]),
+    energy: { ...state.energy, amount: 3000 },
   };
 }
 
