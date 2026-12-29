@@ -1,67 +1,229 @@
 import { describe, expect, it } from "vitest";
 import { getItem } from "../data/items";
-import { fillShelf, quests, repairShelf } from "../data/quests";
+import {
+  fillShelf,
+  mendFloor,
+  placeChair,
+  projects,
+  quests,
+  repairShelf,
+  rollOutRug,
+  welcomeCat,
+  type Quest,
+} from "../data/quests";
 import { newGame } from "./bingoSystem";
-import { completeQuest, currentQuest, questNeeds } from "./questSystem";
+import {
+  bringGenerators,
+  completeTask,
+  currentQuest,
+  currentTasks,
+  startNextProject,
+  taskNeeds,
+} from "./questSystem";
+
+const SHELF_DONE = [repairShelf.id, fillShelf.id];
+const CORNER_DONE = projects.corner.map(({ id }) => id);
 
 const ready = newGame(["plank", "twig", "hammer", "plank", "plank", null]);
 
 describe("currentQuest", () => {
   it("moves on as quests are finished and stays on the last one", () => {
-    expect(currentQuest([])).toBe(repairShelf);
-    expect(currentQuest([repairShelf.id])).toBe(fillShelf);
-    expect(currentQuest([repairShelf.id, fillShelf.id])).toBe(fillShelf);
+    const at = (...completedQuests: string[]) =>
+      currentQuest({ project: "shelf", completedQuests });
+    expect(at()).toBe(repairShelf);
+    expect(at(repairShelf.id)).toBe(fillShelf);
+    expect(at(...SHELF_DONE)).toBe(fillShelf);
   });
 });
 
-describe("questNeeds", () => {
+describe("taskNeeds", () => {
   it("counts materials on the board, up to the amount needed", () => {
-    expect(questNeeds(["plank", "plank", "plank"], repairShelf)).toEqual([
+    const task = {
+      id: "t",
+      needs: [
+        { itemId: "plank", count: 2 },
+        { itemId: "hammer", count: 1 },
+      ],
+    };
+    expect(taskNeeds(["plank", "plank", "plank"], task)).toEqual([
       { itemId: "plank", have: 2, count: 2 },
       { itemId: "hammer", have: 0, count: 1 },
     ]);
   });
 });
 
-describe("completeQuest", () => {
-  it("takes only the materials it needs and marks the quest done", () => {
-    expect(completeQuest(ready, repairShelf)).toEqual({
-      state: {
-        ...ready,
-        board: [null, "twig", null, null, "plank", null],
-        completedQuests: ["repair-bookshelf"],
-      },
-      usedCells: [0, 3, 2],
+describe("completeTask", () => {
+  const [first, second, third] = repairShelf.tasks.map(({ id }) => id);
+
+  it("takes only its own materials, once, in any order", () => {
+    const result = completeTask(ready, third);
+    expect(result?.usedCells).toEqual([0, 3]);
+    expect(result?.finished).toBeNull();
+    expect(result?.state).toEqual({
+      ...ready,
+      board: [null, "twig", "hammer", null, "plank", null],
+      completedTasks: [third],
     });
+    expect(currentTasks(result!.state).map(({ id }) => id)).toEqual([
+      first,
+      second,
+    ]);
+    expect(completeTask(result!.state, third)).toBeNull();
   });
 
-  it("gives energy when the shelf is full", () => {
+  it("finishes the stage with its last task", () => {
+    const state = { ...ready, completedTasks: [first, third] };
+    const result = completeTask(state, second);
+    expect(result?.finished).toBe(repairShelf);
+    expect(result?.state.completedQuests).toEqual([repairShelf.id]);
+    expect(result?.state.completedTasks).toEqual([]);
+    expect(currentTasks(result!.state)).toEqual(fillShelf.tasks);
+  });
+
+  it("gives energy when the shelf is full, and has no more tasks", () => {
+    const [last, ...others] = fillShelf.tasks;
+    const result = completeTask(
+      {
+        ...newGame(["book"]),
+        completedQuests: [repairShelf.id],
+        completedTasks: others.map(({ id }) => id),
+      },
+      last.id,
+    );
+    expect(result?.state.energy.amount).toBe(110);
+    expect(currentTasks(result!.state)).toEqual([]);
+  });
+
+  it("takes nothing when a material is missing or the task is not current", () => {
+    const state = newGame(["plank", "book"]);
+    expect(completeTask(state, third)).toBeNull();
+    expect(completeTask(state, fillShelf.tasks[0].id)).toBeNull();
+    expect(state.board).toEqual(["plank", "book"]);
+  });
+});
+
+describe("startNextProject", () => {
+  const shelfDone = { ...newGame(["twig", null]), completedQuests: SHELF_DONE };
+
+  it("opens the reading corner after the first full shelf", () => {
+    const next = startNextProject(shelfDone);
+    expect(next.project).toBe("corner");
+    expect(currentQuest(next)).toBe(mendFloor);
+  });
+
+  it("brings a new shelf when the corner was finished before", () => {
+    const next = startNextProject({
+      ...shelfDone,
+      completedQuests: [...CORNER_DONE, ...SHELF_DONE],
+    });
+    expect(next.project).toBe("shelf");
+    expect(currentQuest(next)).toBe(repairShelf);
+    expect(next.completedQuests).toEqual(CORNER_DONE);
+  });
+
+  it("tidies only the corner's pieces away when leaving it", () => {
+    const next = startNextProject({
+      ...newGame(["twig", "candlemaker-box", "thread", "toolbox", "lantern", null]),
+      project: "corner",
+      completedQuests: CORNER_DONE,
+    });
+    expect(next.project).toBe("shelf");
+    expect(next.board).toEqual(["twig", null, null, "toolbox", null, null]);
+    expect(currentQuest(next)).toBe(repairShelf);
+  });
+
+  it("does not move on from an unfinished project", () => {
+    const state = { ...shelfDone, completedQuests: [repairShelf.id] };
+    expect(startNextProject(state)).toBe(state);
+  });
+});
+
+describe("bringGenerators", () => {
+  const corner = (board: (string | null)[], ...completedQuests: string[]) => ({
+    ...newGame(board),
+    project: "corner" as const,
+    completedQuests,
+  });
+
+  it("brings each generator with the stage that needs it", () => {
+    expect(bringGenerators(corner([null, null]))).toBeNull();
+    const rug = bringGenerators(corner(["twig", null, null], mendFloor.id));
+    expect(rug?.state.board).toEqual(["twig", null, "sewing-basket"]);
+    expect(rug?.cells).toEqual([2]);
+    expect(bringGenerators(rug!.state)).toBeNull();
+    const chair = corner(rug!.state.board, mendFloor.id, rollOutRug.id);
+    expect(bringGenerators(chair)?.state.board).toEqual([
+      "twig",
+      "furniture-crate",
+      "sewing-basket",
+    ]);
+  });
+
+  it("waits when the board is full, and brings nothing for a shelf", () => {
+    expect(bringGenerators(corner(["twig"], mendFloor.id))).toBeNull();
+    expect(bringGenerators(newGame([null, null]))).toBeNull();
+  });
+});
+
+describe("finishing the corner's stages", () => {
+  /** A corner with only the last task of this stage left. */
+  const lastTask = (quest: Quest, extra: string[] = []) => {
+    const { corner } = projects;
+    const task = quest.tasks[quest.tasks.length - 1];
+    const pieces = task.needs.flatMap(({ itemId, count }) =>
+      Array<string>(count).fill(itemId),
+    );
     const state = {
-      ...newGame(["book-stack"]),
-      completedQuests: [repairShelf.id],
+      ...newGame([...pieces, ...extra]),
+      project: "corner" as const,
+      completedQuests: corner.slice(0, corner.indexOf(quest)).map((q) => q.id),
+      completedTasks: quest.tasks.slice(0, -1).map(({ id }) => id),
     };
-    expect(completeQuest(state, fillShelf)?.state.energy.amount).toBe(110);
+    return completeTask(state, task.id);
+  };
+
+  it("tidies the crate and spare chair pieces away", () => {
+    const extra = ["furniture-crate", "chair-frame", "twig"];
+    const result = lastTask(placeChair, extra);
+    expect(result?.usedCells).toEqual([0]);
+    expect(result?.state.board).toEqual([null, null, null, "twig"]);
   });
 
-  it("does not take the materials a second time", () => {
-    const done = { ...ready, completedQuests: [repairShelf.id] };
-    expect(completeQuest(done, repairShelf)).toBeNull();
+  it("gives ten energy for each stage and twenty at the end", () => {
+    const gained = projects.corner.map(
+      (quest) => lastTask(quest)!.state.energy.amount - 100,
+    );
+    expect(gained).toEqual([10, 10, 10, 10, 10, 20]);
+    expect(currentTasks(lastTask(welcomeCat)!.state)).toEqual([]);
   });
 
-  it("takes nothing when a material is missing", () => {
-    const state = newGame(["plank", "hammer"]);
-    expect(completeQuest(state, repairShelf)).toBeNull();
-    expect(state.board).toEqual(["plank", "hammer"]);
+  it("takes 200 generator taps", () => {
+    const taps = projects.corner
+      .flatMap(({ tasks }) => tasks.flatMap(({ needs }) => needs))
+      .reduce((sum, need) => {
+        return sum + need.count * 2 ** (getItem(need.itemId).level - 1);
+      }, 0);
+    expect(taps).toBe(200);
   });
+});
+
+it("gives every task its own id", () => {
+  const ids = quests.flatMap(({ tasks }) => tasks.map(({ id }) => id));
+  expect(new Set(ids).size).toBe(ids.length);
 });
 
 it("starts each quest with the drawing the one before it ended on", () => {
-  const starts = quests.slice(1).map(({ before }) => before);
-  expect(starts).toEqual(quests.slice(0, -1).map(({ after }) => after));
+  for (const list of Object.values(projects)) {
+    const starts = list.slice(1).map(({ before }) => before);
+    expect(starts).toEqual(list.slice(0, -1).map(({ after }) => after));
+  }
 });
 
 it("only has quests that ask for known items", () => {
-  for (const { itemId } of quests.flatMap((quest) => quest.needs)) {
-    expect(() => getItem(itemId)).not.toThrow();
+  for (const { tasks, brings = [] } of quests) {
+    const needed = tasks.flatMap(({ needs }) => needs.map((n) => n.itemId));
+    for (const id of [...needed, ...brings]) {
+      expect(() => getItem(id)).not.toThrow();
+    }
   }
 });

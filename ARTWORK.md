@@ -78,43 +78,53 @@ out all words, because the game writes them.
 | Cat sleeping on books       | `cat-books.png` | `cat-books.webp` | [x]   |
 | Daily gift chest            | `gift-chest.png` | `gift-chest.webp` | [x]  |
 
-## Reading corner (planned)
+## Reading corner
 
-Not in the game yet. Save the full-size drawings with these names in the desktop
-drawings folder: pieces in `merge-items`, rooms in `furniture`.
+The corner has six stages, listed in `src/data/quests.ts`. The originals in
+`art/merge-items/` have the same names, ending in `.png`.
 
-To finish the corner, players need two planks, an armchair, two cushions, an
-enchanted lamp and a plant.
+| Chain | Level | Item | File name | Drawn |
+| ----- | ----- | ---- | --------- | ----- |
+| Chair | 1 | Chair frame | `chair-frame.webp` | [x] |
+| Chair | 2 | Padded chair | `padded-chair.webp` | [x] |
+| Chair | 3 | Armchair | `armchair.webp` | [x] |
+| Cushion | 1 | Needle | `needle.webp` | [x] |
+| Cushion | 2 | Thread | `thread.webp` | [x] |
+| Cushion | 3 | Needle and thread | `needle-and-thread.webp` | [x] |
+| Cushion | 4 | Fabric | `fabric.webp` | [x] |
+| Cushion | 5 | Cushion | `cushion.webp` | [x] |
+| Buttons | 1 | Button | `button.webp` | [x] |
+| Buttons | 2 | Pile of buttons | `button-pile.webp` | [x] |
+| Buttons | 3 | Button jar | `button-jar.webp` | [x] |
+| Light | 1 | Wax | `wax.webp` | [x] |
+| Light | 2 | Candle | `candle.webp` | [x] |
+| Light | 3 | Lantern | `lantern.webp` | [x] |
+| Light | 4 | Mushroom lamp | `mushroom-lamp.webp` | [x] |
+| Plants | 1 | Seed | `seed.webp` | [x] |
+| Plants | 2 | Sprout | `sprout.webp` | [x] |
+| Plants | 3 | Small plant | `small-plant.webp` | [x] |
+| Plants | 4 | Large potted plant | `large-potted-plant.webp` | [x] |
 
-| Chain   | Level | Item               | Original                 | Drawn |
-| ------- | ----- | ------------------ | ------------------------ | ----- |
-| Seating | 1     | Thread             | `thread.png`             | [ ]   |
-| Seating | 2     | Fabric             | `fabric.png`             | [ ]   |
-| Seating | 3     | Cushion            | `cushion.png`            | [ ]   |
-| Seating | 4     | Armchair           | `armchair.png`           | [ ]   |
-| Light   | 1     | Wax                | `wax.png`                | [ ]   |
-| Light   | 2     | Candle             | `candle.png`             | [ ]   |
-| Light   | 3     | Lantern            | `lantern.png`            | [ ]   |
-| Light   | 4     | Enchanted lamp     | `mushroomlampnobg.png`   | [x]   |
-| Plants  | 1     | Seed               | `seed.png`               | [ ]   |
-| Plants  | 2     | Sprout             | `sprout.png`             | [ ]   |
-| Plants  | 3     | Plant              | `greenivyflowerpot.png`  | [x]   |
-| Plants  | 4     | Flower arrangement | `roses.png`              | [x]   |
+| Generator | Makes | File name | Drawn |
+| --------- | ----- | --------- | ----- |
+| Furniture crate | Chair frame | `furniture-crate.webp` | [x] |
+| Sewing basket | Needle, sometimes a button | `sewing-basket.webp` | [x] |
+| Candlemaker box | Wax | `candlemaker-box.webp` | [x] |
+| Gardening basket | Seed | `gardening-basket.webp` | [x] |
 
-| Generator     | Makes  | Original            | Drawn |
-| ------------- | ------ | ------------------- | ----- |
-| Sewing basket | Thread | `sewing-basket.png` | [ ]   |
-| Beehive       | Wax    | `beehive.png`       | [ ]   |
-| Seed pouch    | Seed   | `seed-pouch.png`    | [ ]   |
+The rooms have the same size and angle, 1536 × 1024 px, so the game can fade from
+one to the next. They go in `public/assets/furniture/`. The lamp room was made by
+copying the lamp and books from the cosy room into the chair room.
 
-The three rooms must have the same size and angle, 1457 × 1079 px like the
-shelves, so the game can fade from one to the next.
-
-| Room                                          | Original              | Drawn |
-| --------------------------------------------- | --------------------- | ----- |
-| Empty, dusty corner with a broken floor       | `corner-empty.png`    | [ ]   |
-| Mended floor with the armchair                | `corner-chair.png`    | [ ]   |
-| Finished, with cushions, glowing lamp, plant  | `corner-finished.png` | [ ]   |
+| Room                             | Original              | File name              | Drawn |
+| -------------------------------- | --------------------- | ---------------------- | ----- |
+| Dusty corner with a broken floor | `corner-empty.png`    | `corner-empty.webp`    | [x]   |
+| Mended floor                     | `corner-floor.png`    | `corner-floor.webp`    | [x]   |
+| Rug                              | `corner-rug.png`      | `corner-rug.webp`      | [x]   |
+| Armchair and side table          | `corner-chair.png`    | `corner-chair.webp`    | [x]   |
+| Lamp and books                   | `corner-lamp.png`     | `corner-lamp.webp`     | [x]   |
+| Cushions, blanket and plant      | `corner-finished.png` | `corner-finished.webp` | [x]   |
+| Black cat on the armchair        | `corner-cat.png`      | `corner-cat.webp`      | [x]   |
 
 ## Format
 

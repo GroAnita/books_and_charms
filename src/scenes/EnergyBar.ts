@@ -7,7 +7,7 @@ import {
 
 const FONT = "Georgia, serif";
 const GOLD = 0xdfc078;
-const BAR = { x: 250, y: 78, width: 220, height: 42 };
+const BAR = { x: 250, y: 58, width: 220, height: 40 };
 /** A gain of one comes from waiting, and is not worth pointing out. */
 const SMALLEST_REWARD = 2;
 
@@ -27,10 +27,10 @@ export class EnergyBar {
     const { x, y, width, height } = BAR;
     const middle = y + height / 2;
     const back = scene.add.graphics();
-    back.fillStyle(0x2a1836).fillRoundedRect(x, y, width, height, 21);
+    back.fillStyle(0x2a1836).fillRoundedRect(x, y, width, height, 20);
     this.fill = scene.add.graphics();
     const front = scene.add.graphics();
-    front.lineStyle(2, GOLD).strokeRoundedRect(x, y, width, height, 21);
+    front.lineStyle(2, GOLD).strokeRoundedRect(x, y, width, height, 20);
     this.drawBolt(x + 4, middle);
     const style = { fontFamily: FONT, color: "#fffaef" };
     this.label = scene.add
@@ -49,7 +49,7 @@ export class EnergyBar {
     const filled = Math.min(1, amount / ENERGY_CAP) * (width - 6);
     if (filled > 0) {
       // A nearly empty bar is narrower than its round corners.
-      const radius = Math.min(18, filled / 2);
+      const radius = Math.min(17, filled / 2);
       this.fill
         .fillStyle(0x7b3fa0)
         .fillRoundedRect(x + 3, y + 3, filled, height - 6, radius);

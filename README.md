@@ -16,20 +16,44 @@ A cosy merge game set in a bookshop. Built with Phaser 4, TypeScript and Vite.
 The board saves in your browser after every move. To start over while
 developing, open http://localhost:5173/?reset.
 
+## Restoring
+
+The cards above the 7 × 9 board show up to three tasks. Finishing every task in a
+stage changes the drawing in the room, which has its own screen. The stages, tasks
+and their energy rewards are in `src/data/quests.ts`. Saved games use each task's
+ID, so add new tasks to the end of a stage.
+
+The first full shelf leads to the reading corner, which is restored once. After
+that, new broken shelves keep arriving. The rules are in `src/systems/questSystem.ts`.
+
+The corner has six stages and takes 200 energy. Its generators arrive with the
+stage that needs them, and the furniture crate leaves once the armchair is in
+place. When the corner is finished, the rest are tidied off the board with any
+pieces left from them.
+
+A generator can have a surprise, like the sewing basket's buttons. It appears now
+and then, only while a task needs it.
+
 ## Reading bingo
 
 Filling a bookshelf offers a reading challenge, which opens a square on a 3 × 3
-bingo card. Then a new broken shelf arrives. Players mark books as read
+bingo card. Then something new needs restoring. Players mark books as read
 themselves, and never need to read one to keep playing.
 
 Add challenges in `src/data/challenges.ts`. Saved cards use each challenge's
 `id`, so do not change it later.
 
+## Putting pieces away
+
+Players drag pieces they do not need to **Put away**, so the board never gets
+stuck. A tap brings the last one back. Generators and energy pieces stay. The
+rules are in `src/systems/putAwaySystem.ts`.
+
 ## Energy
 
 Each generator tap costs 1 energy. Merging is free. Energy starts at 100 and 1
-comes back every 3 minutes, also while the game is closed. The amounts and
-rewards are at the top of `src/systems/energySystem.ts`.
+comes back every 3 minutes, also while the game is closed. The amounts
+and reading rewards are at the top of `src/systems/energySystem.ts`.
 
 The chest gives a few energy pieces once a day. Players tap a piece to use it, or
 merge two for more. The gifts are in `src/systems/giftSystem.ts`.

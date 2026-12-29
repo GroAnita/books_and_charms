@@ -2,10 +2,15 @@ import type { Board } from "../systems/mergeSystem";
 
 const _ = null;
 
-/** What a new player sees first. Six columns by four rows. */
+/** What a new player sees first. Seven columns by nine rows. */
 export const startingBoard: Board = [
-  "twig", _, "mallet", _, "page", "twig",
-  _, "twig", _, "page", _, _,
-  "page", _, _, "mallet", _, "twig",
-  "wood-basket", "plank", "page", "toolbox", "plank", "inkwell",
+  _, _, _, _, _, _, _,
+  _, _, _, _, _, _, _,
+  _, _, _, _, _, _, _,
+  _, _, "page", _, "twig", _, _,
+  _, "twig", _, _, _, "page", _,
+  _, _, "mallet", _, "mallet", _, _,
+  _, "page", _, _, _, "twig", _,
+  _, _, "twig", "plank", "page", "plank", _,
+  "wood-basket", _, _, "toolbox", _, _, "inkwell",
 ];

@@ -1,7 +1,21 @@
 import type { MergeItem } from "../types/MergeItem";
 
+interface ChainItem {
+  id: string;
+  name: string;
+  energy?: number;
+}
+
+interface Generator {
+  id: string;
+  name: string;
+  produces: string;
+  /** Made now and then instead, while a task still needs it. */
+  surprise?: string;
+}
+
 /** Each chain runs from level 1 upwards: two of one item make the next. */
-const chains: { id: string; name: string; energy?: number }[][] = [
+const chains: ChainItem[][] = [
   [
     { id: "twig", name: "Twig" },
     { id: "log", name: "Log" },
@@ -30,16 +44,62 @@ const chains: { id: string; name: string; energy?: number }[][] = [
   ],
 ];
 
+/** Only used while the reading corner is being restored. */
+const cornerChains: ChainItem[][] = [
+  [
+    { id: "chair-frame", name: "Chair frame" },
+    { id: "padded-chair", name: "Padded chair" },
+    { id: "armchair", name: "Armchair" },
+  ],
+  [
+    { id: "needle", name: "Needle" },
+    { id: "thread", name: "Thread" },
+    { id: "needle-and-thread", name: "Needle and thread" },
+    { id: "fabric", name: "Fabric" },
+    { id: "cushion", name: "Cushion" },
+  ],
+  [
+    { id: "button", name: "Button" },
+    { id: "button-pile", name: "Pile of buttons" },
+    { id: "button-jar", name: "Button jar" },
+  ],
+  [
+    { id: "wax", name: "Wax" },
+    { id: "candle", name: "Candle" },
+    { id: "lantern", name: "Lantern" },
+    { id: "mushroom-lamp", name: "Mushroom lamp" },
+  ],
+  [
+    { id: "seed", name: "Seed" },
+    { id: "sprout", name: "Sprout" },
+    { id: "small-plant", name: "Small plant" },
+    { id: "large-potted-plant", name: "Large potted plant" },
+  ],
+];
+
 /** Pieces that stay on the board and make new items when tapped. */
-const generators: { id: string; name: string; produces: string }[] = [
+const generators: Generator[] = [
   { id: "toolbox", name: "Toolbox", produces: "mallet" },
   { id: "wood-basket", name: "Wood basket", produces: "twig" },
   { id: "inkwell", name: "Inkwell", produces: "page" },
 ];
 
+/** These arrive with the corner quest that needs them. See quests.ts. */
+const cornerGenerators: Generator[] = [
+  { id: "furniture-crate", name: "Furniture crate", produces: "chair-frame" },
+  {
+    id: "sewing-basket",
+    name: "Sewing basket",
+    produces: "needle",
+    surprise: "button",
+  },
+  { id: "candlemaker-box", name: "Candlemaker box", produces: "wax" },
+  { id: "gardening-basket", name: "Gardening basket", produces: "seed" },
+];
+
 const imagePath = (id: string) => `assets/merge-items/${id}.webp`;
 
-const chainItems: MergeItem[] = chains.flatMap((chain) =>
+const chainItems: MergeItem[] = [...chains, ...cornerChains].flatMap((chain) =>
   chain.map(({ id, name, energy }, index) => ({
     id,
     name,
@@ -52,7 +112,7 @@ const chainItems: MergeItem[] = chains.flatMap((chain) =>
 
 export const items: MergeItem[] = [
   ...chainItems,
-  ...generators.map((generator) => ({
+  ...[...generators, ...cornerGenerators].map((generator) => ({
     ...generator,
     level: 1,
     image: imagePath(generator.id),
@@ -60,7 +120,13 @@ export const items: MergeItem[] = [
   })),
 ];
 
+/** The generators that every board has. */
 export const generatorIds = generators.map(({ id }) => id);
+
+/** Everything that is tidied away when the reading corner is finished. */
+export const cornerItemIds = new Set(
+  [...cornerChains.flat(), ...cornerGenerators].map(({ id }) => id),
+);
 
 const itemsById = new Map(items.map((item) => [item.id, item]));
 

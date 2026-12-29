@@ -1,6 +1,7 @@
 import { challenges } from "../data/challenges";
 import type { GameState } from "../types/GameState";
 import { REWARDS, addEnergy, fullEnergy } from "./energySystem";
+import { startNextProject } from "./questSystem";
 
 export interface Square {
   challengeId: string;
@@ -39,7 +40,9 @@ export function newGame(
 ): GameState {
   return {
     board,
+    project: "shelf",
     completedQuests: [],
+    completedTasks: [],
     card: newCard(),
     claimedRewards: [],
     finishedCards: [],
@@ -90,7 +93,7 @@ export function suggestChallenge(
 }
 
 /**
- * Puts a challenge on a random locked square and brings in a new broken shelf.
+ * Puts a challenge on a random locked square and starts the next project.
  * Returns null when the card has no locked squares left.
  */
 export function acceptChallenge(
@@ -103,11 +106,7 @@ export function acceptChallenge(
   const square = pick(locked, random);
   const card = [...state.card];
   card[square] = { challengeId, read: false, title: "" };
-  return { state: { ...startNewShelf(state), card }, square };
-}
-
-export function startNewShelf(state: GameState): GameState {
-  return { ...state, completedQuests: [] };
+  return { state: { ...startNextProject(state), card }, square };
 }
 
 /** Marks a book as read, or takes the mark away again. */

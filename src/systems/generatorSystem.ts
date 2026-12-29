@@ -1,5 +1,10 @@
 import { getItem } from "../data/items";
+import type { GameState } from "../types/GameState";
 import { COLUMNS, type Board } from "./mergeSystem";
+import { currentTasks } from "./questSystem";
+
+/** How often a generator makes its surprise while a task needs one. */
+const SURPRISE_CHANCE = 0.25;
 
 export interface Produced {
   board: Board;
@@ -9,12 +14,47 @@ export interface Produced {
 }
 
 /**
+ * What the generator makes next. Surprises come only while a task needs them,
+ * and every time once the tasks need nothing else from this generator.
+ */
+export function chooseProduct(
+  state: GameState,
+  generatorId: string,
+  random: () => number = Math.random,
+): string | undefined {
+  const { produces, surprise } = getItem(generatorId);
+  if (!produces || !surprise) return produces;
+  if (tapsNeeded(state, surprise) <= 0) return produces;
+  const onlySurprise = tapsNeeded(state, produces) <= 0;
+  return onlySurprise || random() < SURPRISE_CHANCE ? surprise : produces;
+}
+
+/** Taps left before the board holds enough of a chain for the open tasks. */
+function tapsNeeded(state: GameState, firstId: string): number {
+  const taps = new Map<string, number>();
+  for (let id: string | null = firstId, cost = 1; id; cost *= 2) {
+    taps.set(id, cost);
+    id = getItem(id).mergesInto;
+  }
+  const total = (ids: (string | null)[]) =>
+    ids.reduce((sum, id) => sum + ((id && taps.get(id)) || 0), 0);
+  const needed = currentTasks(state).flatMap(({ needs }) =>
+    needs.flatMap(({ itemId, count }) => Array<string>(count).fill(itemId)),
+  );
+  return total(needed) - total(state.board);
+}
+
+/**
  * Taps the piece in `from`. Its new item lands in the nearest empty cell.
  * Returns null when the piece makes nothing or the board is full.
  */
-export function produceItem(board: Board, from: number): Produced | null {
+export function produceItem(
+  board: Board,
+  from: number,
+  choose = (id: string) => getItem(id).produces,
+): Produced | null {
   const id = board[from];
-  const itemId = id ? getItem(id).produces : undefined;
+  const itemId = id ? choose(id) : undefined;
   if (!itemId) return null;
 
   const cell = nearestEmptyCell(board, from);

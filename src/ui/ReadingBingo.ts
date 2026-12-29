@@ -9,10 +9,10 @@ import {
   isCardDone,
   setRead,
   startNewCard,
-  startNewShelf,
   suggestChallenge,
   type Square,
 } from "../systems/bingoSystem";
+import { startNextProject } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 import { button, cat, element, icon, type Parchment } from "./Parchment";
 
@@ -20,8 +20,8 @@ interface Options {
   parchment: Parchment;
   getState: () => GameState;
   setState: (state: GameState) => void;
-  /** Called after the finished shelf is replaced by a broken one. */
-  onNewShelf: () => void;
+  /** Called when the full shelf has made way for something new. */
+  onNextProject: () => void;
 }
 
 /** The reading challenge and bingo card, shown on top of the game. */
@@ -185,9 +185,11 @@ export class ReadingBingo {
     const result = acceptChallenge(this.options.getState(), challengeId);
     if (!result) return;
     this.options.setState(result.state);
-    this.options.onNewShelf();
+    this.options.onNextProject();
     this.showCard(
-      "A new square is open, and another old shelf needs your help!",
+      result.state.project === "corner"
+        ? "A new square is open, and the old reading corner needs your help!"
+        : "A new square is open, and another old shelf needs your help!",
       result.square,
     );
   }
@@ -200,9 +202,9 @@ export class ReadingBingo {
         {},
         "Every square on your card is open. Read at your own pace, and keep playing as much as you like.",
       ),
-      button("Find another shelf", () => {
-        this.options.setState(startNewShelf(this.options.getState()));
-        this.options.onNewShelf();
+      button("Keep restoring", () => {
+        this.options.setState(startNextProject(this.options.getState()));
+        this.options.onNextProject();
         this.options.parchment.close();
       }),
       button("See my card", () => this.showCard(), "quiet"),

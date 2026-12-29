@@ -1,0 +1,251 @@
+import * as Phaser from "phaser";
+import { projects, type Quest } from "../data/quests";
+import {
+  currentQuest,
+  currentTasks,
+  isProjectDone,
+  isShelfFull,
+} from "../systems/questSystem";
+import type { GameState } from "../types/GameState";
+import { FONT, GOLD, createButton } from "./buttons";
+
+const FRAME = { x: 24, y: 156, width: 672, height: 500 };
+const DRAWING = { x: 360, y: 406, width: 640, height: 470 };
+const LIST = { x: 24, y: 680, width: 672, row: 58, padding: 14 };
+const BUTTONS_Y = 1160;
+const SPARK = "spark";
+/** Above the board and any piece on it. */
+const DEPTH = 1000;
+/** How long the player sees the old drawing before it changes, in ms. */
+const REVEAL_DELAY = 500;
+/** How long the finished message stays, in ms. */
+const MESSAGE_TIME = 2200;
+
+interface Options {
+  /** Called when the shelf is full and it is time for a reading challenge. */
+  onShelfFull: () => void;
+  /** Called when the player has seen the finished corner and moves on. */
+  onLeaveCorner: () => void;
+}
+
+/** A screen of its own for what the player is restoring. */
+export class RoomView {
+  private scene: Phaser.Scene;
+  private options: Options;
+  private state: GameState;
+  private screen: Phaser.GameObjects.Container;
+  private drawing: Phaser.GameObjects.Image;
+  private heading: Phaser.GameObjects.Text;
+  private details: Phaser.GameObjects.Container;
+  /** The stage whose new drawing is being shown. */
+  private celebrating: Quest | null = null;
+
+  constructor(scene: Phaser.Scene, state: GameState, options: Options) {
+    this.scene = scene;
+    this.state = state;
+    this.options = options;
+    // Covers the board, so nothing behind the room can be pressed.
+    const back = scene.add
+      .rectangle(360, 640, 720, 1280, 0x083c39)
+      .setInteractive();
+    const title = this.text(360, 54, "Chapters & Charms", 42);
+    this.heading = this.text(360, 116, "", 32).setColor("#ffe08a");
+    const frame = scene.add.graphics();
+    const { x, y, width, height } = FRAME;
+    frame.lineStyle(2, GOLD).strokeRoundedRect(x, y, width, height, 20);
+    this.drawing = this.createDrawing(this.currentDrawing());
+    this.details = scene.add.container(0, 0);
+    this.screen = scene.add
+      .container(0, 0, [
+        back,
+        title,
+        this.heading,
+        frame,
+        this.drawing,
+        this.details,
+      ])
+      .setDepth(DEPTH)
+      .setVisible(false);
+  }
+
+  open() {
+    this.screen.setVisible(true);
+    this.refresh(this.state);
+  }
+
+  refresh(state: GameState) {
+    this.state = state;
+    if (!this.screen.visible) return;
+    const quest = currentQuest(state);
+    const done = isProjectDone(state);
+    this.heading.setText(
+      this.celebrating?.doneText ?? (done ? quest.doneText : quest.title),
+    );
+    this.details.removeAll(true);
+    this.addList();
+    if (!this.celebrating) this.addButtons(done);
+  }
+
+  /** Opens the room and shows what a finished stage changed. */
+  reveal(quest: Quest) {
+    this.celebrating = quest;
+    this.swapDrawing(quest.before, 0);
+    this.open();
+    this.scene.tweens.add({
+      targets: this.drawing,
+      angle: { from: -1.2, to: 1.2 },
+      delay: REVEAL_DELAY,
+      duration: 70,
+      yoyo: true,
+      repeat: 4,
+      onComplete: () => {
+        this.swapDrawing(quest.after);
+        this.sparkle();
+        this.scene.time.delayedCall(MESSAGE_TIME, () => this.finishReveal());
+      },
+    });
+  }
+
+  /** Swaps the finished drawing for the next thing to restore. */
+  startProject(state: GameState) {
+    this.state = state;
+    this.swapDrawing(this.currentDrawing());
+    this.refresh(state);
+  }
+
+  private finishReveal() {
+    this.celebrating = null;
+    this.refresh(this.state);
+    if (isShelfFull(this.state)) this.options.onShelfFull();
+  }
+
+  private currentDrawing() {
+    const { before, after } = currentQuest(this.state);
+    return isProjectDone(this.state) ? after : before;
+  }
+
+  /** The stages of this project, with a tick for each finished one. */
+  private addList() {
+    const quests = projects[this.state.project];
+    const { x, y, width, row, padding } = LIST;
+    const height = quests.length * row + padding * 2;
+    const paper = this.scene.add.graphics();
+    paper.fillStyle(0xfffaef).fillRoundedRect(x, y, width, height, 18);
+    paper.lineStyle(3, GOLD).strokeRoundedRect(x, y, width, height, 18);
+    this.details.add(paper);
+    quests.forEach((quest, index) => {
+      const middle = y + padding + (index + 0.5) * row;
+      const done = this.state.completedQuests.includes(quest.id);
+      const current = !done && quest === currentQuest(this.state);
+      paper.lineStyle(3, done ? 0x2f6b3a : 0xb9a77c);
+      paper.strokeCircle(x + 38, middle, 14);
+      if (done) {
+        paper.lineStyle(5, 0x2f6b3a).beginPath();
+        paper.moveTo(x + 31, middle).lineTo(x + 37, middle + 7);
+        paper.lineTo(x + 49, middle - 10).strokePath();
+      }
+      const title = this.text(x + 68, middle, quest.title, 26, "#083c39");
+      title.setOrigin(0, 0.5).setAlpha(done || current ? 1 : 0.55);
+      this.details.add(title);
+      if (current) this.addProgress(paper, quest, middle);
+    });
+  }
+
+  private addProgress(
+    paper: Phaser.GameObjects.Graphics,
+    quest: Quest,
+    middle: number,
+  ) {
+    const total = quest.tasks.length;
+    const finished = total - currentTasks(this.state).length;
+    const bar = { x: 470, y: middle - 12, width: 150, height: 24 };
+    paper.fillStyle(0xe4d9bd);
+    paper.fillRoundedRect(bar.x, bar.y, bar.width, bar.height, 12);
+    if (finished > 0) {
+      const filled = (bar.width * finished) / total;
+      paper.fillStyle(0x8c3447);
+      paper.fillRoundedRect(bar.x, bar.y, filled, bar.height, 12);
+    }
+    const label = this.text(658, middle, `${finished}/${total}`, 24, "#083c39");
+    this.details.add(label);
+  }
+
+  private addButtons(done: boolean) {
+    const size = { y: BUTTONS_Y, width: 310, height: 76, fontSize: 28 };
+    const back = {
+      ...size,
+      x: done ? 191 : 360,
+      label: "Back to the board",
+      colour: 0x4b2a5c,
+      onPress: () => this.screen.setVisible(false),
+    };
+    this.details.add(createButton(this.scene, back).parts);
+    if (!done) return;
+    const { onShelfFull, onLeaveCorner } = this.options;
+    const next = isShelfFull(this.state)
+      ? { label: "Reading challenge", onPress: onShelfFull }
+      : { label: "What is next?", onPress: onLeaveCorner };
+    this.details.add(
+      createButton(this.scene, { ...size, x: 529, ...next }).parts,
+    );
+  }
+
+  private swapDrawing(key: string, duration = 350) {
+    const old = this.drawing;
+    this.scene.tweens.killTweensOf(old);
+    old.setAngle(0);
+    this.drawing = this.createDrawing(key);
+    this.screen.addAt(this.drawing, this.screen.getIndex(old) + 1);
+    if (duration === 0) {
+      old.destroy();
+      return;
+    }
+    this.drawing.setAlpha(0);
+    this.scene.tweens.add({ targets: this.drawing, alpha: 1, duration });
+    // The old one fades too, as a new project can have a different outline.
+    this.scene.tweens.add({
+      targets: old,
+      alpha: 0,
+      delay: 200,
+      duration: 250,
+      onComplete: () => old.destroy(),
+    });
+  }
+
+  private createDrawing(key: string) {
+    const { x, y, width, height } = DRAWING;
+    const drawing = this.scene.add.image(x, y, key);
+    return drawing.setScale(
+      Math.min(width / drawing.width, height / drawing.height),
+    );
+  }
+
+  private sparkle() {
+    if (!this.scene.textures.exists(SPARK)) {
+      const dot = this.scene.make.graphics({}, false);
+      dot.fillStyle(0xffe9a8).fillCircle(8, 8, 8);
+      dot.generateTexture(SPARK, 16, 16).destroy();
+    }
+    const sparks = this.scene.add.particles(DRAWING.x, DRAWING.y, SPARK, {
+      speed: { min: 120, max: 380 },
+      scale: { start: 0.9, end: 0 },
+      lifespan: 900,
+      gravityY: 160,
+      emitting: false,
+    });
+    sparks.setDepth(DEPTH + 1).explode(45);
+    this.scene.time.delayedCall(1200, () => sparks.destroy());
+  }
+
+  private text(
+    x: number,
+    y: number,
+    value: string,
+    fontSize: number,
+    color = "#fffaef",
+  ) {
+    return this.scene.add
+      .text(x, y, value, { fontFamily: FONT, fontSize, color })
+      .setOrigin(0.5);
+  }
+}
