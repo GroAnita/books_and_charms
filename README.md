@@ -19,8 +19,9 @@ developing, open http://localhost:5173/?reset.
 To test the Story Garden without restoring every room, open
 http://localhost:5173/?garden. It is a test game with its own save, so your real
 game is safe: take `?garden` away to go back to it. `?yard` does the same for the
-dragon yard, with plenty of energy, and `?yard=5` starts at its fifth stage. Add
-`&reset` to start a test game over. The shortcuts do nothing in the finished build.
+dragon yard, with plenty of energy, and `?yard=5` starts at its fifth stage.
+`?bingo` has a bingo card that was just finished, to try the themes. Add `&reset`
+to start a test game over. The shortcuts do nothing in the finished build.
 
 ## Restoring
 
@@ -51,6 +52,10 @@ themselves, and never need to read one to keep playing.
 
 Add challenges in `src/data/challenges.ts`. Saved cards use each challenge's
 `id`, so do not change it later.
+
+Each card has a theme, such as The Midnight Reader or Around the World. Players
+choose one when they start a card, and can change it until they mark a book as
+read. The themes are in `src/data/cardThemes.ts`. Give each at least 12 challenges.
 
 A finished card is kept in **My Album**, opened from the bingo card. It shows the
 books, the day each was read and an optional rating.

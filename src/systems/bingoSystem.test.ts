@@ -1,11 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { projects } from "../data/quests";
-import { challenges } from "../data/challenges";
+import { cardThemes, themeIds } from "../data/cardThemes";
+import { challenges, findChallenge } from "../data/challenges";
 import {
   FREE_SQUARE,
   acceptChallenge,
+  canChangeTheme,
+  changeTheme,
   claimRewards,
   countBingos,
+  finishedThemes,
   hasLockedSquare,
   isCardDone,
   newCard,
@@ -13,6 +17,7 @@ import {
   setRead,
   startNewCard,
   suggestChallenge,
+  themeOf,
   type Card,
 } from "./bingoSystem";
 
@@ -153,5 +158,57 @@ describe("startNewCard", () => {
   it("does nothing while there are books left to read", () => {
     const state = { ...newGame([]), card: cardWithRead(0) };
     expect(startNewCard(state)).toBe(state);
+  });
+});
+
+describe("themes", () => {
+  it.each(themeIds.filter((id) => id !== "mixed"))(
+    "%s has enough challenges, and all of them exist",
+    (id) => {
+      const ids = cardThemes[id].challenges!;
+      expect(new Set(ids).size).toBe(ids.length);
+      // Eight squares, the one just shown, and some to choose from.
+      expect(ids.length).toBeGreaterThanOrEqual(12);
+      expect(ids.filter((challenge) => !findChallenge(challenge))).toEqual([]);
+    },
+  );
+
+  it("only suggest challenges that fit", () => {
+    const card = newCard();
+    for (const square of allSquares) {
+      const challengeId = suggestChallenge(card, null, Math.random, "dragon");
+      expect(cardThemes.dragon.challenges).toContain(challengeId);
+      card[square] = { challengeId, read: false, title: "" };
+    }
+  });
+
+  it("give open squares new challenges and keep the rest locked", () => {
+    const card = cardWithRead(0, 5).map((square) =>
+      square ? { ...square, read: false } : null,
+    );
+    const next = changeTheme({ ...newGame([]), card }, "world");
+    expect(themeOf(next)).toBe("world");
+    expect(next.card.map(Boolean)).toEqual(card.map(Boolean));
+    for (const square of [0, 5]) {
+      expect(cardThemes.world.challenges).toContain(
+        next.card[square]?.challengeId,
+      );
+    }
+  });
+
+  it("cannot be changed once a book is read, also when it is unmarked", () => {
+    const state = claimRewards({ ...newGame([]), card: cardWithRead(0) }).state;
+    expect(changeTheme(state, "cat")).toBe(state);
+    expect(canChangeTheme(setRead(state, 0, false, "", TODAY))).toBe(false);
+  });
+
+  it("stay with their card in the album", () => {
+    const card = cardWithRead(...allSquares);
+    const first = startNewCard({ ...newGame([]), card }, "autumn");
+    expect(finishedThemes(first)).toEqual([]);
+    const second = startNewCard({ ...first, card }, "cozy");
+    expect(second.cardThemes).toEqual(["mixed", "autumn", "cozy"]);
+    expect(finishedThemes(second)).toEqual(["autumn"]);
+    expect(themeOf(second)).toBe("cozy");
   });
 });

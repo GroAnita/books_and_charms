@@ -1,3 +1,4 @@
+import { isThemeId, type ThemeId } from "../data/cardThemes";
 import { findChallenge } from "../data/challenges";
 import { generatorIds, isItemId } from "../data/items";
 import { findPlant } from "../data/storyPlants";
@@ -90,6 +91,7 @@ export function parseGameState(
   const giftDay = "lastGiftDay" in saved ? saved.lastGiftDay : null;
   const energy = "energy" in saved ? parseEnergy(saved.energy) : null;
   const finished = "finishedCards" in saved ? saved.finishedCards : [];
+  const themes = "cardThemes" in saved ? saved.cardThemes : [];
   return {
     board: addMissingGenerators(board),
     project: isProjectId(project) ? project : "shelf",
@@ -97,9 +99,7 @@ export function parseGameState(
     completedTasks: stringsIn(tasks),
     claimedRewards: stringsIn(claimed),
     card: card ?? newCard(),
-    finishedCards: Array.isArray(finished)
-      ? finished.map(parseCard).filter((entry) => entry !== null)
-      : [],
+    ...parseFinishedCards(finished, themes),
     energy: energy ?? fullEnergy(now),
     lastGiftDay: typeof giftDay === "string" ? giftDay : null,
   };
@@ -139,6 +139,27 @@ function parseEnergy(saved: unknown): Energy | null {
   const valid = Number.isInteger(amount) && Number.isFinite(since);
   if (!valid || amount! < 0) return null;
   return { amount: amount!, since: since! };
+}
+
+/** Keeps each card with its theme, also when a damaged card is left out. */
+function parseFinishedCards(
+  saved: unknown,
+  savedThemes: unknown,
+): Pick<GameState, "finishedCards" | "cardThemes"> {
+  const cards: unknown[] = Array.isArray(saved) ? saved : [];
+  const themes: unknown[] = Array.isArray(savedThemes) ? savedThemes : [];
+  const themeAt = (index: number): ThemeId => {
+    const theme = themes[index];
+    return isThemeId(theme) ? theme : "mixed";
+  };
+  const finished = cards.flatMap((entry, index) => {
+    const card = parseCard(entry);
+    return card ? [{ card, theme: themeAt(index) }] : [];
+  });
+  return {
+    finishedCards: finished.map(({ card }) => card),
+    cardThemes: [...finished.map(({ theme }) => theme), themeAt(cards.length)],
+  };
 }
 
 /** Returns null for anything that is not a card. */

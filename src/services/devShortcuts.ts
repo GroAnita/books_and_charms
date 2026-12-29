@@ -3,6 +3,7 @@ import { startingBoard } from "../data/startingBoard";
 import { storyPlants } from "../data/storyPlants";
 import {
   FREE_SQUARE,
+  claimRewards,
   newCard,
   newGame,
   suggestChallenge,
@@ -14,6 +15,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
 /**
  * Shortcuts in the address, only used while developing:
  * - ?garden plays a test game where the garden was just finished.
+ * - ?bingo plays one where a bingo card was just finished.
  * - ?yard plays one where the dragon yard begins. ?yard=5 starts at stage 5.
  * - ?reset starts the game over, or a test game with ?garden&reset.
  *
@@ -23,8 +25,10 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
 export async function useShortcuts(): Promise<GameState | null> {
   const url = new URL(window.location.href);
   const stage = url.searchParams.get("yard");
+  const isBingo = url.searchParams.has("bingo");
   const isGarden = url.searchParams.has("garden");
   if (stage !== null) useSaveSlot(`yard-test-${stage}`);
+  else if (isBingo) useSaveSlot("bingo-test");
   else if (isGarden) useSaveSlot("garden-test");
   if (url.searchParams.has("reset")) {
     await clearGame();
@@ -32,8 +36,10 @@ export async function useShortcuts(): Promise<GameState | null> {
     url.searchParams.delete("reset");
     window.history.replaceState(null, "", url);
   }
-  if ((stage === null && !isGarden) || (await loadGame())) return null;
-  return stage === null ? restoredGame() : yardGame(Number(stage) || 1);
+  const isTest = stage !== null || isBingo || isGarden;
+  if (!isTest || (await loadGame())) return null;
+  if (stage !== null) return yardGame(Number(stage) || 1);
+  return isBingo ? finishedCardGame() : restoredGame();
 }
 
 /** Books for the finished card. One has no title, as titles are optional. */
@@ -77,7 +83,14 @@ export function restoredGame(): GameState {
     card,
     claimedRewards: ["square-0"],
     finishedCards: [finishedCard()],
+    cardThemes: ["mixed", "mixed"],
   };
+}
+
+/** Every book on the card is read, so a new card can be chosen. */
+export function finishedCardGame(): GameState {
+  const state = { ...restoredGame(), card: finishedCard(), claimedRewards: [] };
+  return claimRewards(state).state;
 }
 
 /** The dragon yard at this stage, with energy to play it to the end. */

@@ -22,6 +22,7 @@ describe("parseGameState", () => {
       card,
       claimedRewards: ["square-0"],
       finishedCards: [card],
+      cardThemes: ["autumn", "cat"],
       energy: { amount: 7, since: 1000 },
       lastGiftDay: "2026-12-27",
     };
@@ -39,6 +40,17 @@ describe("parseGameState", () => {
     card[0] = { challengeId: "renamed", read: true, title: "" };
     const saved = { board: startingBoard, card };
     expect(parseGameState(saved)?.card).toEqual(newCard());
+  });
+
+  it("keeps each card's theme when a damaged card is left out", () => {
+    const saved = {
+      board: startingBoard,
+      finishedCards: [newCard(), "damaged", newCard()],
+      cardThemes: ["cozy", "world", "renamed", "dragon"],
+    };
+    const state = parseGameState(saved);
+    expect(state?.finishedCards).toHaveLength(2);
+    expect(state?.cardThemes).toEqual(["cozy", "mixed", "dragon"]);
   });
 
   it("leaves out book details it cannot use", () => {

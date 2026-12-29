@@ -1,15 +1,20 @@
+import { cardThemes, themeIds, type ThemeId } from "../data/cardThemes";
 import { findChallenge } from "../data/challenges";
 import {
   FREE_SQUARE,
   acceptChallenge,
+  canChangeTheme,
+  changeTheme,
   claimRewards,
   countBingos,
   countRead,
+  finishedThemes,
   hasLockedSquare,
   isCardDone,
   setRead,
   startNewCard,
   suggestChallenge,
+  themeOf,
   type Square,
 } from "../systems/bingoSystem";
 import type { ProjectId } from "../data/quests";
@@ -56,18 +61,26 @@ export class ReadingBingo {
 
   /** Offers a challenge for the shelf that was just filled. */
   showChallenge(previous: string | null = null) {
-    const { card } = this.options.getState();
+    const state = this.options.getState();
+    const { card } = state;
     if (!hasLockedSquare(card)) {
       this.showCardIsFull();
       return;
     }
 
-    const id = suggestChallenge(card, previous);
+    const theme = themeOf(state);
+    const id = suggestChallenge(card, previous, Math.random, theme);
     const challenge = findChallenge(id);
     if (!challenge) return;
     this.options.parchment.show(
       "Shelf completed!",
-      element("p", {}, "Time for a new reading challenge."),
+      element(
+        "p",
+        {},
+        theme === "mixed"
+          ? "Time for a new reading challenge."
+          : `A new challenge for ${cardThemes[theme].name}.`,
+      ),
       element(
         "div",
         { className: "challenge" },
@@ -83,7 +96,9 @@ export class ReadingBingo {
   showCard(message = this.cardMessage(), newSquare: number | null = null) {
     const state = this.options.getState();
     const { card } = state;
+    const theme = themeOf(state);
     const grid = element("div", { className: "bingo-grid" });
+    grid.style.setProperty("--theme", cardThemes[theme].colour);
     card.forEach((square, index) => {
       const cell = this.createSquare(square, index);
       if (index === newSquare) cell.classList.add("new");
@@ -91,12 +106,15 @@ export class ReadingBingo {
     });
     const progress = `${countRead(card)} of 8 books read`;
     this.options.parchment.show(
-      "Reading Bingo",
+      theme === "mixed" ? "Reading Bingo" : cardThemes[theme].name,
       element("p", {}, message),
       grid,
       element("div", { className: "progress" }, cat(), progress),
       ...(isCardDone(card)
-        ? [button("Start a new card", () => this.replaceCard())]
+        ? [button("Start a new card", () => this.showThemes())]
+        : []),
+      ...(canChangeTheme(state)
+        ? [button("Choose a theme", () => this.showThemes())]
         : []),
       ...(isGardenOpen(state) ? [this.createGardenButton(state)] : []),
       ...(state.finishedCards.length > 0
@@ -125,7 +143,7 @@ export class ReadingBingo {
       return element(
         "div",
         { className: "square free" },
-        icon("🌙"),
+        icon(cardThemes[themeOf(this.options.getState())].icon),
         "Free space",
       );
     }
@@ -251,8 +269,55 @@ export class ReadingBingo {
     );
   }
 
-  private replaceCard() {
-    this.options.setState(startNewCard(this.options.getState()));
-    this.showCard("Your finished card is safe in your album. Here is a new one!");
+  /** Lets the player pick what the next card, or an unread one, is about. */
+  private showThemes() {
+    const state = this.options.getState();
+    const isNewCard = isCardDone(state.card);
+    const finished = finishedThemes(state);
+    const hasOpenSquares = state.card.some((square) => square);
+    this.options.parchment.show(
+      "Choose a theme",
+      element(
+        "p",
+        {},
+        !isNewCard && hasOpenSquares
+          ? "Your open squares stay open and get new challenges."
+          : "What would you like to read next?",
+      ),
+      ...themeIds.map((id) => {
+        const { name, about, icon: symbol } = cardThemes[id];
+        const notes = [
+          about,
+          ...(!isNewCard && id === themeOf(state) ? ["Your card now."] : []),
+          ...(finished.includes(id) ? ["✓ In your album."] : []),
+        ];
+        const choice = button("", () => this.chooseTheme(id), "theme");
+        choice.append(
+          icon(symbol),
+          element(
+            "span",
+            {},
+            name,
+            element("small", {}, notes.join(" ")),
+          ),
+        );
+        return choice;
+      }),
+      button("Back to my card", () => this.showCard(), "quiet"),
+    );
+  }
+
+  private chooseTheme(theme: ThemeId) {
+    const { getState, setState } = this.options;
+    const state = getState();
+    if (isCardDone(state.card)) {
+      setState(startNewCard(state, theme));
+      this.showCard(
+        "Your finished card is safe in your album. Here is a new one!",
+      );
+    } else {
+      setState(changeTheme(state, theme));
+      this.showCard();
+    }
   }
 }

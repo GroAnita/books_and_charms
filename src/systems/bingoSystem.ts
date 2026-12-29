@@ -1,3 +1,4 @@
+import { cardThemes, themeIds, type ThemeId } from "../data/cardThemes";
 import { challenges } from "../data/challenges";
 import type { GameState } from "../types/GameState";
 import { REWARDS, addEnergy, fullEnergy } from "./energySystem";
@@ -52,6 +53,7 @@ export function newGame(
     card: newCard(),
     claimedRewards: [],
     finishedCards: [],
+    cardThemes: ["mixed"],
     energy: fullEnergy(now),
     lastGiftDay: null,
   };
@@ -85,15 +87,21 @@ function isLineRead(card: Card, line: number[]): boolean {
   return line.every((index) => index === FREE_SQUARE || card[index]?.read);
 }
 
-/** Picks a challenge that is not on the card, and not the one just shown. */
+/**
+ * Picks a challenge that fits the theme and is not on the card. Never the one
+ * just shown.
+ */
 export function suggestChallenge(
   card: Card,
   previous: string | null = null,
   random: Random = Math.random,
+  theme: ThemeId = "mixed",
 ): string {
+  const fitting = cardThemes[theme].challenges;
   const used = new Set(card.map((square) => square?.challengeId));
   const choices = challenges.filter(
-    ({ id }) => !used.has(id) && id !== previous,
+    ({ id }) =>
+      !used.has(id) && id !== previous && (fitting?.includes(id) ?? true),
   );
   return pick(choices, random).id;
 }
@@ -163,14 +171,63 @@ export function claimRewards(state: GameState): {
   };
 }
 
+/** The theme of a card. Without a number, of the one being played. */
+export function themeOf(
+  state: GameState,
+  card = state.finishedCards.length,
+): ThemeId {
+  return state.cardThemes[card] ?? "mixed";
+}
+
+/** Themes with a finished card in the album. The mixed card is not counted. */
+export function finishedThemes(state: GameState): ThemeId[] {
+  const finished = state.finishedCards.map((_, card) => themeOf(state, card));
+  return themeIds.filter((id) => id !== "mixed" && finished.includes(id));
+}
+
+/** True until the first book on the card is read. */
+export function canChangeTheme({ card, claimedRewards }: GameState): boolean {
+  return countRead(card) === 0 && claimedRewards.length === 0;
+}
+
+/**
+ * Gives the card another theme. Open squares stay open, with new challenges.
+ */
+export function changeTheme(
+  state: GameState,
+  theme: ThemeId,
+  random: Random = Math.random,
+): GameState {
+  if (!canChangeTheme(state) || themeOf(state) === theme) return state;
+  const card = newCard();
+  state.card.forEach((square, index) => {
+    if (!square) return;
+    const challengeId = suggestChallenge(card, null, random, theme);
+    card[index] = { challengeId, read: false, title: "" };
+  });
+  return {
+    ...state,
+    card,
+    cardThemes: state.finishedCards
+      .map((_, index) => themeOf(state, index))
+      .concat(theme),
+  };
+}
+
 /** Keeps a finished card and starts an empty one. */
-export function startNewCard(state: GameState): GameState {
+export function startNewCard(
+  state: GameState,
+  theme: ThemeId = "mixed",
+): GameState {
   if (!isCardDone(state.card)) return state;
   return {
     ...state,
     card: newCard(),
     claimedRewards: [],
     finishedCards: [...state.finishedCards, state.card],
+    cardThemes: [...state.finishedCards, state.card]
+      .map((_, index) => themeOf(state, index))
+      .concat(theme),
   };
 }
 
