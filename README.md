@@ -16,6 +16,11 @@ A cosy merge game set in a bookshop. Built with Phaser 4, TypeScript and Vite.
 The board saves in your browser after every move. To start over while
 developing, open http://localhost:5173/?reset.
 
+To test the Story Garden without restoring every room, open
+http://localhost:5173/?garden. It is a test game with its own save, so your real
+game is safe: take `?garden` away to go back to it. `?garden&reset` starts the
+test game over. The shortcuts do nothing in the finished build.
+
 ## Restoring
 
 The cards above the 7 × 9 board show up to three tasks. Finishing every task in a
@@ -45,6 +50,15 @@ themselves, and never need to read one to keep playing.
 
 Add challenges in `src/data/challenges.ts`. Saved cards use each challenge's
 `id`, so do not change it later.
+
+## Story Garden
+
+Once the magical garden is restored, every book marked as read gives a Story Seed.
+How the book felt decides what grows from it. Players open their plants from the
+bingo card. Books read earlier have a seed waiting.
+
+The plants are in `src/data/storyPlants.ts` and the rules in
+`src/systems/storyGarden.ts`. Each plant is saved with its book's bingo square.
 
 ## Putting pieces away
 

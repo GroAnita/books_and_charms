@@ -17,6 +17,7 @@ import type { Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { Parchment } from "../ui/Parchment";
 import { ReadingBingo } from "../ui/ReadingBingo";
+import { StoryGarden } from "../ui/StoryGarden";
 import { showGiftClosed } from "../ui/dailyGift";
 import { showMagicResting } from "../ui/magicResting";
 import { EnergyBar } from "./EnergyBar";
@@ -55,6 +56,7 @@ export class MergeScene extends Phaser.Scene {
   private roomView!: RoomView;
   private taskCards!: TaskCards;
   private readingBingo!: ReadingBingo;
+  private storyGarden!: StoryGarden;
   private parchment!: Parchment;
   private energyBar!: EnergyBar;
   private giftChest!: GiftChest;
@@ -84,8 +86,15 @@ export class MergeScene extends Phaser.Scene {
       () => this.openGift(),
     );
     this.parchment = new Parchment();
+    this.storyGarden = new StoryGarden({
+      parchment: this.parchment,
+      getState: () => this.state,
+      setState: (state) => this.updateState(state),
+      onShowCard: () => this.readingBingo.showCard(),
+    });
     this.readingBingo = new ReadingBingo({
       parchment: this.parchment,
+      storyGarden: this.storyGarden,
       getState: () => this.state,
       setState: (state) => this.updateState(state),
       onNextProject: () => this.roomView.startProject(this.state),
@@ -165,11 +174,13 @@ export class MergeScene extends Phaser.Scene {
 
   /** Tidies away the room's pieces and brings in the next broken shelf. */
   private leaveRoom() {
+    const leftGarden = this.state.project === "garden";
     this.updateState(startNextProject(this.state));
     // The last piece put away could belong to the room.
     this.putAwayBasket.hold(null);
     this.tidyPieces();
     this.roomView.startProject(this.state);
+    if (leftGarden) this.storyGarden.show();
   }
 
   /** Shrinks away every piece that is no longer on the board. */

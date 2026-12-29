@@ -23,6 +23,7 @@ const cardWithRead = (...indexes: number[]): Card =>
       ? { challengeId: challenges[index].id, read: true, title: "" }
       : null,
   );
+const TODAY = "2026-12-29";
 const allSquares = [0, 1, 2, 3, 5, 6, 7, 8];
 
 describe("challenges", () => {
@@ -84,15 +85,32 @@ describe("countBingos", () => {
 
   it("ignores books that are not read yet", () => {
     const state = { ...newGame([]), card: cardWithRead(0, 1, 2) };
-    expect(countBingos(setRead(state, 1, false, "").card)).toBe(0);
+    expect(countBingos(setRead(state, 1, false, "", TODAY).card)).toBe(0);
   });
 });
 
 describe("setRead", () => {
   it("saves the title and leaves locked squares alone", () => {
     const state = { ...newGame([]), card: cardWithRead(0) };
-    expect(setRead(state, 0, true, "  Emma ").card[0]?.title).toBe("Emma");
-    expect(setRead(state, 1, true, "Emma").card[1]).toBeNull();
+    expect(setRead(state, 0, true, "  Emma ", TODAY).card[0]?.title).toBe("Emma");
+    expect(setRead(state, 1, true, "Emma", TODAY).card[1]).toBeNull();
+  });
+});
+
+describe("the day a book was read", () => {
+  it("is kept until the mark is taken away", () => {
+    const card = newCard();
+    card[0] = { challengeId: "cat", read: false, title: "" };
+    const read = setRead({ ...newGame([]), card }, 0, true, "", TODAY);
+    expect(read.card[0]?.readOn).toBe(TODAY);
+    const later = setRead(read, 0, true, "Emma", "2027-01-05");
+    expect(later.card[0]?.readOn).toBe(TODAY);
+    expect(setRead(later, 0, false, "", TODAY).card[0]?.readOn).toBeUndefined();
+  });
+
+  it("stays unknown for a book from an older save", () => {
+    const state = { ...newGame([]), card: cardWithRead(0) };
+    expect(setRead(state, 0, true, "Emma", TODAY).card[0]?.readOn).toBeUndefined();
   });
 });
 
@@ -107,8 +125,8 @@ describe("claimRewards", () => {
 
   it("pays nothing again after unmarking and marking a book", () => {
     let { state } = claimRewards(stateWith(cardWithRead(0, 1, 2)));
-    state = claimRewards(setRead(state, 1, false, "")).state;
-    expect(claimRewards(setRead(state, 1, true, "")).gained).toBe(0);
+    state = claimRewards(setRead(state, 1, false, "", TODAY)).state;
+    expect(claimRewards(setRead(state, 1, true, "", TODAY)).gained).toBe(0);
   });
 
   it("pays for the full card", () => {

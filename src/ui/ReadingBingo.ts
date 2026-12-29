@@ -13,9 +13,19 @@ import {
   type Square,
 } from "../systems/bingoSystem";
 import type { ProjectId } from "../data/quests";
+import { dayOf } from "../systems/giftSystem";
 import { startNextProject } from "../systems/questSystem";
+import { findBook, isGardenOpen, waitingSeeds } from "../systems/storyGarden";
 import type { GameState } from "../types/GameState";
-import { button, cat, element, icon, type Parchment } from "./Parchment";
+import {
+  button,
+  capitalise,
+  cat,
+  element,
+  icon,
+  type Parchment,
+} from "./Parchment";
+import type { StoryGarden } from "./StoryGarden";
 
 /** What needs help next, after a square has opened. */
 const NEXT_PROJECT: Record<ProjectId, string> = {
@@ -26,6 +36,7 @@ const NEXT_PROJECT: Record<ProjectId, string> = {
 
 interface Options {
   parchment: Parchment;
+  storyGarden: StoryGarden;
   getState: () => GameState;
   setState: (state: GameState) => void;
   /** Called when the full shelf has made way for something new. */
@@ -67,7 +78,8 @@ export class ReadingBingo {
   }
 
   showCard(message = this.cardMessage(), newSquare: number | null = null) {
-    const { card } = this.options.getState();
+    const state = this.options.getState();
+    const { card } = state;
     const grid = element("div", { className: "bingo-grid" });
     card.forEach((square, index) => {
       const cell = this.createSquare(square, index);
@@ -83,7 +95,14 @@ export class ReadingBingo {
       ...(isCardDone(card)
         ? [button("Start a new card", () => this.replaceCard())]
         : []),
+      ...(isGardenOpen(state) ? [this.createGardenButton(state)] : []),
     );
+  }
+
+  private createGardenButton(state: GameState) {
+    const seeds = waitingSeeds(state).length;
+    const label = seeds > 0 ? `My Story Garden (${seeds} 🌱)` : "My Story Garden";
+    return button(label, () => this.options.storyGarden.show(), "quiet");
   }
 
   private cardMessage(): string {
@@ -171,20 +190,28 @@ export class ReadingBingo {
   private markRead(index: number, read: boolean, title: string) {
     const before = this.options.getState();
     const { state: after, gained } = claimRewards(
-      setRead(before, index, read, title),
+      setRead(before, index, read, title, dayOf(Date.now())),
     );
     const reward = gained > 0 ? ` You earned ${gained} magic.` : "";
     this.options.setState(after);
 
     const gotBingo = countBingos(after.card) > countBingos(before.card);
+    let message: string | undefined;
     if (isCardDone(after.card) && !isCardDone(before.card)) {
-      this.showCard(`Full card! You read all eight books!${reward}`);
+      message = `Full card! You read all eight books!${reward}`;
     } else if (gotBingo) {
-      this.showCard(`Bingo! You read three in a row!${reward}`);
+      message = `Bingo! You read three in a row!${reward}`;
     } else if (gained > 0) {
-      this.showCard(`Well done!${reward}`);
+      message = `Well done!${reward}`;
+    }
+
+    const place = { card: after.finishedCards.length, square: index };
+    const book = findBook(after, place);
+    const newlyRead = read && !before.card[index]?.read;
+    if (isGardenOpen(after) && newlyRead && book && !book.details.plant) {
+      this.options.storyGarden.askFeeling(book, message);
     } else {
-      this.showCard();
+      this.showCard(message);
     }
     if (gotBingo) this.options.parchment.sparkle();
   }
@@ -222,8 +249,4 @@ export class ReadingBingo {
     this.options.setState(startNewCard(this.options.getState()));
     this.showCard();
   }
-}
-
-function capitalise(text: string) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
 }

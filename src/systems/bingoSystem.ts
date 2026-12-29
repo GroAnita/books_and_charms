@@ -8,6 +8,12 @@ export interface Square {
   read: boolean;
   /** The book the player read. Empty when they did not say. */
   title: string;
+  /** The day it was marked as read. Books from older saves have none. */
+  readOn?: string;
+  /** What its Story Seed became. Missing until the seed is planted. */
+  plant?: string;
+  /** From 1 to 5, when the player gave one. */
+  rating?: number;
 }
 
 /** Nine squares, left to right and top to bottom. Null is still locked. */
@@ -109,16 +115,21 @@ export function acceptChallenge(
   return { state: { ...startNextProject(state), card }, square };
 }
 
-/** Marks a book as read, or takes the mark away again. */
+/** Marks a book as read today, or takes the mark away again. */
 export function setRead(
   state: GameState,
   index: number,
   read: boolean,
   title: string,
+  today: string,
 ): GameState {
-  const card = state.card.map((square, i) =>
-    square && i === index ? { ...square, read, title: title.trim() } : square,
-  );
+  const card = state.card.map((square, i) => {
+    if (!square || i !== index) return square;
+    const next = { ...square, read, title: title.trim() };
+    if (!read) delete next.readOn;
+    else if (!square.read) next.readOn = today;
+    return next;
+  });
   return { ...state, card };
 }
 

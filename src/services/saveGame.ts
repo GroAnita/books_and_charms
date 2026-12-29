@@ -1,14 +1,16 @@
 import { findChallenge } from "../data/challenges";
 import { generatorIds, isItemId } from "../data/items";
+import { findPlant } from "../data/storyPlants";
 import { projects, type ProjectId } from "../data/quests";
 import { newCard, type Card, type Square } from "../systems/bingoSystem";
 import { fullEnergy, type Energy } from "../systems/energySystem";
+import { MAX_RATING } from "../systems/storyGarden";
 import { COLUMNS, ROWS, type Board } from "../systems/mergeSystem";
 import type { GameState } from "../types/GameState";
 
 const DATABASE = "chapters-and-charms";
 const STORE = "saves";
-const SLOT = "current";
+let slot = "current";
 
 let database: Promise<IDBDatabase> | null = null;
 
@@ -20,6 +22,11 @@ function openDatabase(): Promise<IDBDatabase> {
     request.onerror = () => reject(request.error);
   });
   return database;
+}
+
+/** Saves and loads another game from now on. */
+export function useSaveSlot(name: string) {
+  slot = name;
 }
 
 /** Runs one request and waits until its transaction is safely stored. */
@@ -39,7 +46,7 @@ async function run<T>(
 /** Saves in the background. If it fails, the game stays playable. */
 export async function saveGame(state: GameState): Promise<void> {
   try {
-    await run("readwrite", (store) => store.put(state, SLOT));
+    await run("readwrite", (store) => store.put(state, slot));
   } catch (error) {
     console.warn("Could not save the game.", error);
   }
@@ -48,7 +55,7 @@ export async function saveGame(state: GameState): Promise<void> {
 /** Returns the saved game, or null when there is none that can be used. */
 export async function loadGame(): Promise<GameState | null> {
   try {
-    return parseGameState(await run("readonly", (store) => store.get(SLOT)));
+    return parseGameState(await run("readonly", (store) => store.get(slot)));
   } catch (error) {
     console.warn("Could not load the saved game.", error);
     return null;
@@ -57,7 +64,7 @@ export async function loadGame(): Promise<GameState | null> {
 
 export async function clearGame(): Promise<void> {
   try {
-    await run("readwrite", (store) => store.delete(SLOT));
+    await run("readwrite", (store) => store.delete(slot));
   } catch (error) {
     console.warn("Could not clear the saved game.", error);
   }
@@ -143,7 +150,8 @@ function parseCard(saved: unknown): Card | null {
 /** A square whose challenge no longer exists is locked again. */
 function parseSquare(saved: unknown): Square | null {
   if (typeof saved !== "object" || saved === null) return null;
-  const { challengeId, read, title } = saved as Partial<Square>;
+  const { challengeId, read, title, readOn, plant, rating } =
+    saved as Partial<Square>;
   if (typeof challengeId !== "string" || !findChallenge(challengeId)) {
     return null;
   }
@@ -151,7 +159,21 @@ function parseSquare(saved: unknown): Square | null {
     challengeId,
     read: read === true,
     title: typeof title === "string" ? title : "",
+    ...(isDay(readOn) && { readOn }),
+    // A plant that no longer exists is a seed again.
+    ...(findPlant(plant) && { plant }),
+    ...(isRating(rating) && { rating }),
   };
+}
+
+/** A date such as 2026-12-29. */
+function isDay(value: unknown): value is string {
+  return typeof value === "string" && /^\d{4}-\d\d-\d\d$/.test(value);
+}
+
+function isRating(value: unknown): value is number {
+  if (typeof value !== "number" || !Number.isInteger(value)) return false;
+  return value >= 1 && value <= MAX_RATING;
 }
 
 /**

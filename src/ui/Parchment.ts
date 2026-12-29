@@ -39,6 +39,11 @@ export class Parchment {
     return this.dialog.open && this.dialog.contains(node);
   }
 
+  /** Moves the keyboard focus to something in the popup. */
+  focus(selector: string) {
+    this.dialog.querySelector<HTMLElement>(selector)?.focus();
+  }
+
   sparkle() {
     const stars = element("div", { className: "stars" });
     stars.setAttribute("aria-hidden", "true");
@@ -68,6 +73,10 @@ export function button(label: string, onClick: () => void, className = "") {
   const node = element("button", { type: "button", className }, label);
   node.addEventListener("click", onClick);
   return node;
+}
+
+export function capitalise(text: string) {
+  return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
 export function icon(symbol: string) {
