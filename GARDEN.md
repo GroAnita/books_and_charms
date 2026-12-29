@@ -138,12 +138,12 @@ same size and angle every time. Each drawing is the one before it plus one chang
 | File name | What is new | Drawn |
 | --------- | ----------- | ----- |
 | `garden-overgrown.png` | Weeds, a hidden path, a dry fountain, a bare arch and empty beds | [x] |
-| `garden-path.png` | Weeds gone, stone path laid, low garden wall mended | [ ] |
-| `garden-water.png` | Fountain mended, with water, and a bird bath | [ ] |
-| `garden-roses.png` | Red roses on the arch | [ ] |
-| `garden-flowers.png` | Full flower beds, a butterfly house and butterflies | [ ] |
-| `garden-lights.png` | Bench, lanterns and a mushroom lamp, all glowing | [ ] |
-| `garden-seed.png` | A small purple Story Seed, glowing in its own bed | [ ] |
+| `garden-path.png` | Weeds gone, stone path laid, low garden wall mended | [x] |
+| `garden-water.png` | Fountain mended, with water, and a bird bath | [x] |
+| `garden-roses.png` | Red roses on the arch | [x] |
+| `garden-flowers.png` | Full flower beds, a butterfly house and butterflies | [x] |
+| `garden-lights.png` | Bench, lanterns and a mushroom lamp, all glowing | [x] |
+| `garden-seed.png` | A small purple Story Seed, glowing in its own bed | [x] |
 
 ### Merge pieces for part one
 
