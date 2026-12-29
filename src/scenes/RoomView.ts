@@ -17,6 +17,9 @@ const THANKS = { x: 24, y: 680, width: 672, height: 410 };
 const BUBBLE = { x: 356, y: 716, width: 316, height: 236 };
 const BUTTONS_Y = 1160;
 const SPARK = "spark";
+const GLOW = "glow";
+/** Where the Story Seed grows, as a share of the drawing's size. */
+const SEED = { drawing: "garden-seed", x: 0.8045, y: 0.825, height: 64 };
 /** Above the board and any piece on it. */
 const DEPTH = 1000;
 /** How long the player sees the old drawing before it changes, in ms. */
@@ -38,6 +41,7 @@ export class RoomView {
   private state: GameState;
   private screen: Phaser.GameObjects.Container;
   private drawing: Phaser.GameObjects.Image;
+  private seed: Phaser.GameObjects.Container | null = null;
   private heading: Phaser.GameObjects.Text;
   private details: Phaser.GameObjects.Container;
   /** The stage whose new drawing is being shown. */
@@ -71,6 +75,8 @@ export class RoomView {
       ])
       .setDepth(DEPTH)
       .setVisible(false);
+    this.createSparkTexture();
+    this.showSeed(0);
   }
 
   open() {
@@ -266,6 +272,7 @@ export class RoomView {
     old.setAngle(0);
     this.drawing = this.createDrawing(key);
     this.screen.addAt(this.drawing, this.screen.getIndex(old) + 1);
+    this.showSeed(duration);
     if (duration === 0) {
       old.destroy();
       return;
@@ -303,13 +310,78 @@ export class RoomView {
     );
   }
 
+  /** A glowing Story Seed on top of the garden that has one. */
+  private showSeed(duration: number) {
+    this.seed?.destroy();
+    this.seed = null;
+    const { texture, x, y, displayWidth, displayHeight } = this.drawing;
+    if (texture.key !== SEED.drawing) return;
+    this.createGlowTexture();
+    const { scene } = this;
+    const glow = scene.add.image(0, -18, GLOW);
+    const plant = scene.add.image(0, 0, "story-seed").setOrigin(0.41, 0.95);
+    plant.setScale(SEED.height / plant.height);
+    const sparks = scene.add.particles(0, -22, SPARK, {
+      x: { min: -26, max: 26 },
+      speedY: { min: -34, max: -14 },
+      scale: { start: 0.32, end: 0 },
+      tint: [0xffe9a8, 0xe3b5ff],
+      lifespan: 1700,
+      frequency: 280,
+    });
+    this.seed = scene.add.container(
+      x + (SEED.x - 0.5) * displayWidth,
+      y + (SEED.y - 0.5) * displayHeight,
+      [glow, plant, sparks],
+    );
+    this.screen.addAt(this.seed, this.screen.getIndex(this.drawing) + 1);
+    scene.tweens.add({
+      targets: glow,
+      scale: { from: 0.75, to: 1.1 },
+      alpha: { from: 0.65, to: 1 },
+      duration: 1400,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+    if (duration === 0) return;
+    this.seed.setAlpha(0);
+    scene.tweens.add({ targets: this.seed, alpha: 1, delay: 200, duration });
+  }
+
+  /** A soft purple light. */
+  private createGlowTexture() {
+    if (this.scene.textures.exists(GLOW)) return;
+    const size = 128;
+    const canvas = this.scene.textures.createCanvas(GLOW, size, size);
+    if (!canvas) return;
+    const half = size / 2;
+    const light = canvas.context.createRadialGradient(
+      half,
+      half,
+      0,
+      half,
+      half,
+      half,
+    );
+    light.addColorStop(0, "rgba(240, 200, 255, 0.95)");
+    light.addColorStop(0.4, "rgba(190, 90, 255, 0.55)");
+    light.addColorStop(1, "rgba(150, 60, 230, 0)");
+    canvas.context.fillStyle = light;
+    canvas.context.fillRect(0, 0, size, size);
+    canvas.refresh();
+  }
+
+  private createSparkTexture() {
+    if (this.scene.textures.exists(SPARK)) return;
+    const dot = this.scene.make.graphics({}, false);
+    dot.fillStyle(0xffffff).fillCircle(8, 8, 8);
+    dot.generateTexture(SPARK, 16, 16).destroy();
+  }
+
   private sparkle() {
-    if (!this.scene.textures.exists(SPARK)) {
-      const dot = this.scene.make.graphics({}, false);
-      dot.fillStyle(0xffe9a8).fillCircle(8, 8, 8);
-      dot.generateTexture(SPARK, 16, 16).destroy();
-    }
     const sparks = this.scene.add.particles(DRAWING.x, DRAWING.y, SPARK, {
+      tint: 0xffe9a8,
       speed: { min: 120, max: 380 },
       scale: { start: 0.9, end: 0 },
       lifespan: 900,
