@@ -128,7 +128,7 @@ two are called `dragon-fabric` and `dragon-cushion` in the game.
 | Fruit basket | Berry | 3 | Cut from the stations sheet |
 | Pile of books | Paper | 5 | Cut from the stations sheet |
 | Mossy rocks | Crystal shard | 6 | Cut from the stations sheet, with crystals behind |
-| Linen chest | Velvet | 6 | Missing |
+| Linen chest | Velvet | 6 | Own drawing |
 
 ## Room pictures
 
@@ -144,16 +144,10 @@ Each picture is the one before it plus one change.
 | `yard-course.png` | Target, hoop, tunnel, ramp, fence and straw dummy |
 | `yard-library.png` | A full bookcase by the wall |
 | `yard-cave.png` | A bed, a lamp and glowing crystals in the cave |
-| `yard-dragons.png` | Two baby dragons out of their eggs |
+| `yard-dragons.png` | Two baby dragons out in the yard, cracked shells in the nests |
 
-## Still to draw
+## Drawings
 
-Square PNG, 1024 x 1024 px, transparent background.
-
-| File name | Looks like |
-| --------- | ---------- |
-| `baby-dragon-purple.png` | A baby dragon from the purple egg, for the yard |
-| `baby-dragon-blue.png` | A baby dragon from the blue egg, for the yard |
-| `linen-chest.png` | An open chest with purple velvet, for tapping |
+Everything the yard needs is drawn. The two baby dragons are kept in `art/stations/`.
 
 Optional: own drawings for the other five generators.
