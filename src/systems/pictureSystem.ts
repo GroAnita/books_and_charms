@@ -24,11 +24,14 @@ import {
 } from "./questSystem";
 
 export const MOONWING = "moonwing-flying";
+/** The name of the game, with both cats. */
+export const LOGO = "moonlit-bookshop-logo";
 
 /** Where each picture is, by the name it is used by in the game. */
 const files = new Map<string, string>([
   ...items.map(({ id, image }): [string, string] => [id, image]),
   ["gift-chest", "assets/ui/gift-chest.webp"],
+  [LOGO, `assets/ui/${LOGO}.webp`],
   ["story-seed", "assets/plants/story-seed.webp"],
   ...inFolder("furniture", quests.flatMap(({ before, after }) => [before, after])),
   ...inFolder("portraits", quests.flatMap((quest) => portraits(quest))),
@@ -130,6 +133,7 @@ export function revealPictures(quest: Quest): string[] {
 export function courtyardPictures(state: GameState): string[] {
   const found = courtyardPlaces(state);
   return [
+    LOGO,
     COURTYARD,
     LANTERN,
     ...lifeAt(courtyardLife, restoredRooms(state).length),

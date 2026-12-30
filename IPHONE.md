@@ -35,7 +35,7 @@ On the outer screen of an iPhone Duo with iOS 27.1:
 - [ ] An ordinary iPhone in the simulator. It needs another download in Xcode, under Settings,
       Components
 - [ ] The large, inner screen of the iPhone Duo, and an iPad
-- [ ] An app icon, 1024 x 1024 px with no transparency, and a start picture. Both are Capacitor’s
-      own for now
+- [x] An app icon and a start picture. The icon is `art/ui/app-icon.png`: the celestial logo on a
+      night sky, as Apple allows no transparency. The start picture is the bookshop logo
 - [ ] Decide the app’s ID before it goes to the App Store. It is `com.chaptersandcharms.game` for
       now, and cannot be changed after that
