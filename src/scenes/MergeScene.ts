@@ -11,6 +11,11 @@ import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
 import { picturesSoon } from "../systems/pictureSystem";
 import { canPutAway, putAway, takeBack } from "../systems/putAwaySystem";
 import {
+  canGive,
+  giveToMons,
+  newRequest,
+} from "../systems/requestSystem";
+import {
   bringGenerators,
   cluesFound,
   completeTask,
@@ -26,6 +31,7 @@ import { StoryGarden } from "../ui/StoryGarden";
 import { showClues } from "../ui/clueNotes";
 import { showGiftClosed, showGiftOpened } from "../ui/dailyGift";
 import { showItemGuide } from "../ui/itemGuide";
+import { showNoticeboard } from "../ui/noticeboard";
 import { showMagicResting } from "../ui/magicResting";
 import { showPotionStall } from "../ui/potionStall";
 import { showStorySoFar } from "../ui/storySoFar";
@@ -36,7 +42,7 @@ import { PutAwayBasket } from "./PutAwayBasket";
 import { RoomView } from "./RoomView";
 import { RoomVisit } from "./RoomVisit";
 import { TaskCards } from "./TaskCards";
-import { FONT, GOLD, createButton } from "./buttons";
+import { FONT, GOLD, createBadge, createButton } from "./buttons";
 import { createItemDrawing } from "./drawings";
 
 const CELL = 96;
@@ -78,6 +84,8 @@ export class MergeScene extends Phaser.Scene {
   private energyBar!: EnergyBar;
   private giftChest!: GiftChest;
   private putAwayBasket!: PutAwayBasket;
+  /** Shows that a piece on the board is what Mons is waiting for. */
+  private monsBadge!: Phaser.GameObjects.Container;
   private bingoLabel!: Phaser.GameObjects.Text;
   /** The piece drawn in each cell, kept in step with the board. */
   private pieces: (Piece | null)[] = [];
@@ -177,7 +185,7 @@ export class MergeScene extends Phaser.Scene {
   private openPlace(id: PlaceId) {
     const { parchment, state } = this;
     if (id === "chest") this.openGiftOutside();
-    if (id === "noticeboard") this.readingBingo.showCard();
+    if (id === "noticeboard") this.showNoticeboard();
     if (id === "stall") {
       showPotionStall({
         parchment,
@@ -198,6 +206,35 @@ export class MergeScene extends Phaser.Scene {
     }
   }
 
+  private showNoticeboard() {
+    const { parchment } = this;
+    showNoticeboard({
+      parchment,
+      state: this.state,
+      onGive: () => this.giveToMons(),
+      onShowItem: (itemId) =>
+        showItemGuide(itemId, {
+          parchment,
+          board: this.state.board,
+          onShowCell: (cell) => {
+            this.courtyard.enter();
+            this.time.delayedCall(700, () => this.pointOut(cell));
+          },
+        }),
+      onShowBingo: () => this.readingBingo.showCard(),
+    });
+  }
+
+  private giveToMons() {
+    const state = giveToMons(this.state);
+    if (state) {
+      this.updateState(state);
+      this.tidyPieces();
+    }
+    this.showNoticeboard();
+    if (state) this.parchment.sparkle();
+  }
+
   private showClues() {
     showClues(this.parchment, cluesFound(this.state));
   }
@@ -216,6 +253,7 @@ export class MergeScene extends Phaser.Scene {
     this.refreshBingoButton();
     this.energyBar.refresh(state.energy);
     this.courtyard.refresh(state);
+    this.monsBadge.setVisible(canGive(state));
   }
 
   /** Runs every second. The clock decides what has arrived. */
@@ -228,6 +266,8 @@ export class MergeScene extends Phaser.Scene {
     } else {
       this.updateState({ ...this.state, energy });
     }
+    const asked = newRequest(this.state, Date.now());
+    if (asked) this.updateState(asked);
     // They wait until the player is there to see them arrive.
     if (!this.courtyard.isOpen) this.bringGenerators();
   }
@@ -736,6 +776,8 @@ export class MergeScene extends Phaser.Scene {
         color: "#ffe08a",
       })
       .setOrigin(0.5);
+    this.monsBadge = createBadge(this, x + 32, y - 14);
+    this.monsBadge.setVisible(canGive(this.state));
     this.add
       .zone(x, 54, 110, 104)
       .setInteractive({ useHandCursor: true })

@@ -10,8 +10,9 @@ import {
 import type { Artwork } from "../services/artwork";
 import { courtyardPlaces, restoredRooms } from "../systems/courtyardSystem";
 import { isGiftReady } from "../systems/giftSystem";
+import { isRequestOpen } from "../systems/requestSystem";
 import type { GameState } from "../types/GameState";
-import { FONT, GOLD } from "./buttons";
+import { FONT, GOLD, createBadge } from "./buttons";
 import { RoomLife } from "./RoomLife";
 
 const DOOR = { x: 360, y: 740, width: 170, height: 310, label: 876 };
@@ -19,6 +20,8 @@ const DOOR = { x: 360, y: 740, width: 170, height: 310, label: 876 };
 const LAMP = { x: 262, y: 1190, height: 88 };
 /** How far below its foot the name of a place is written. */
 const LABEL_GAP = 24;
+/** On the top corner of the noticeboard, while Mons waits for something. */
+const BADGE = { x: 680, y: 790 };
 /** Above the board and the room. */
 const DEPTH = 2000;
 /** How long it takes to walk through the door, in ms. */
@@ -54,6 +57,7 @@ export class CourtyardView {
   private bubble: Phaser.GameObjects.Container | null = null;
   private spoken = { mons: 0, odin: 0 };
   private giftIsReady = false;
+  private badge: Phaser.GameObjects.Container | null = null;
   private energyLabel: Phaser.GameObjects.Text | null = null;
   private isLeaving = false;
   /** What comes after the first look is new, and arrives with a hop. */
@@ -123,6 +127,7 @@ export class CourtyardView {
     this.hasLooked = true;
     this.energyLabel?.setText(`Energy  ${state.energy.amount}`);
     this.refreshGift();
+    this.badge?.setVisible(isRequestOpen(state));
   }
 
   private bringToLife(stage: number) {
@@ -173,6 +178,10 @@ export class CourtyardView {
     image.setVisible(false);
     this.ground.add([this.createShadow(x, y, width), image, label]);
     this.stands.set(id, { image, label });
+    if (id === "noticeboard") {
+      this.badge = createBadge(scene, BADGE.x, BADGE.y).setVisible(false);
+      this.screen.add(this.badge);
+    }
     if (id === "stall") {
       this.energyLabel = label.getByName("words") as Phaser.GameObjects.Text;
     }

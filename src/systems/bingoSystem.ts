@@ -56,6 +56,7 @@ export function newGame(
     cardThemes: ["mixed"],
     energy: fullEnergy(now),
     lastGiftDay: null,
+    request: null,
   };
 }
 

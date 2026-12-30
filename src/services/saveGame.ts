@@ -7,6 +7,7 @@ import { newCard, type Card, type Square } from "../systems/bingoSystem";
 import { fullEnergy, type Energy } from "../systems/energySystem";
 import { MAX_RATING } from "../systems/storyGarden";
 import { COLUMNS, ROWS, type Board } from "../systems/mergeSystem";
+import type { DailyRequest } from "../systems/requestSystem";
 import type { GameState } from "../types/GameState";
 
 const DATABASE = "chapters-and-charms";
@@ -102,6 +103,7 @@ export function parseGameState(
     ...parseFinishedCards(finished, themes),
     energy: energy ?? fullEnergy(now),
     lastGiftDay: typeof giftDay === "string" ? giftDay : null,
+    request: "request" in saved ? parseRequest(saved.request) : null,
   };
 }
 
@@ -139,6 +141,14 @@ function parseEnergy(saved: unknown): Energy | null {
   const valid = Number.isInteger(amount) && Number.isFinite(since);
   if (!valid || amount! < 0) return null;
   return { amount: amount!, since: since! };
+}
+
+/** Mons writes a new one when this cannot be used. */
+function parseRequest(saved: unknown): DailyRequest | null {
+  if (typeof saved !== "object" || saved === null) return null;
+  const { day, itemId, done } = saved as Partial<DailyRequest>;
+  if (!isDay(day) || !isItemId(itemId)) return null;
+  return { day, itemId, done: done === true };
 }
 
 /** Keeps each card with its theme, also when a damaged card is left out. */
