@@ -13,7 +13,7 @@ that story. Each room also has a plan of its own, such as `ACADEMY.md`.
 | Professor Rowan Ashwick | Teaches alchemy, potions and wand crafting. Charming, slightly chaotic and often responsible for unexpected explosions | Yes |
 | The dragon reader and the comfort reader | Regulars in the bookshop | Yes, without names |
 | Juniper Page, the last shopkeeper | Disappeared inside a book. Curious, gentle and never in a hurry | In the game |
-| Selene and Orion | Keepers of the Zodiac Sanctuary. She looks after the eggs, he looks after the wheel | Planned |
+| Selene and Orion | Keepers of the Zodiac Sanctuary. She looks after the eggs, he looks after the wheel | Yes |
 
 The professors introduce themselves before the first stage they ask for:
 
@@ -35,7 +35,7 @@ introduced the first time they ask for help.
 | The Celestial Observatory | An ancient astronomy tower above the kingdom: telescopes, constellation maps and celestial instruments | Stardust, telescopes, meteorites, constellations, celestial jewellery, miniature planets | In the game |
 | The Forbidden Archives | A secret library beneath the academy: forgotten stories, enchanted manuscripts, locked books and ancient artefacts | Secret keys, cursed books, ancient seals, magical quills, lost manuscripts, enchanted artefacts | In the game |
 | The Unfinished Story | The world inside the locked book, made of paper and ink, where the last shopkeeper waits for the ending | Bookmarks, teatime, paper folding, the written word | In the game |
-| The Zodiac Sanctuary | A small, forgotten chamber behind a book of star stories, where twelve guardians sleep in their eggs | Stardust, lights, crystals, jewellery, knowledge, guardians | Planned, in `ZODIAC.md` |
+| The Zodiac Sanctuary | A small, forgotten chamber behind a book of star stories, where twelve guardians sleep in their eggs | Stardust, lights, crystals, jewellery, knowledge, guardians | In the game |
 
 Butterflies are already a chain in the magical garden, and crystals in the dragon yard and
 the academy. New chains need names and drawings of their own, as a piece can only merge

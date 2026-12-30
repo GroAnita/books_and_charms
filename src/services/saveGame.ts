@@ -10,6 +10,7 @@ import { parsePost } from "../systems/letterSystem";
 import { MAX_RATING } from "../systems/storyGarden";
 import { COLUMNS, ROWS, type Board } from "../systems/mergeSystem";
 import type { DailyRequest } from "../systems/requestSystem";
+import { parseZodiac } from "../systems/zodiacSystem";
 import type { GameState } from "../types/GameState";
 
 const DATABASE = "chapters-and-charms";
@@ -109,6 +110,7 @@ export function parseGameState(
     metShopkeeper: "metShopkeeper" in saved && saved.metShopkeeper === true,
     generators: "generators" in saved ? parseGenerators(saved.generators) : {},
     letters: "letters" in saved ? parsePost(saved.letters) : null,
+    zodiac: parseZodiac("zodiac" in saved ? saved.zodiac : null),
   };
 }
 

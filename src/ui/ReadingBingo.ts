@@ -44,6 +44,7 @@ const NEXT_PROJECT: Record<ProjectId, string> = {
   observatory: "the sleeping Celestial Observatory",
   archives: "the hidden library of the Forbidden Archives",
   story: "someone inside the open book",
+  zodiac: "a small door of light in one of Juniper’s books",
 };
 
 interface Options {

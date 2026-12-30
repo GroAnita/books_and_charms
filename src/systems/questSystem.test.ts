@@ -24,9 +24,11 @@ import {
   currentQuest,
   currentTasks,
   isMeetingDue,
+  isHalfway,
   newAcquaintance,
   pagesFound,
   startNextProject,
+  talesFound,
   taskNeeds,
 } from "./questSystem";
 
@@ -157,10 +159,11 @@ describe("startNextProject", () => {
   });
 
   it.each([
-    ["conservatory", ["conservatory", "observatory", "archives", "story"]],
-    ["observatory", ["observatory", "archives", "story"]],
-    ["archives", ["archives", "story"]],
-    ["story", ["story"]],
+    ["conservatory", ["conservatory", "observatory", "archives", "story", "zodiac"]],
+    ["observatory", ["observatory", "archives", "story", "zodiac"]],
+    ["archives", ["archives", "story", "zodiac"]],
+    ["story", ["story", "zodiac"]],
+    ["zodiac", ["zodiac"]],
   ] as const)("opens the %s after the room before it and a shelf", (room, left) => {
     const last = left.flatMap((name) => projects[name].map(({ id }) => id));
     const next = startNextProject({
@@ -280,6 +283,7 @@ describe("finishing a room's stages", () => {
     ["observatory", 20, 60],
     ["archives", 20, 60],
     ["story", 20, 60],
+    ["zodiac", 20, 60],
   ] as const)("gives the same energy for each %s stage, and more for the last", (room, energy, last) => {
     const gained = projects[room].map(
       (quest) =>
@@ -302,6 +306,7 @@ describe("finishing a room's stages", () => {
     ["observatory", 3408],
     ["archives", 3614],
     ["story", 3710],
+    ["zodiac", 5912],
   ] as const)("takes the right number of taps in the %s", (room, expected) => {
     const taps = projects[room]
       .flatMap(({ tasks }) => tasks.flatMap(({ needs }) => needs))
@@ -396,6 +401,63 @@ describe("the unfinished story", () => {
       "type-case",
       "feather-basket",
     ]);
+  });
+});
+
+describe("the zodiac sanctuary", () => {
+  const { zodiac } = projects;
+
+  it("has 24 tasks and a star tale in every stage", () => {
+    const completedQuests = zodiac.map(({ id }) => id);
+    expect(zodiac.map(({ tasks }) => tasks.length)).toEqual(Array(6).fill(24));
+    expect(talesFound({ completedQuests })).toEqual(zodiac);
+    expect(pagesFound({ completedQuests })).toEqual([]);
+    expect(cluesFound({ completedQuests })).toEqual([]);
+  });
+
+  it("gives a present once, when half of the tasks are done", () => {
+    const [quest] = zodiac;
+    const finish = (index: number) => {
+      const { id, needs } = quest.tasks[index];
+      const board = needs.flatMap(({ itemId, count }) =>
+        Array<string>(count).fill(itemId),
+      );
+      const completedTasks = quest.tasks.slice(0, index).map((task) => task.id);
+      return completeTask(
+        { ...newGame(board), project: "zodiac", completedTasks },
+        id,
+      )!;
+    };
+    expect(finish(11).halfway).toBe(quest);
+    expect(finish(11).state.energy.amount).toBe(120);
+    expect(finish(10).halfway).toBeUndefined();
+    expect(finish(12).state.energy.amount).toBe(100);
+    expect(isHalfway(repairShelf, 2)).toBe(false);
+  });
+
+  it("introduces Selene at the start, and Orion in the second stage", () => {
+    const at = (done: number) =>
+      newAcquaintance({
+        project: "zodiac",
+        completedQuests: zodiac.slice(0, done).map(({ id }) => id),
+      })?.asker;
+    expect([0, 1, 2, 3, 4, 5].map(at)).toEqual([
+      "selene",
+      "orion",
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it("has smaller tasks beside each piece of level ten", () => {
+    for (const { tasks } of zodiac) {
+      const big = tasks.findIndex(({ needs }) =>
+        needs.some(({ itemId }) => getItem(itemId).level === 10),
+      );
+      if (big >= 0) expect(big).toBe(17);
+    }
   });
 });
 

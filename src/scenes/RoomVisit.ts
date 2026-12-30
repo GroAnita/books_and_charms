@@ -3,6 +3,8 @@ import { projects, type ProjectId } from "../data/quests";
 import { roomNames } from "../data/roomNames";
 import type { Artwork } from "../services/artwork";
 import { roomPictures } from "../systems/pictureSystem";
+import { zodiacPictures, type Zodiac } from "../systems/zodiacSystem";
+import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
 import { RoomLife } from "./RoomLife";
 import { createEmptyRoom } from "./drawings";
@@ -26,7 +28,7 @@ export class RoomVisit {
     this.artwork = artwork;
   }
 
-  open(room: ProjectId) {
+  open(room: ProjectId, state: GameState) {
     this.close();
     const { scene } = this;
     // Covers the courtyard, so nothing behind the room can be pressed.
@@ -51,7 +53,8 @@ export class RoomVisit {
       .container(0, 0, [back, frame, name, words, ...button.parts])
       .setDepth(DEPTH);
     this.screen = screen;
-    void this.show(screen, lastStage.after);
+    const zodiac = room === "zodiac" ? state.zodiac : undefined;
+    void this.show(screen, lastStage.after, zodiac);
   }
 
   private close() {
@@ -61,8 +64,15 @@ export class RoomVisit {
     this.screen = null;
   }
 
-  private async show(screen: Phaser.GameObjects.Container, picture: string) {
-    const pictures = roomPictures(picture);
+  private async show(
+    screen: Phaser.GameObjects.Container,
+    picture: string,
+    zodiac?: Zodiac,
+  ) {
+    const pictures = [
+      ...roomPictures(picture),
+      ...(zodiac ? zodiacPictures({ zodiac }) : []),
+    ];
     if (!this.artwork.isSettled(pictures)) {
       const waiting = this.draw(
         createEmptyRoom(this.scene, "Lighting the lamps…"),
@@ -85,7 +95,7 @@ export class RoomVisit {
     screen.add(drawing);
     const seed = createStorySeed(this.scene, drawing);
     if (seed) screen.add(seed);
-    this.life = RoomLife.create(this.scene, drawing);
+    this.life = RoomLife.create(this.scene, drawing, undefined, zodiac);
     if (this.life) screen.add(this.life.view);
   }
 

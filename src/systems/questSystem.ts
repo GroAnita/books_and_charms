@@ -46,7 +46,8 @@ export function newAcquaintance(state: Progress): Quest | null {
     ({ id, asker }) =>
       asker === quest.asker && state.completedQuests.includes(id),
   );
-  return characters[quest.asker]?.greeting && !isKnown ? quest : null;
+  const { greeting, welcome } = characters[quest.asker] ?? {};
+  return (greeting || welcome) && !isKnown ? quest : null;
 }
 
 /** The stages whose clues were found so far, oldest first. */
@@ -61,6 +62,18 @@ export function pagesFound({
   completedQuests,
 }: Pick<GameState, "completedQuests">): Quest[] {
   return quests.filter(({ id, page }) => page && completedQuests.includes(id));
+}
+
+/** The stages whose star tales were found so far. */
+export function talesFound({
+  completedQuests,
+}: Pick<GameState, "completedQuests">): Quest[] {
+  return quests.filter(({ id, tale }) => tale && completedQuests.includes(id));
+}
+
+/** True when the player has done this many tasks and gets the small present. */
+export function isHalfway({ tasks, halfway }: Quest, done: number): boolean {
+  return halfway !== undefined && done === Math.ceil(tasks.length / 2);
 }
 
 /** True when the last shopkeeper looks up from the book for the first time. */
@@ -132,13 +145,14 @@ export function isTaskReady(board: Board, task: Task): boolean {
 
 /**
  * Finishes a task and takes its materials off the board, once only. The last
- * task finishes the stage, which gives its energy and tidies the board.
+ * task finishes the stage, which gives its energy and tidies the board. Halfway
+ * there can be a small present.
  * Returns null when the task is not a current one or something is missing.
  */
 export function completeTask(
   state: GameState,
   taskId: string,
-): { state: GameState; usedCells: number[]; finished: Quest | null } | null {
+): { state: GameState; usedCells: number[]; finished: Quest | null; halfway?: Quest } | null {
   const left = currentTasks(state);
   const task = left.find(({ id }) => id === taskId);
   if (!task || !isTaskReady(state.board, task)) return null;
@@ -154,10 +168,17 @@ export function completeTask(
   }
   if (left.length > 1) {
     const completedTasks = [...state.completedTasks, taskId];
+    const quest = currentQuest(state);
+    const next = { ...state, board, completedTasks };
+    if (!isHalfway(quest, quest.tasks.length - left.length + 1)) {
+      return { state: next, usedCells, finished: null };
+    }
+    const energy = addEnergy(state.energy, quest.halfway?.energy ?? 0);
     return {
-      state: { ...state, board, completedTasks },
+      state: { ...next, energy },
       usedCells,
       finished: null,
+      halfway: quest,
     };
   }
 

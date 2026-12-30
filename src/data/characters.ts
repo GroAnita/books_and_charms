@@ -1,18 +1,24 @@
 import type { askers } from "./quests";
 
+export interface Line {
+  says: string;
+  answer: string;
+}
+
 export interface Character {
   name: string;
   role: string;
   /** Said the first time they ask for help. Leave it out to skip the meeting. */
   greeting?: string;
+  /** Said instead by someone who has more to say, with what the player answers. */
+  welcome?: Line[];
 }
 
-/** The people and cats who come back in several rooms. See WORLD.md. */
 /**
  * What the last shopkeeper says at the first meeting, and what the player
  * answers. It is shown once, and can be read again in the story so far.
  */
-export const firstMeeting = [
+export const firstMeeting: Line[] = [
   {
     says: "Oh! You turned the page. I had so hoped that somebody would.",
     answer: "Hello!",
@@ -28,6 +34,7 @@ export const firstMeeting = [
   { says: "Shall we write it together?", answer: "Yes, let’s!" },
 ];
 
+/** The people and cats who come back in several rooms. See WORLD.md. */
 export const characters: Partial<
   Record<(typeof askers)[number], Character>
 > = {
@@ -45,4 +52,24 @@ export const characters: Partial<
   },
   // Has a first meeting of four lines instead of a greeting.
   shopkeeper: { name: "Juniper Page", role: "Keeper of the bookshop" },
+  selene: {
+    name: "Selene",
+    role: "Keeper of the eggs",
+    welcome: [
+      {
+        says: "Every star has a story, and every story has a guardian.",
+        answer: "Who are you?",
+      },
+      {
+        says: "I am Selene. This sanctuary has forgotten its light.",
+        answer: "Oh no!",
+      },
+      { says: "Will you help us remember?", answer: "Yes, I will!" },
+    ],
+  },
+  orion: {
+    name: "Orion",
+    role: "Keeper of the wheel",
+    greeting: "The wheel is not broken. It is resting. In several pieces.",
+  },
 };

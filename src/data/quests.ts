@@ -16,6 +16,8 @@ export const askers = [
   "witch",
   "warlock",
   "shopkeeper",
+  "selene",
+  "orion",
 ] as const;
 
 /** One stage of a project. Its drawing changes when every task is done. */
@@ -36,9 +38,19 @@ export interface Quest {
   cluePicture?: string;
   /** A page of the book about the player, found in the same way as a clue. */
   page?: string;
+  /** A short tale about the stars, found in the same way as a clue. */
+  tale?: string;
   tasks: Task[];
   /** Energy the player gets for finishing the stage. */
   energy?: number;
+  /** A small present when half of the tasks are done. */
+  halfway?: {
+    energy: number;
+    /** What the asker says. */
+    says: string;
+    /** The room looks like this from then on, until the stage is done. */
+    picture?: string;
+  };
   /** Furniture drawings, named after files in public/assets/furniture/. */
   before: string;
   after: string;
@@ -2009,6 +2021,273 @@ export const writeEnding: Quest = {
   after: "story-ending",
 };
 
+// The zodiac sanctuary, behind one of Juniper’s books. The numbers are planned in ZODIAC.md.
+
+export const restoreMosaic: Quest = {
+  id: "zodiac-mosaic",
+  title: "Restore the mosaic",
+  asker: "selene",
+  doneText: "There you are, all twelve of you. I had begun to talk to the dust.",
+  tale:
+    "Before there were maps, there was a floor. People stood on their star and asked which way was home.",
+  tasks: tasks(
+    "zodiac-mosaic",
+    { "zodiac-stardust-pouch": 2 },
+    { "zodiac-small-purple-candle": 1 },
+    { "zodiac-fallen-star": 1 },
+    { plank: 1, hammer: 1 },
+    { "zodiac-golden-star-candle": 1 },
+    { "zodiac-shooting-star": 1 },
+    { book: 1, "zodiac-stardust-pouch": 1 },
+    { "zodiac-golden-star-candle": 1, "zodiac-fallen-star": 1 },
+    { "plank-stack": 1 },
+    { "zodiac-celestial-star-cluster": 1 },
+    { "zodiac-moon-candle": 1 },
+    { "tool-kit": 1, "zodiac-fallen-star": 1 },
+    { "zodiac-moon-candle": 1, "zodiac-stardust-pouch": 1 },
+    { "zodiac-celestial-star-cluster": 1, "zodiac-small-purple-candle": 1 },
+    { "book-stack": 1 },
+    { "zodiac-shooting-star": 1, "zodiac-moon-candle": 1 },
+    { bookshelf: 1 },
+    { "zodiac-celestial-star-cluster": 1, "zodiac-fallen-star": 1 },
+    { "zodiac-celestial-candle-trio": 1 },
+    { "zodiac-shooting-star": 1, book: 1 },
+    { "zodiac-golden-crescent": 1 },
+    { "zodiac-celestial-candle-trio": 1, "zodiac-shooting-star": 1 },
+    { "zodiac-golden-crescent": 1, "zodiac-celestial-candle-trio": 1 },
+    { "zodiac-moon-and-stars-ornament": 1 },
+  ),
+  halfway: {
+    energy: 20,
+    says: "The dust is gone! Now I can see my own feet.",
+    picture: "zodiac-cleared",
+  },
+  energy: 20,
+  before: "zodiac-overgrown",
+  after: "zodiac-mosaic",
+  brings: ["zodiac-stardust-chest", "zodiac-candle-cabinet"],
+};
+
+export const relightLanterns: Quest = {
+  id: "zodiac-lanterns",
+  title: "Relight the lanterns",
+  asker: "orion",
+  doneText: "Light! I have been dusting the same corner for a century. It was a chair.",
+  tale:
+    "The first lantern was lit for one traveller. Nobody put it out, in case there was another.",
+  tasks: tasks(
+    "zodiac-lanterns",
+    { "zodiac-moonstone": 2 },
+    { "zodiac-golden-star-candle": 1 },
+    { "zodiac-polished-celestial-crystal": 1 },
+    { "zodiac-moon-candle": 1, "zodiac-stardust-pouch": 1 },
+    { book: 1, "zodiac-moonstone": 1 },
+    { "zodiac-crystal-cluster": 1 },
+    { "zodiac-celestial-candle-trio": 1 },
+    { "zodiac-celestial-star-cluster": 1 },
+    { "plank-stack": 1, hammer: 1 },
+    { "zodiac-polished-celestial-crystal": 1, "zodiac-moon-candle": 1 },
+    { "zodiac-star-geode": 1 },
+    { "zodiac-celestial-candle-trio": 1, "zodiac-shooting-star": 1 },
+    { "zodiac-golden-crescent": 1 },
+    { "tool-kit": 1, "zodiac-crystal-cluster": 1 },
+    { "zodiac-zodiac-lantern": 1 },
+    { "zodiac-star-geode": 1, book: 1 },
+    { bookshelf: 1 },
+    { "zodiac-zodiac-lantern": 1, "zodiac-crystal-cluster": 1 },
+    { "zodiac-celestial-star-cluster": 1, "zodiac-star-geode": 1 },
+    { "zodiac-floating-crystal": 1 },
+    { "zodiac-zodiac-lantern": 1, "zodiac-celestial-star-cluster": 1 },
+    { "zodiac-floating-crystal": 1, "zodiac-celestial-candle-trio": 1 },
+    { "zodiac-moon-and-stars-ornament": 1 },
+    { "zodiac-floating-star-lantern": 1 },
+  ),
+  halfway: {
+    energy: 20,
+    says: "One of them flickered! I did not jump. Selene jumped.",
+  },
+  energy: 20,
+  before: "zodiac-mosaic",
+  after: "zodiac-lanterns",
+  brings: ["zodiac-crystal-cabinet"],
+};
+
+export const rebuildWheel: Quest = {
+  id: "zodiac-wheel",
+  title: "Rebuild the wheel",
+  asker: "orion",
+  doneText: "It turns. It has not turned since the moon was in a better mood.",
+  tale:
+    "The wheel does not say what will happen. It only says whose turn it is to shine.",
+  tasks: tasks(
+    "zodiac-wheel",
+    { "zodiac-star-charm": 2 },
+    { "zodiac-polished-celestial-crystal": 1 },
+    { "zodiac-crescent-moon-charm": 1 },
+    { "zodiac-shooting-star": 1, "zodiac-star-charm": 1 },
+    { "zodiac-celestial-candle-trio": 1 },
+    { "zodiac-celestial-earrings": 1 },
+    { "book-stack": 1 },
+    { "zodiac-star-geode": 1 },
+    { "zodiac-moonstone-ring": 1 },
+    { "plank-stack": 1, "zodiac-crescent-moon-charm": 1 },
+    { "zodiac-celestial-star-cluster": 1, "zodiac-moon-candle": 1 },
+    { "zodiac-moonstone-ring": 1, "zodiac-crystal-cluster": 1 },
+    { "zodiac-zodiac-lantern": 1 },
+    { "zodiac-zodiac-bracelet": 1 },
+    { "tool-kit": 1, "zodiac-celestial-earrings": 1 },
+    { "zodiac-floating-crystal": 1 },
+    { "zodiac-golden-crescent": 1, "zodiac-celestial-earrings": 1 },
+    { "zodiac-zodiac-bracelet": 1, "zodiac-celestial-candle-trio": 1 },
+    { bookshelf: 1 },
+    { "zodiac-constellation-necklace": 1 },
+    { "zodiac-floating-crystal": 1, "zodiac-celestial-star-cluster": 1 },
+    { "zodiac-constellation-necklace": 1, book: 1 },
+    { "zodiac-floating-star-lantern": 1 },
+    { "zodiac-celestial-locket": 1 },
+  ),
+  halfway: {
+    energy: 20,
+    says: "Halfway round! That is further than I ever got.",
+  },
+  energy: 20,
+  before: "zodiac-lanterns",
+  after: "zodiac-wheel",
+  brings: ["zodiac-enchanted-jewellery-box"],
+};
+
+export const restoreStarLibrary: Quest = {
+  id: "zodiac-library",
+  title: "Restore the library",
+  asker: "selene",
+  doneText: "Every star has a story. Now they also have a shelf.",
+  tale:
+    "Someone wrote down all the stars, and left the last page empty. That was wise.",
+  tasks: tasks(
+    "zodiac-library",
+    { "zodiac-zodiac-sketch": 2 },
+    { "zodiac-celestial-earrings": 1 },
+    { "zodiac-constellation-scroll": 1 },
+    { "zodiac-crystal-cluster": 1, "zodiac-zodiac-sketch": 1 },
+    { "zodiac-celestial-star-cluster": 1 },
+    { "zodiac-birth-chart": 1 },
+    { "zodiac-celestial-candle-trio": 1, book: 1 },
+    { "zodiac-celestial-map": 1 },
+    { "plank-stack": 1, hammer: 1 },
+    { "zodiac-moonstone-ring": 1, "zodiac-constellation-scroll": 1 },
+    { "zodiac-celestial-map": 1, "zodiac-crystal-cluster": 1 },
+    { "zodiac-floating-crystal": 1 },
+    { "zodiac-astrology-journal": 1 },
+    { "book-stack": 1, "zodiac-birth-chart": 1 },
+    { "zodiac-zodiac-lantern": 1 },
+    { "zodiac-zodiac-bracelet": 1 },
+    { "zodiac-zodiac-handbook": 1 },
+    { "zodiac-grand-zodiac-atlas": 1 },
+    { "zodiac-golden-crescent": 1, "zodiac-celestial-map": 1 },
+    { bookshelf: 1 },
+    { "zodiac-zodiac-handbook": 1, "zodiac-moonstone-ring": 1 },
+    { "zodiac-enchanted-star-tome": 1 },
+    { "zodiac-zodiac-lantern": 1, "zodiac-star-geode": 1 },
+    { "zodiac-constellation-necklace": 1 },
+  ),
+  halfway: {
+    energy: 20,
+    says: "The books are humming. They do that when they are pleased.",
+  },
+  energy: 20,
+  before: "zodiac-wheel",
+  after: "zodiac-library",
+  brings: ["zodiac-astrologers-desk"],
+};
+
+export const wakeGuardian: Quest = {
+  id: "zodiac-shrine",
+  title: "Wake a guardian",
+  asker: "selene",
+  doneText: "Shh. One of the eggs is moving.",
+  tale:
+    "A guardian does not guard the treasure. It guards the one who is looking.",
+  tasks: tasks(
+    "zodiac-shrine",
+    { "zodiac-celestial-feather": 2 },
+    { "zodiac-constellation-scroll": 1 },
+    { "zodiac-tiny-star-filled-nest": 1 },
+    { "zodiac-celestial-earrings": 1, "zodiac-celestial-feather": 1 },
+    { "zodiac-celestial-candle-trio": 1 },
+    { "zodiac-celestial-egg": 1 },
+    { "zodiac-star-geode": 1 },
+    { book: 1, "zodiac-birth-chart": 1 },
+    { "zodiac-glowing-constellation-egg": 1 },
+    { "zodiac-celestial-star-cluster": 1, "zodiac-tiny-star-filled-nest": 1 },
+    { "plank-stack": 1, "zodiac-moon-candle": 1 },
+    { "zodiac-zodiac-bracelet": 1 },
+    { "zodiac-enchanted-zodiac-egg": 1 },
+    { "tool-kit": 1, "zodiac-celestial-egg": 1 },
+    { "zodiac-astrology-journal": 1 },
+    { "zodiac-floating-crystal": 1 },
+    { "zodiac-cracked-magical-egg": 1 },
+    { "zodiac-zodiac-guardian-summoning-orb": 1 },
+    { "zodiac-zodiac-lantern": 1, "zodiac-celestial-map": 1 },
+    { bookshelf: 1 },
+    { "zodiac-cracked-magical-egg": 1, "zodiac-celestial-star-cluster": 1 },
+    { "zodiac-sleeping-star-spirit": 1 },
+    { "zodiac-zodiac-bracelet": 1, "zodiac-star-geode": 1 },
+    { "zodiac-zodiac-handbook": 1 },
+  ),
+  halfway: {
+    energy: 20,
+    says: "The eggs are warm again. Put your hand here. Do you feel it?",
+  },
+  energy: 20,
+  before: "zodiac-library",
+  after: "zodiac-shrine",
+  brings: ["zodiac-celestial-nest"],
+};
+
+export const lightStarCeiling: Quest = {
+  id: "zodiac-ceiling",
+  title: "Light the star ceiling",
+  asker: "orion",
+  doneText: "The stars have found their places!",
+  thanks: "They are home again. May the stories here always guide you home.",
+  tale:
+    "And when the ceiling was lit, the stars leaned in to see who had done it.",
+  tasks: tasks(
+    "zodiac-ceiling",
+    { "zodiac-celestial-star-cluster": 1 },
+    { "zodiac-star-geode": 1, "zodiac-moon-candle": 1 },
+    { "zodiac-celestial-map": 1 },
+    { "zodiac-glowing-constellation-egg": 1 },
+    { "zodiac-moonstone-ring": 1, book: 1 },
+    { "zodiac-floating-crystal": 1 },
+    { "zodiac-golden-crescent": 1 },
+    { "plank-stack": 1, "zodiac-celestial-egg": 1 },
+    { "zodiac-zodiac-lantern": 1 },
+    { "zodiac-astrology-journal": 1, "zodiac-celestial-earrings": 1 },
+    { "zodiac-crystal-obelisk": 1 },
+    { "zodiac-moon-and-stars-ornament": 1 },
+    { "tool-kit": 1, "zodiac-star-geode": 1 },
+    { "zodiac-enchanted-zodiac-egg": 1 },
+    { "zodiac-zodiac-bracelet": 1, "zodiac-celestial-candle-trio": 1 },
+    { "zodiac-moon-and-stars-ornament": 1, "book-stack": 1 },
+    { bookshelf: 1 },
+    { "zodiac-crown-of-the-cosmos": 1 },
+    { "zodiac-celestial-orb": 1 },
+    { "zodiac-floating-star-lantern": 1 },
+    { "zodiac-astrology-journal": 1, "zodiac-glowing-constellation-egg": 1 },
+    { "zodiac-celestial-tiara": 1 },
+    { "zodiac-crystal-obelisk": 1, "zodiac-moonstone-ring": 1 },
+    { "zodiac-enchanted-crystal-sphere": 1 },
+  ),
+  halfway: {
+    energy: 20,
+    says: "The first stars are awake. They would like to know what year it is.",
+  },
+  energy: 60,
+  before: "zodiac-shrine",
+  after: "zodiac-ceiling",
+};
+
 type QuestList = [Quest, ...Quest[]];
 
 /**
@@ -2101,6 +2380,14 @@ export const projects = {
     lightWayHome,
     writeEnding,
   ] as QuestList,
+  zodiac: [
+    restoreMosaic,
+    relightLanterns,
+    rebuildWheel,
+    restoreStarLibrary,
+    wakeGuardian,
+    lightStarCeiling,
+  ] as QuestList,
 };
 
 export type ProjectId = keyof typeof projects;
@@ -2115,6 +2402,7 @@ export const rooms: ProjectId[] = [
   "observatory",
   "archives",
   "story",
+  "zodiac",
 ];
 
 export const quests: Quest[] = Object.values(projects).flat();

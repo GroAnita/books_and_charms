@@ -8,15 +8,20 @@ The room is purple stone, warm brass and midnight blue. The observatory looks ou
 This is a small room with the stars inside it: candles, velvet, and creatures in eggs.
 
 It opens after the first full shelf that follows the story, and is restored once. After that the
-player wakes the twelve guardians, one at a time. Nothing here is built yet. The plan follows the
+player wakes the twelve guardians, one at a time. The plan follows the
 guide that came with the drawings, and says so where it does something else.
+
+The six stages, choosing a sign and the first egg are in the game. To try them, open
+http://localhost:5173/?zodiac, or ?zodiac=5 for the fifth stage. What moves is in
+`src/data/zodiacLife.ts`. The other eleven guardians, the three wishes and the guardian in the
+courtyard are not built yet.
 
 ## The keepers
 
 | Who | Role | How they are |
 | --- | ---- | ------------ |
-| Selene | Keeper of the moon and the eggs | Warm and calm. Talks to the eggs, and waits for an answer |
-| Orion | Keeper of the wheel and the ceiling | Cheerful and proud. Has repaired the wheel before, which is why it is broken |
+| Selene | Keeper of the eggs | Warm and calm. Talks to the eggs, and waits for an answer |
+| Orion | Keeper of the wheel | Cheerful and proud. Has repaired the wheel before, which is why it is broken |
 
 Selene opens the room: “Every star has a story, and every story has a guardian. The sanctuary has
 forgotten its light. Will you help us remember?”
@@ -32,11 +37,11 @@ stage 5, when the first egg is ready.
 
 | Stage | Station | Who asks | Small tasks | Energy |
 | ----- | ------- | -------- | ----------- | ------ |
-| 1. Clear and restore the mosaic | Floor mosaic | Selene | 24 | 366 |
+| 1. Restore the mosaic | Floor mosaic | Selene | 24 | 366 |
 | 2. Relight the lanterns | Constellation lanterns | Orion | 24 | 570 |
-| 3. Rebuild the zodiac wheel | Zodiac wheel | Orion | 24 | 730 |
-| 4. Restore the star library | Astrological library | Selene | 24 | 1244 |
-| 5. Wake the first guardian | Guardian shrine | Selene | 24 | 1226 |
+| 3. Rebuild the wheel | Zodiac wheel | Orion | 24 | 730 |
+| 4. Restore the library | Astrological library | Selene | 24 | 1244 |
+| 5. Wake a guardian | Guardian shrine | Selene | 24 | 1226 |
 | 6. Light the star ceiling | Star ceiling | Orion | 24 | 1776 |
 
 That is 144 small tasks and 5912 energy, against 160 tasks and 3710 energy in the last room.
@@ -63,12 +68,12 @@ kept in “The story so far”.
 | 2 | “Light! I have been dusting the same corner for a century. It was a chair.” | “The first lantern was lit for one traveller. Nobody put it out, in case there was another.” |
 | 3 | “It turns. It has not turned since the moon was in a better mood.” | “The wheel does not say what will happen. It only says whose turn it is to shine.” |
 | 4 | “Every star has a story. Now they also have a shelf.” | “Someone wrote down all the stars, and left the last page empty. That was wise.” |
-| 5 | “Oh, look at you. You chose well. Or perhaps you were chosen.” | “A guardian does not guard the treasure. It guards the one who is looking.” |
-| 6 | “The constellations have found their places again. May the stories you discover here always guide you home.” | “And when the ceiling was lit, the stars leaned in to see who had done it.” |
+| 5 | “Shh. One of the eggs is moving.” | “A guardian does not guard the treasure. It guards the one who is looking.” |
+| 6 | “They are home again. May the stories here always guide you home.” | “And when the ceiling was lit, the stars leaned in to see who had done it.” |
 
 ### Tasks
 
-**1. Clear and restore the mosaic**
+**1. Restore the mosaic**
 
 1. 2 stardust pouch (4 energy)
 2. 1 small purple candle (2 energy)
@@ -122,7 +127,7 @@ kept in “The story so far”.
 23. 1 moon and stars ornament (64 energy)
 24. 1 floating star lantern (64 energy)
 
-**3. Rebuild the zodiac wheel**
+**3. Rebuild the wheel**
 
 1. 2 golden star charm (4 energy)
 2. 1 polished celestial crystal (4 energy)
@@ -149,7 +154,7 @@ kept in “The story so far”.
 23. 1 floating star lantern (64 energy)
 24. 1 celestial locket (128 energy)
 
-**4. Restore the star library**
+**4. Restore the library**
 
 1. 2 zodiac sketch (4 energy)
 2. 1 celestial earrings (8 energy)
@@ -176,7 +181,7 @@ kept in “The story so far”.
 23. 1 zodiac lantern, 1 violet geode (48 energy)
 24. 1 constellation necklace (64 energy)
 
-**5. Wake the first guardian**
+**5. Wake a guardian**
 
 1. 2 celestial feather (4 energy)
 2. 1 constellation scroll (4 energy)
@@ -352,8 +357,8 @@ Players who ask their device for less motion see a still room.
 
 ## Order of building
 
-1. The room with six stages, chains, generators and room pictures, and a `?zodiac` test game.
-2. The sign, the first egg and the medallion on the wheel.
+1. Done: the room with six stages, chains, generators and room pictures, and a `?zodiac` test game.
+2. Done: the sign, the first egg and the medallion on the wheel.
 3. The other eleven guardians, the collection, the three wishes and the courtyard.
 
 ## Drawing list

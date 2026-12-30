@@ -37,6 +37,12 @@ describe("parseGameState", () => {
         isRead: true,
         answers: { 4: 1 },
       },
+      zodiac: {
+        hasMet: true,
+        sign: "gemini",
+        awake: ["gemini", "leo"],
+        companion: "leo",
+      },
     };
     expect(parseGameState(state)).toEqual(state);
   });

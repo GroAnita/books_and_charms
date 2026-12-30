@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import {
   PICTURE,
   livingRooms,
+  stageIn,
   type Flyers,
   type FlyingBook,
   type Glow,
@@ -12,6 +13,8 @@ import {
   type Area,
 } from "../data/livingRooms";
 import { courtyardLife } from "../data/courtyard";
+import { guardianOf, medallionOf, signs } from "../data/zodiac";
+import type { Zodiac } from "../systems/zodiacSystem";
 import { MOONWING } from "../systems/pictureSystem";
 import { FONT } from "./buttons";
 
@@ -60,13 +63,14 @@ export class RoomLife {
     scene: Phaser.Scene,
     drawing: Phaser.GameObjects.Image,
     stage?: number,
+    zodiac?: Zodiac,
   ) {
     const { key } = drawing.texture;
-    const room = [courtyardLife, ...livingRooms].find(({ pictures }) =>
-      pictures.includes(key),
+    const room = [courtyardLife, ...livingRooms].find(
+      (room) => stageIn(room, key) >= 0,
     );
     if (!room) return null;
-    return new RoomLife(scene, drawing, room, stage ?? room.pictures.indexOf(key));
+    return new RoomLife(scene, drawing, room, stage ?? stageIn(room, key), zodiac);
   }
 
   private constructor(
@@ -74,6 +78,7 @@ export class RoomLife {
     drawing: Phaser.GameObjects.Image,
     room: LivingRoom,
     stage: number,
+    zodiac?: Zodiac,
   ) {
     const { key } = drawing.texture;
     this.scene = scene;
@@ -109,6 +114,7 @@ export class RoomLife {
         this.addSnores(...this.place(x, y));
       }
     }
+    if (zodiac) this.addZodiac(zodiac, isStill);
     for (const guest of this.here(room.guests)) this.addGuest(guest, isStill);
     for (const book of this.here(room.books)) this.addBook(book, isStill);
     if (!isStill) {
@@ -131,6 +137,34 @@ export class RoomLife {
     for (const tween of this.tweens) tween.remove();
     this.view.destroy();
     for (const key of this.ownTextures) this.scene.textures.remove(key);
+  }
+
+  /** The medallions, the glow of the chosen sign and the guardian on its cushion. */
+  private addZodiac({ sign, awake, companion }: Zodiac, isStill: boolean) {
+    const { wheel, cushion } = this.room;
+    if (wheel && this.stage >= wheel.from) {
+      signs.forEach(({ id }, index) => {
+        const [x, y] = wheel.slots[index];
+        const key = medallionOf(id);
+        if (awake.includes(id) && this.scene.textures.exists(key)) {
+          const medallion = this.scene.add.image(...this.place(x, y), key);
+          this.view.add(medallion.setScale(wheel.size / medallion.width));
+        }
+        if (id !== sign) return;
+        const size = wheel.size * 2.3;
+        const glow = { x, y, width: size, height: size, from: wheel.from };
+        const tint = 0xffc860;
+        if (isStill) this.addLight(x, y, size, size).setTint(tint).setAlpha(0.5);
+        else this.addGlow({ ...glow, tint, brightest: 0.85, duration: 2600 });
+      });
+    }
+    if (!cushion || !companion || this.stage < cushion.from) return;
+    const id = guardianOf(companion);
+    if (!this.scene.textures.exists(id)) return;
+    const { width, height } = this.scene.textures.get(id).getSourceImage();
+    // Tall ones are as high as the wide ones are wide.
+    const share = Math.min(1, width / height);
+    this.addGuest({ ...cushion, id, width: cushion.width * share }, isStill);
   }
 
   private addGuest(guest: Guest, isStill: boolean) {
@@ -919,7 +953,7 @@ export class RoomLife {
 
   /** Copies a part of the room picture to a texture and edits it there. */
   private copyFromPicture(
-    copy: string,
+    name: string,
     key: string,
     area: { x: number; y: number; width: number; height: number },
     edit: (context: CanvasRenderingContext2D) => void,
@@ -927,7 +961,8 @@ export class RoomLife {
     const { textures } = this.scene;
     const picture = textures.get(key).getSourceImage() as HTMLImageElement;
     const scale = picture.width / this.size.width;
-    if (textures.exists(copy)) textures.remove(copy);
+    // The same picture can fade into itself, and then both need their copies.
+    const copy = `${name}-${Phaser.Math.RND.uuid()}`;
     const canvas = textures.createCanvas(
       copy,
       Math.round(area.width * scale),

@@ -1,9 +1,11 @@
 import { expect, it } from "vitest";
 import { projects, rooms } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
+import { eggOf, guardianOf, medallionOf, signs } from "../data/zodiac";
 import { roomGame } from "../services/devShortcuts";
 import { newGame } from "./bingoSystem";
 import {
+  currentRoomPicture,
   pictureFile,
   picturesNow,
   picturesSoon,
@@ -84,6 +86,27 @@ it("the story brings its paper sky, and its colour runs from each scene", () => 
   expect(spreadsFrom("story-blank")).toBeNull();
   for (const { after } of projects.story) expect(spreadsFrom(after)).not.toBeNull();
   expect(spreadsFrom("archives-book")).toBeNull();
+});
+
+it("the sanctuary is cleared halfway through its first stage", () => {
+  const state = roomGame("zodiac", 1);
+  const tasks = projects.zodiac[0].tasks.map(({ id }) => id);
+  const after = (done: number) =>
+    currentRoomPicture({ ...state, completedTasks: tasks.slice(0, done) });
+  expect(after(11)).toBe("zodiac-overgrown");
+  expect(after(12)).toBe("zodiac-cleared");
+  expect(picturesUpTo("zodiac-cleared")).toEqual([
+    "zodiac-overgrown",
+    "zodiac-cleared",
+  ]);
+});
+
+it("every egg, guardian and medallion is drawn", () => {
+  for (const { id } of signs) {
+    for (const key of [eggOf(id), guardianOf(id), medallionOf(id)]) {
+      expect(drawn).toContain(`/public/${pictureFile(key)}`);
+    }
+  }
 });
 
 it("knows the pictures that came before", () => {

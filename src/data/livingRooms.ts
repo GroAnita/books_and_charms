@@ -3,6 +3,7 @@ import { archivesLife } from "./archivesLife";
 import { conservatoryLife } from "./conservatoryLife";
 import { observatoryLife } from "./observatoryLife";
 import { storyLife } from "./storyLife";
+import { zodiacLife } from "./zodiacLife";
 
 /** The size of the room pictures that the places are measured on. */
 export const PICTURE = { width: 1536, height: 1024 };
@@ -126,6 +127,8 @@ export interface Area {
 export interface LivingRoom {
   /** Its pictures in order: abandoned, then one for each finished stage. */
   pictures: string[];
+  /** Another picture of the start, for when the worst is cleared away. */
+  tidied?: string;
   /** The size of its pictures, when it is not PICTURE. */
   size?: { width: number; height: number };
   /** How bright the first picture is, from 0 to 1. Guests are as dark. */
@@ -175,6 +178,10 @@ export interface LivingRoom {
   writing?: Writing;
   orbit?: Orbit;
   constellation?: Constellation;
+  /** Where the medallions of the awake guardians go, in the order of the signs. */
+  wheel?: { slots: [number, number][]; size: number; from: number };
+  /** Where the guardian that the player has chosen lies. */
+  cushion?: Placed & { width: number };
 }
 
 export const livingRooms: LivingRoom[] = [
@@ -183,4 +190,10 @@ export const livingRooms: LivingRoom[] = [
   observatoryLife,
   archivesLife,
   storyLife,
+  zodiacLife,
 ];
+
+/** The number of finished stages in a room picture, or -1 when it is not its own. */
+export function stageIn({ pictures, tidied }: LivingRoom, picture: string) {
+  return picture === tidied ? 0 : pictures.indexOf(picture);
+}

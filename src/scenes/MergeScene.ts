@@ -40,6 +40,7 @@ import {
   pagesFound,
   startNextProject,
 } from "../systems/questSystem";
+import { isEggWaiting, isWelcomeDue } from "../systems/zodiacSystem";
 import type { Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { Parchment } from "../ui/Parchment";
@@ -59,6 +60,7 @@ import { showNoticeboard } from "../ui/noticeboard";
 import { showMagicResting } from "../ui/magicResting";
 import { showPotionStall } from "../ui/potionStall";
 import { showStorySoFar } from "../ui/storySoFar";
+import { showEgg, showSigns } from "../ui/zodiacSigns";
 import { CourtyardView } from "./CourtyardView";
 import { EnergyBar } from "./EnergyBar";
 import { GiftChest } from "./GiftChest";
@@ -168,7 +170,7 @@ export class MergeScene extends Phaser.Scene {
       setState: (state) => this.updateState(state),
       onNextProject: () => {
         this.roomView.startProject(this.state);
-        this.parchment.whenClosed(() => this.roomView.meetShopkeeper());
+        this.parchment.whenClosed(() => this.roomView.meetSomeoneNew());
       },
     });
     this.taskCards = new TaskCards(this, this.state, this.artwork, {
@@ -182,6 +184,13 @@ export class MergeScene extends Phaser.Scene {
       onShowClues: () => this.showClues(),
       onShowPages: () => this.showPages(),
       onMet: () => this.updateState({ ...this.state, metShopkeeper: true }),
+      onWelcomed: () => {
+        const zodiac = { ...this.state.zodiac, hasMet: true };
+        this.updateState({ ...this.state, zodiac });
+        this.showSigns();
+      },
+      onEggWaiting: () => this.showEgg(),
+      onShowSigns: () => this.showSigns(),
       onStoryEnd: () => this.courtyard.comeHome(this.state),
     });
     this.courtyard = new CourtyardView(this, this.state, this.artwork, {
@@ -214,7 +223,14 @@ export class MergeScene extends Phaser.Scene {
   /** The player walks in from the courtyard. */
   private enterShop() {
     this.bringGenerators();
-    if (isMeetingDue(this.state)) this.roomView.meetShopkeeper();
+    if (isMeetingDue(this.state) || isWelcomeDue(this.state)) {
+      this.roomView.meetSomeoneNew();
+    }
+    // The game could have been closed before the egg hatched.
+    if (isEggWaiting(this.state)) {
+      this.roomView.open();
+      this.time.delayedCall(600, () => this.showEgg());
+    }
     if (!isShelfFull(this.state)) return;
     this.roomView.open();
     this.time.delayedCall(600, () => this.readingBingo.showChallenge());
@@ -238,9 +254,10 @@ export class MergeScene extends Phaser.Scene {
       showStorySoFar({
         parchment,
         state,
-        onVisit: (room) => this.roomVisit.open(room),
+        onVisit: (room) => this.roomVisit.open(room, this.state),
         onShowClues: () => this.showClues(),
         onShowPages: () => this.showPages(),
+        onShowSigns: () => this.showSigns(),
         onShowLetters: () => showOldLetters(parchment, this.state),
         onShowAlbum: () => this.album.show(),
       });
@@ -336,6 +353,22 @@ export class MergeScene extends Phaser.Scene {
 
   private showPages() {
     showPages(this.parchment, pagesFound(this.state));
+  }
+
+  private showSigns() {
+    showSigns(this.signOptions());
+  }
+
+  private showEgg() {
+    showEgg(this.signOptions());
+  }
+
+  private signOptions() {
+    return {
+      parchment: this.parchment,
+      getState: () => this.state,
+      setState: (state: GameState) => this.updateState(state),
+    };
   }
 
   private updateBoard(board: Board) {
@@ -491,7 +524,10 @@ export class MergeScene extends Phaser.Scene {
     used.forEach((piece, index) => this.flyTo(piece, spot, index * 90));
     this.burst(spot);
 
-    const { finished } = result;
+    const { finished, halfway } = result;
+    if (halfway) {
+      this.time.delayedCall(700, () => this.roomView.givePresent(halfway));
+    }
     if (!finished) return;
     this.tidyPieces();
     const { held } = this.putAwayBasket;

@@ -12,6 +12,8 @@ import {
   type Card,
 } from "../systems/bingoSystem";
 import { HOLDS, largestSize } from "../systems/growSystem";
+import { newZodiac, type Zodiac } from "../systems/zodiacSystem";
+import type { SignId } from "../data/zodiac";
 import type { GameState } from "../types/GameState";
 import { clearGame, loadGame, useSaveSlot } from "./saveGame";
 
@@ -20,7 +22,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?garden plays a test game where the garden was just finished.
  * - ?bingo plays one where a bingo card was just finished.
  * - ?yard plays one where the dragon yard begins. ?yard=5 starts at stage 5.
- * - ?academy, ?conservatory, ?observatory, ?archives and ?story do
+ * - ?academy, ?conservatory, ?observatory, ?archives, ?story and ?zodiac do
  *   the same.
  * - ?generators has generators of every size, and pieces to build with.
  * - ?letters has the first letter from the academy. ?letters=12 has the twelfth.
@@ -41,6 +43,7 @@ export async function useShortcuts(): Promise<GameState | null> {
       "observatory",
       "archives",
       "story",
+      "zodiac",
     ] as const
   ).find((name) => url.searchParams.has(name));
   const stage = room ? url.searchParams.get(room) : null;
@@ -146,10 +149,18 @@ export function roomGame(room: ProjectId, stage: number): GameState {
       ...before.flatMap((id) => projects[id]),
       ...done,
     ]),
-    energy: { ...state.energy, amount: 3800 },
-    metShopkeeper: room === "story" && stage > 1,
+    energy: { ...state.energy, amount: 6200 },
+    metShopkeeper: room === "zodiac" || (room === "story" && stage > 1),
+    zodiac: zodiacAt(room === "zodiac" ? stage : 0),
     generators: fullGrown(),
   };
+}
+
+/** From the second stage a sign is chosen, and in the last one its egg has hatched. */
+function zodiacAt(stage: number): Zodiac {
+  if (stage < 2) return newZodiac();
+  const awake: SignId[] = stage > 5 ? ["gemini"] : [];
+  return { hasMet: true, sign: "gemini", awake, companion: awake[0] ?? null };
 }
 
 /** Every generator as large as it gets, so a test game never has to wait. */
@@ -214,7 +225,7 @@ export function courtyardGame(restored: number): GameState {
   const state = roomGame(next ?? rooms[rooms.length - 1], 1);
   if (next) return state;
   const completedQuests = idsOf(rooms.flatMap((id) => projects[id]));
-  return { ...state, project: "shelf", completedQuests, metShopkeeper: true };
+  return { ...state, project: "shelf", completedQuests, metShopkeeper: true, zodiac: zodiacAt(6) };
 }
 
 function idsOf(quests: Quest[]): string[] {

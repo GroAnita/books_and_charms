@@ -1,10 +1,11 @@
 import * as Phaser from "phaser";
-import { characters, firstMeeting } from "../data/characters";
+import { characters, firstMeeting, type Line } from "../data/characters";
 import { projects, writeEnding, type Quest } from "../data/quests";
 import { PICTURE } from "../data/livingRooms";
 import type { Artwork } from "../services/artwork";
 import {
   currentRoomPicture,
+  pictureBefore,
   picturesUpTo,
   revealPictures,
   roomPictures,
@@ -20,6 +21,11 @@ import {
   newAcquaintance,
   pagesFound,
 } from "../systems/questSystem";
+import {
+  isEggWaiting,
+  isWelcomeDue,
+  zodiacPictures,
+} from "../systems/zodiacSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
 import { RoomLife } from "./RoomLife";
@@ -47,6 +53,8 @@ const THANKS_DELAY = 700;
 const LIGHT = { in: 900, out: 2200 };
 /** How long the colour takes to run out over the paper, in ms. */
 const SPREAD = 3000;
+/** How long it takes to clear a room, halfway through its first stage, in ms. */
+const CLEARING = 2400;
 const SPREADING = "spreading-colour";
 
 /** What one of the characters says on the room screen. */
@@ -73,6 +81,12 @@ interface Options {
   onShowPages: () => void;
   /** Called when the first meeting with the last shopkeeper is over. */
   onMet: () => void;
+  /** Called when Selene has said hello, and asks for a sign. */
+  onWelcomed: () => void;
+  /** Called when the first egg in the sanctuary is ready to hatch. */
+  onEggWaiting: () => void;
+  /** Called when the player wants to see the signs and the star tales. */
+  onShowSigns: () => void;
   /** Called when the last page is read, and it is time to go home. */
   onStoryEnd: () => void;
 }
@@ -96,6 +110,10 @@ export class RoomView {
   private found: Quest | null = null;
   /** The stage whose asker is introducing themselves. */
   private meeting: Quest | null = null;
+  /** How much of it they have said. */
+  private said = 0;
+  /** The stage that is half done, while the asker gives a present. */
+  private present: Quest | null = null;
   /** What the last shopkeeper is saying at the first meeting. */
   private line: number | null = null;
   /** Everything that moves in the drawing. Only there while the room is open. */
@@ -148,8 +166,10 @@ export class RoomView {
   }
 
   refresh(state: GameState) {
+    const isNew = state.zodiac !== this.state.zodiac;
     this.state = state;
     if (!this.screen.visible) return;
+    if (isNew && this.life && !this.celebrating) this.bringToLife(900);
     const quest = currentQuest(state);
     const done = isProjectDone(state);
     this.heading.setText(
@@ -168,6 +188,10 @@ export class RoomView {
       this.addFirstMeeting(this.line);
       return;
     }
+    if (this.present) {
+      this.addPresent(this.present);
+      return;
+    }
     if (this.meeting) {
       this.addMeeting(this.meeting);
       return;
@@ -179,7 +203,7 @@ export class RoomView {
   /** Opens the room, shows what a finished stage changed and says thank you. */
   reveal(quest: Quest) {
     this.celebrating = quest;
-    this.swapDrawing(quest.before, 0);
+    this.swapDrawing(pictureBefore(quest), 0);
     this.open();
     const pictures = revealPictures(quest);
     if (this.artwork.isSettled(pictures)) this.shake(quest);
@@ -208,6 +232,18 @@ export class RoomView {
     });
   }
 
+  /** Halfway through a stage the asker has a small present. */
+  givePresent(quest: Quest) {
+    this.present = quest;
+    this.open();
+    const picture = quest.halfway?.picture;
+    if (!picture) return;
+    void this.artwork.ready(roomPictures(picture)).then(() => {
+      this.swapDrawing(picture, CLEARING);
+      this.sparkle();
+    });
+  }
+
   /** Swaps the finished drawing for the next thing to restore. */
   startProject(state: GameState) {
     this.state = state;
@@ -216,12 +252,14 @@ export class RoomView {
   }
 
   /**
-   * The open book fills the screen with light, and the last shopkeeper looks
-   * up from a page. Only happens once.
+   * An open book fills the screen with light, and the last shopkeeper looks
+   * up from a page, or Selene opens the door behind it. Each happens once.
    */
-  meetShopkeeper() {
-    if (!isMeetingDue(this.state) || this.line !== null) return;
-    this.line = 0;
+  meetSomeoneNew() {
+    if (this.line !== null || this.meeting) return;
+    if (isMeetingDue(this.state)) this.line = 0;
+    else if (isWelcomeDue(this.state)) this.meet(currentQuest(this.state));
+    else return;
     if (!this.screen.visible) this.open();
     if (isStill()) {
       this.refresh(this.state);
@@ -274,11 +312,11 @@ export class RoomView {
   }
 
   private finishReveal() {
-    const { clue, page } = this.celebrating ?? {};
-    this.found = clue || page ? this.celebrating : null;
+    const { clue, page, tale } = this.celebrating ?? {};
+    this.found = clue || page || tale ? this.celebrating : null;
     this.celebrating = null;
     this.thanking = false;
-    this.meeting = newAcquaintance(this.state);
+    this.meet(newAcquaintance(this.state));
     this.refresh(this.state);
     if (isShelfFull(this.state)) this.options.onShelfFull();
   }
@@ -297,24 +335,55 @@ export class RoomView {
     });
   }
 
+  private meet(quest: Quest | null) {
+    this.meeting = quest;
+    this.said = 0;
+  }
+
   /** Someone new says hello before asking for help. */
   private addMeeting(quest: Quest) {
+    const { greeting = "", welcome } = characters[quest.asker] ?? {};
+    const lines: Line[] = welcome ?? [
+      { says: greeting, answer: "Nice to meet you!" },
+    ];
+    const { says, answer } = lines[this.said];
     this.addSpeech({
       quest,
       mood: "",
-      heading: "Hello!",
-      words: characters[quest.asker]?.greeting ?? "",
-      answer: "Nice to meet you!",
+      heading: welcome ? undefined : "Hello!",
+      words: says,
+      isStranger: this.said < lines.length - 2,
+      answer,
       onAnswer: () => {
-        this.meeting = null;
+        this.said += 1;
+        if (this.said === lines.length) {
+          this.meet(null);
+          if (isWelcomeDue(this.state)) this.options.onWelcomed();
+        }
         this.refresh(this.state);
+      },
+    });
+  }
+
+  private addPresent(quest: Quest) {
+    const { says = "", energy = 0 } = quest.halfway ?? {};
+    this.addSpeech({
+      quest,
+      mood: "-thanks",
+      heading: "Halfway there!",
+      words: says,
+      gift: `+${energy} energy`,
+      answer: "Thank you!",
+      onAnswer: () => {
+        this.present = null;
+        this.close();
       },
     });
   }
 
   /** A clue or a page of the player's story, which can be read again later. */
   private addFound(quest: Quest) {
-    const { page, clue = "", cluePicture = "" } = quest;
+    const { page, tale, clue = "", cluePicture = "" } = quest;
     const { x, y, width, height } = THANKS;
     const paper = this.scene.add.graphics();
     paper.fillStyle(0xf6e6bd).fillRoundedRect(x, y, width, height, 20);
@@ -329,9 +398,10 @@ export class RoomView {
     const middle = drawn ? x + 502 : 360;
     const room = drawn ? 300 : width - 110;
     const size = drawn ? 34 : 38;
-    const title = page ? "A new page" : "You found a clue!";
+    let title = page ? "A new page" : "You found a clue!";
+    if (tale) title = "A star tale";
     const heading = this.text(middle, y + 84, title, size, "#4b2a5c");
-    const words = this.text(middle, y + 232, page ?? clue, drawn ? 29 : 32, "#3b2145")
+    const words = this.text(middle, y + 232, page ?? tale ?? clue, drawn ? 29 : 32, "#3b2145")
       .setAlign("center")
       .setFontStyle("italic")
       .setLineSpacing(8)
@@ -347,6 +417,7 @@ export class RoomView {
         this.found = null;
         this.refresh(this.state);
         if (quest === writeEnding) this.options.onStoryEnd();
+        if (isEggWaiting(this.state)) this.options.onEggWaiting();
       },
     };
     this.details.add([
@@ -486,7 +557,13 @@ export class RoomView {
         onPress: () => this.close(),
       },
     ];
-    if (this.state.project === "story" && pagesFound(this.state).length > 0) {
+    if (this.state.project === "zodiac") {
+      buttons.unshift({
+        label: "The signs",
+        colour: 0x7a4a1c,
+        onPress: this.options.onShowSigns,
+      });
+    } else if (this.state.project === "story" && pagesFound(this.state).length > 0) {
       buttons.unshift({
         label: "Pages",
         colour: 0x7a4a1c,
@@ -605,7 +682,7 @@ export class RoomView {
     this.scene.tweens.add({
       targets: old,
       alpha: 0,
-      delay: 200,
+      delay: Math.max(200, duration - 100),
       duration: 250,
       onComplete: () => old.destroy(),
     });
@@ -614,7 +691,15 @@ export class RoomView {
   /** Adds what moves in this drawing, in place of what moved in the old one. */
   private bringToLife(duration: number) {
     const old = this.life;
-    this.life = RoomLife.create(this.scene, this.drawing);
+    const { zodiac } = this.state;
+    const own = zodiacPictures({ zodiac });
+    this.life = RoomLife.create(this.scene, this.drawing, undefined, zodiac);
+    if (this.state.project === "zodiac" && !this.artwork.isSettled(own)) {
+      const { drawing } = this;
+      void this.artwork.ready(own).then(() => {
+        if (this.drawing === drawing && this.life) this.bringToLife(300);
+      });
+    }
     if (this.life) {
       const { view } = this.life;
       this.screen.addAt(view, this.screen.getIndex(this.drawing) + 1);

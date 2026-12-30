@@ -3,6 +3,7 @@ import { challenges } from "../data/challenges";
 import type { GameState } from "../types/GameState";
 import { REWARDS, addEnergy, fullEnergy } from "./energySystem";
 import { startNextProject } from "./questSystem";
+import { newZodiac } from "./zodiacSystem";
 
 export interface Square {
   challengeId: string;
@@ -60,6 +61,7 @@ export function newGame(
     metShopkeeper: false,
     generators: {},
     letters: null,
+    zodiac: newZodiac(),
   };
 }
 
