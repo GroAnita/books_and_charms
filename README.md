@@ -21,8 +21,15 @@ http://localhost:5173/?garden. It is a test game with its own save, so your real
 game is safe: take `?garden` away to go back to it. `?yard` does the same for the
 dragon yard, with plenty of energy, and `?yard=5` starts at its fifth stage.
 `?academy`, `?conservatory` and `?observatory` do the same for those rooms.
+`?courtyard=3` shows the start screen with three rooms restored.
 `?bingo` has a bingo card that was just finished, to try the themes. Add `&reset`
 to start a test game over. The shortcuts do nothing in the finished build.
+
+## The courtyard
+
+The game starts in the courtyard outside the bookshop, where the scenery is the menu. A new
+player finds the door and the cats, and the rest arrives as they play. Each restored room
+leaves something there too. See `COURTYARD.md`.
 
 ## Restoring
 
@@ -61,10 +68,11 @@ and then, only while a task needs it.
 
 ## Loading pictures
 
-The game starts with only the pictures its board and cards need. The rest of the merge
-chains, the room and the next stage follow in the background, and anything the player opens
-goes first. What is needed when is worked out in `src/systems/pictureSystem.ts` from the
-quests and items, so new rooms need nothing extra. `src/services/artwork.ts` fetches them.
+The game starts with only the courtyard. The pictures for the board and its cards are fetched
+while the player is there. The rest of the merge chains, the room and the next stage follow
+in the background, and anything the player opens goes first. What is needed when is worked
+out in `src/systems/pictureSystem.ts` from the quests and items, so new rooms need nothing
+extra. `src/services/artwork.ts` fetches them.
 
 ## Reading bingo
 

@@ -2,7 +2,7 @@ import { academyLife } from "./academyLife";
 import { conservatoryLife } from "./conservatoryLife";
 import { observatoryLife } from "./observatoryLife";
 
-/** The size of the room pictures that the places below are measured on. */
+/** The size of the room pictures that the places are measured on. */
 export const PICTURE = { width: 1536, height: 1024 };
 
 /** `from` is the number of finished stages it takes to appear. */
@@ -91,6 +91,8 @@ interface Area {
 export interface LivingRoom {
   /** Its pictures in order: abandoned, then one for each finished stage. */
   pictures: string[];
+  /** The size of its pictures, when it is not PICTURE. */
+  size?: { width: number; height: number };
   /** How bright the first picture is, from 0 to 1. Guests are as dark. */
   dimmest: number;
   guests: Guest[];

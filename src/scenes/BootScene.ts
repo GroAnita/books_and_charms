@@ -4,10 +4,10 @@ import { Artwork, loadInto } from "../services/artwork";
 import { useShortcuts } from "../services/devShortcuts";
 import { loadGame } from "../services/saveGame";
 import { newGame } from "../systems/bingoSystem";
-import { picturesNow } from "../systems/pictureSystem";
+import { courtyardPictures } from "../systems/pictureSystem";
 import { FONT } from "./buttons";
 
-/** Loads the saved game and the pictures that its board needs. */
+/** Loads the saved game and the courtyard, where the player arrives. */
 export class BootScene extends Phaser.Scene {
   constructor() {
     super("BootScene");
@@ -28,7 +28,7 @@ export class BootScene extends Phaser.Scene {
     const testGame = import.meta.env.DEV ? await useShortcuts() : null;
     const state = testGame ?? (await loadGame()) ?? newGame(startingBoard);
     const artwork = new Artwork(loadInto(this.textures));
-    await artwork.ready(picturesNow(state));
+    await artwork.ready([...courtyardPictures(state), "gift-chest"]);
     this.scene.start("MergeScene", { state, artwork });
   }
 }
