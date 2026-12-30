@@ -42,6 +42,8 @@ Generators arrive with the stage that needs them, and some leave when their work
 done. When a room is finished, the rest are tidied off the board with any pieces left
 from them.
 
+The people, the rooms to come and the story that connects them are in `WORLD.md`.
+
 A room drawing that is missing is replaced by the newest one before it. A cat stands in
 for a missing portrait.
 

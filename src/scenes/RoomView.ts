@@ -1,13 +1,16 @@
 import * as Phaser from "phaser";
+import { characters } from "../data/characters";
 import { projects, type Quest } from "../data/quests";
 import {
   currentQuest,
   currentTasks,
   isProjectDone,
   isShelfFull,
+  newAcquaintance,
 } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
+import { RoomLife } from "./RoomLife";
 import { createEmptyRoom, findPortrait } from "./placeholder";
 
 const FRAME = { x: 24, y: 156, width: 672, height: 500 };
@@ -22,12 +25,25 @@ const SPARK = "spark";
 const GLOW = "glow";
 /** Where the Story Seed grows, as a share of the drawing's size. */
 const SEED = { drawing: "garden-seed", x: 0.8045, y: 0.825, height: 64 };
+/** Who is speaking, below the bubble. */
+const NAME = { x: 514, y: 1012, width: 300 };
 /** Above the board and any piece on it. */
 const DEPTH = 1000;
 /** How long the player sees the old drawing before it changes, in ms. */
 const REVEAL_DELAY = 500;
 /** How long the new drawing is shown before the thank-you, in ms. */
 const THANKS_DELAY = 700;
+
+/** What one of the characters says on the room screen. */
+interface Speech {
+  asker: Quest["asker"];
+  portrait: string;
+  heading: string;
+  words: string;
+  gift?: string;
+  answer: string;
+  onAnswer: () => void;
+}
 
 interface Options {
   /** Called when the shelf is full and it is time for a reading challenge. */
@@ -50,6 +66,10 @@ export class RoomView {
   private celebrating: Quest | null = null;
   /** True while the asker is saying thank you for that stage. */
   private thanking = false;
+  /** The stage whose asker is introducing themselves. */
+  private meeting: Quest | null = null;
+  /** Everything that moves in the drawing. Only there while the room is open. */
+  private life: RoomLife | null = null;
 
   constructor(scene: Phaser.Scene, state: GameState, options: Options) {
     this.scene = scene;
@@ -83,7 +103,14 @@ export class RoomView {
 
   open() {
     this.screen.setVisible(true);
+    if (!this.life) this.bringToLife(0);
     this.refresh(this.state);
+  }
+
+  private close() {
+    this.screen.setVisible(false);
+    this.life?.destroy();
+    this.life = null;
   }
 
   refresh(state: GameState) {
@@ -99,6 +126,10 @@ export class RoomView {
       this.addThanks(this.celebrating);
       return;
     }
+    if (this.meeting) {
+      this.addMeeting(this.meeting);
+      return;
+    }
     this.addList();
     if (!this.celebrating) this.addButtons(done);
   }
@@ -109,7 +140,7 @@ export class RoomView {
     this.swapDrawing(quest.before, 0);
     this.open();
     this.scene.tweens.add({
-      targets: this.drawing,
+      targets: this.life ? [this.drawing, this.life.view] : this.drawing,
       angle: { from: -1.2, to: 1.2 },
       delay: REVEAL_DELAY,
       duration: 70,
@@ -140,6 +171,7 @@ export class RoomView {
   private finishReveal() {
     this.celebrating = null;
     this.thanking = false;
+    this.meeting = newAcquaintance(this.state);
     this.refresh(this.state);
     if (isShelfFull(this.state)) this.options.onShelfFull();
   }
@@ -149,13 +181,41 @@ export class RoomView {
     return isProjectDone(this.state) ? after : before;
   }
 
-  /** The asker with a speech bubble. Stays until the player answers. */
+  /** Stays until the player answers. */
   private addThanks({ asker, doneText, thanks = doneText, energy }: Quest) {
+    this.addSpeech({
+      asker,
+      portrait: `${asker}-thanks`,
+      heading: "Thank you!",
+      words: thanks,
+      gift: energy ? `+${energy} energy` : undefined,
+      answer: "You're welcome!",
+      onAnswer: () => this.finishReveal(),
+    });
+  }
+
+  /** Someone new says hello before asking for help. */
+  private addMeeting({ asker }: Quest) {
+    this.addSpeech({
+      asker,
+      portrait: asker,
+      heading: "Hello!",
+      words: characters[asker]?.greeting ?? "",
+      answer: "Nice to meet you!",
+      onAnswer: () => {
+        this.meeting = null;
+        this.refresh(this.state);
+      },
+    });
+  }
+
+  /** A portrait with a speech bubble, in place of the list. */
+  private addSpeech(speech: Speech) {
     const { x, y, width, height } = THANKS;
     const corners = { tl: 20, tr: 20, bl: 6, br: 6 };
     const paper = this.scene.add.graphics();
     paper.fillStyle(0x2c655c).fillRoundedRect(x, y, width, height, corners);
-    const portrait = findPortrait(this.scene, `${asker}-thanks`);
+    const portrait = findPortrait(this.scene, speech.portrait);
     const face = this.scene.add.image(x + 168, y + height, portrait);
     face.setOrigin(0.5, 1);
     face.setScale(Math.min(300 / face.width, (height - 24) / face.height));
@@ -180,16 +240,32 @@ export class RoomView {
       BUBBLE.x - 24,
       tail + 8,
     );
-    const heading = this.text(middle, BUBBLE.y + 44, "Thank you!", 34, "#8c3447");
-    const words = this.text(middle, BUBBLE.y + 122, thanks, 28, "#083c39")
+    const heading = this.text(
+      middle,
+      BUBBLE.y + 44,
+      speech.heading,
+      34,
+      "#8c3447",
+    );
+    const words = this.text(middle, BUBBLE.y + 122, speech.words, 28, "#083c39")
       .setAlign("center")
       .setWordWrapWidth(BUBBLE.width - 36);
     this.details.add([paper, face, border, heading, words]);
-    if (energy) {
-      const gift = `+${energy} energy`;
+    if (speech.gift) {
       this.details.add(
-        this.text(middle, BUBBLE.y + 200, gift, 26, "#4b2a5c"),
+        this.text(middle, BUBBLE.y + 200, speech.gift, 26, "#4b2a5c"),
       );
+    }
+    const character = characters[speech.asker];
+    if (character) {
+      const name = this.text(NAME.x, NAME.y, character.name, 27, "#ffe08a");
+      const role = this.text(NAME.x, NAME.y, character.role, 22);
+      for (const line of [name, role]) {
+        line.setAlign("center").setWordWrapWidth(NAME.width);
+      }
+      name.y -= role.height / 2 + 3;
+      role.y += name.height / 2 + 3;
+      this.details.add([name, role]);
     }
     const answer = {
       x: 360,
@@ -197,8 +273,8 @@ export class RoomView {
       width: 310,
       height: 76,
       fontSize: 28,
-      label: "You're welcome!",
-      onPress: () => this.finishReveal(),
+      label: speech.answer,
+      onPress: speech.onAnswer,
     };
     this.details.add(createButton(this.scene, answer).parts);
   }
@@ -258,7 +334,7 @@ export class RoomView {
       x: done ? 191 : 360,
       label: "Back to the board",
       colour: 0x4b2a5c,
-      onPress: () => this.screen.setVisible(false),
+      onPress: () => this.close(),
     };
     this.details.add(createButton(this.scene, back).parts);
     if (!done) return;
@@ -278,6 +354,7 @@ export class RoomView {
     this.drawing = this.createDrawing(key);
     this.screen.addAt(this.drawing, this.screen.getIndex(old) + 1);
     this.showSeed(duration);
+    if (this.screen.visible) this.bringToLife(duration);
     if (duration === 0) {
       old.destroy();
       return;
@@ -292,6 +369,22 @@ export class RoomView {
       duration: 250,
       onComplete: () => old.destroy(),
     });
+  }
+
+  /** Adds what moves in this drawing, in place of what moved in the old one. */
+  private bringToLife(duration: number) {
+    const old = this.life;
+    this.life = RoomLife.create(this.scene, this.drawing);
+    if (this.life) {
+      const { view } = this.life;
+      this.screen.addAt(view, this.screen.getIndex(this.drawing) + 1);
+      if (duration > 0) {
+        view.setAlpha(0);
+        this.scene.tweens.add({ targets: view, alpha: 1, duration });
+      }
+    }
+    if (duration > 0) this.scene.time.delayedCall(duration, () => old?.destroy());
+    else old?.destroy();
   }
 
   /** This drawing, or the last one before it that has been drawn. */

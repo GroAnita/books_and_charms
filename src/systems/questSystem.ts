@@ -1,3 +1,4 @@
+import { characters } from "../data/characters";
 import { roomItemIds } from "../data/items";
 import { projects, rooms, type Quest, type Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
@@ -34,6 +35,17 @@ export function currentTasks(
 /** True when every stage in the current project is done. */
 export function isProjectDone({ project, completedQuests }: Progress): boolean {
   return projects[project].every(({ id }) => completedQuests.includes(id));
+}
+
+/** The stage whose asker the player has not helped before, if they greet. */
+export function newAcquaintance(state: Progress): Quest | null {
+  if (isProjectDone(state)) return null;
+  const quest = currentQuest(state);
+  const isKnown = projects[state.project].some(
+    ({ id, asker }) =>
+      asker === quest.asker && state.completedQuests.includes(id),
+  );
+  return characters[quest.asker]?.greeting && !isKnown ? quest : null;
 }
 
 /** True when it is time for a reading challenge. */
