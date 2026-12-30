@@ -1,6 +1,9 @@
 import type { LivingRoom } from "./livingRooms";
 
 export const COURTYARD = "bookshop-courtyard";
+/** What is above and below it. */
+export const SKY = "courtyard-sky";
+export const GROUND = "courtyard-ground";
 /** Stands in the courtyard after the first room, and on the board as the way out. */
 export const LANTERN = "courtyard-lantern";
 

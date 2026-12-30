@@ -1,3 +1,9 @@
+:root {
+  /* What the notch and the line at the bottom of a phone cover. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
 html,
 body {
   margin: 0;
@@ -22,7 +28,7 @@ canvas {
   box-sizing: border-box;
   width: var(--width);
   max-width: none;
-  max-height: 98dvh;
+  max-height: calc(100dvh - 2 * max(1dvh, var(--safe-top), var(--safe-bottom)));
   padding: 0;
   overflow: visible;
   border: 0;

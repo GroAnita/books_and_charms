@@ -55,6 +55,7 @@ import { RoomVisit } from "./RoomVisit";
 import { TaskCards } from "./TaskCards";
 import { FONT, GOLD, createBadge, createButton } from "./buttons";
 import { createItemDrawing } from "./drawings";
+import { centreCamera } from "./screen";
 
 const CELL = 96;
 const PIECE = 86;
@@ -125,6 +126,7 @@ export class MergeScene extends Phaser.Scene {
   }
 
   create() {
+    centreCamera(this);
     this.drawTitle();
     this.energyBar = new EnergyBar(this, this.state.energy);
     this.giftChest = new GiftChest(
@@ -830,14 +832,17 @@ export class MergeScene extends Phaser.Scene {
   private addSize(piece: Piece, id: string) {
     const { size } = growthOf(this.state, id, Date.now());
     const { y, apart } = SIZE_STARS;
-    const width = size * apart + 8;
-    const plate = this.add.graphics();
-    plate.fillStyle(0x2a1836, 0.92);
-    plate.fillRoundedRect(-width / 2, y - 10, width, 20, 10);
-    piece.add(plate);
-    for (let index = 0; index < size; index++) {
-      const star = this.createStar(SIZE_STARS.size);
-      piece.add(star.setPosition((index - (size - 1) / 2) * apart, y));
+    // Its own drawings show the size of some.
+    if (!getItem(id).grown) {
+      const width = size * apart + 8;
+      const plate = this.add.graphics();
+      plate.fillStyle(0x2a1836, 0.92);
+      plate.fillRoundedRect(-width / 2, y - 10, width, 20, 10);
+      piece.add(plate);
+      for (let index = 0; index < size; index++) {
+        const star = this.createStar(SIZE_STARS.size);
+        piece.add(star.setPosition((index - (size - 1) / 2) * apart, y));
+      }
     }
     const paper = this.add.graphics();
     paper.fillStyle(0x2a1836).fillCircle(0, 0, 14);

@@ -29,6 +29,9 @@ On the outer screen of an iPhone Duo with iOS 27.1:
 - [x] The save is still there after the app is closed
 - [x] The archives, with everything moving, at about 60 pictures a second
 
+On an iPhone 13 Pro Max, it plays well. The background reaches the top and the bottom, and
+`src/scenes/screen.ts` keeps everything else clear of the notch.
+
 ## Still to do
 
 - [ ] A real phone: smoothness, warmth, battery, and whether text and pieces are large enough

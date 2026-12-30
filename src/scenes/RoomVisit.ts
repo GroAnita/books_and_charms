@@ -7,6 +7,7 @@ import { FONT, GOLD, createButton } from "./buttons";
 import { RoomLife } from "./RoomLife";
 import { createEmptyRoom } from "./drawings";
 import { createStorySeed } from "./storySeed";
+import { createCover } from "./screen";
 
 const FRAME = { x: 14, y: 300, width: 692, height: 520 };
 const DRAWING = { x: 360, y: 560, width: 664, height: 492 };
@@ -29,9 +30,7 @@ export class RoomVisit {
     this.close();
     const { scene } = this;
     // Covers the courtyard, so nothing behind the room can be pressed.
-    const back = scene.add
-      .rectangle(360, 640, 720, 1280, 0x083c39)
-      .setInteractive();
+    const back = createCover(scene, 0x083c39);
     const frame = scene.add.graphics();
     const { x, y, width, height } = FRAME;
     frame.lineStyle(2, GOLD).strokeRoundedRect(x, y, width, height, 20);
