@@ -35,10 +35,9 @@ This answers the clues that are already in the game, and changes none of them:
 ## The shopkeeper
 
 Curious, gentle and a little absent-minded. Reads slowly, always has tea nearby, and is never in
-a hurry. Has not been unhappy in the book, only very eager to know what comes next.
+a hurry. She has not been unhappy in the book, only very eager to know what comes next.
 
-- **The name: Juniper Page.** It suits a woman, a man or neither, and that choice is still open. No
-  text in this plan says “he” or “she”.
+- **The name: Juniper Page.** She is a woman.
 - **The look:** silver hair with a pencil in it, a wine red knitted cardigan with star buttons, a
   green scarf, and warm, tired, happy eyes. No glasses at first, as they were left in the
   observatory. They are back on from stage 7.
@@ -502,7 +501,5 @@ paper base. All seen from the same angle, a little from above.
 ## Decided
 
 - The book is about the player.
-- The shopkeeper is called Juniper Page, and looks as described above.
+- The shopkeeper is called Juniper Page. She is a woman, and looks as described above.
 - They meet at the start of the room, and come home at the end of it.
-
-Still open: whether Juniper is a woman, a man or neither. The texts work for all three.

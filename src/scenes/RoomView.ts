@@ -25,6 +25,7 @@ import { FONT, GOLD, createButton } from "./buttons";
 import { RoomLife } from "./RoomLife";
 import { createEmptyRoom, createPortrait } from "./drawings";
 import { SPARK, createSparkTexture, createStorySeed } from "./storySeed";
+import { createCover } from "./screen";
 
 const FRAME = { x: 24, y: 156, width: 672, height: 500 };
 const DRAWING = { x: 360, y: 406, width: 640, height: 470 };
@@ -111,9 +112,7 @@ export class RoomView {
     this.state = state;
     this.options = options;
     // Covers the board, so nothing behind the room can be pressed.
-    const back = scene.add
-      .rectangle(360, 640, 720, 1280, 0x083c39)
-      .setInteractive();
+    const back = createCover(scene, 0x083c39);
     const title = this.text(360, 54, "Chapters & Charms", 42);
     this.heading = this.text(360, 116, "", 32).setColor("#ffe08a");
     const frame = scene.add.graphics();
@@ -229,9 +228,7 @@ export class RoomView {
       return;
     }
     // Also keeps the buttons behind it from being pressed.
-    const light = this.scene.add
-      .rectangle(360, 640, 720, 1280, 0xfff3d6)
-      .setInteractive()
+    const light = createCover(this.scene, 0xfff3d6)
       .setDepth(DEPTH + 2)
       .setAlpha(0);
     this.scene.tweens.chain({

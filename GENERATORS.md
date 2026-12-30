@@ -184,7 +184,7 @@ generator that rests. Then its card opens, and shows what would make it larger.
 
 | What | How |
 | ---- | --- |
-| The size | One, two or three small golden stars at the bottom of the generator |
+| The size | Its own drawing, or one, two or three small golden stars at the bottom |
 | Nearly empty | A small number, when 5 pieces or fewer are left |
 | Resting | The golden sparkles stop, and it looks a little paler |
 | Something fits | The generator glows softly while a piece that it needs is being dragged |

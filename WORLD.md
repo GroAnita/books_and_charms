@@ -54,12 +54,12 @@ is that book.
    professors and both cats help. The book belongs in the one empty place in the great
    bookcase. There it opens a little, and light falls out.
 4. **After the archives: the shopkeeper.** Someone is turning the pages from the other side,
-   and the player finally meets them. The plan is in `SHOPKEEPER.md`.
+   and the player finally meets her. The plan is in `SHOPKEEPER.md`.
 
 The three rooms, the locked book, who disappeared into it, Elara and Mons in the
 conservatory, Rowan and Odin in the observatory, and the missing star that points below the
 academy are decided. So is this: the shopkeeper only went in to find the ending, and then the
-book closed. They stay in the book through the archives, and the player meets them after that. The book is
+book closed. She stays in the book through the archives, and the player meets her after that. The book is
 about the player, so it had no ending yet. The shopkeeper is Juniper Page, who comes home when
 the player has written the ending.
 

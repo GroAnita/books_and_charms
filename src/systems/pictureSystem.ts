@@ -1,6 +1,8 @@
 import {
   COURTYARD,
+  GROUND,
   LANTERN,
+  SKY,
   courtyardLife,
   places,
   shopkeeper,
@@ -47,6 +49,8 @@ const files = new Map<string, string>([
   ...inFolder("familiars", lifeAt(courtyardLife, rooms.length)),
   ...inFolder("courtyard", [
     COURTYARD,
+    SKY,
+    GROUND,
     LANTERN,
     "courtyard-odin",
     "courtyard-mons-asleep",
@@ -139,6 +143,8 @@ export function courtyardPictures(state: GameState): string[] {
   return [
     LOGO,
     COURTYARD,
+    SKY,
+    GROUND,
     LANTERN,
     ...lifeAt(courtyardLife, restoredRooms(state).length),
     ...places.filter(({ id }) => found.includes(id)).map((place) => place.picture),

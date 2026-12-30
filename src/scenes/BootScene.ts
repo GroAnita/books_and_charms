@@ -6,6 +6,7 @@ import { loadGame } from "../services/saveGame";
 import { newGame } from "../systems/bingoSystem";
 import { LOGO, courtyardPictures } from "../systems/pictureSystem";
 import { FONT } from "./buttons";
+import { centreCamera } from "./screen";
 
 /** Loads the saved game and the courtyard, where the player arrives. */
 export class BootScene extends Phaser.Scene {
@@ -14,6 +15,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   async create() {
+    centreCamera(this);
     // Hidden at first, so it does not flash by when everything is quick.
     const words = this.add
       .text(360, 920, "Lighting the lamps…", {

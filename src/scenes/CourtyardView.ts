@@ -1,7 +1,9 @@
 import * as Phaser from "phaser";
 import {
   COURTYARD,
+  GROUND,
   LANTERN,
+  SKY,
   cats,
   places,
   shopkeeper,
@@ -20,6 +22,7 @@ import { isRequestOpen } from "../systems/requestSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createBadge } from "./buttons";
 import { RoomLife } from "./RoomLife";
+import { createCover } from "./screen";
 
 const DOOR = { x: 360, y: 740, width: 170, height: 310, label: 876, besideShopkeeper: 312 };
 /** The foot of the lantern that comes with the first restored room. */
@@ -29,6 +32,8 @@ const LABEL_GAP = 24;
 /** On the top corner of the noticeboard, while Mons waits for something. */
 const BADGE = { x: 680, y: 790 };
 /** Above the board and the room. */
+/** How far the sky and the ground go in behind the picture, in its pixels. */
+const OVERLAP = 30;
 /** Fits between the dragon and the cloud. */
 const LOGO_WIDTH = 300;
 const DEPTH = 2000;
@@ -91,17 +96,16 @@ export class CourtyardView {
     this.artwork = artwork;
     this.options = options;
     // Covers the board, so nothing behind the courtyard can be pressed.
-    const back = scene.add
-      .rectangle(360, 640, 720, 1280, 0x1c1440)
-      .setInteractive();
+    const back = createCover(scene, 0x1c1440);
     this.drawing = scene.add.image(360, 640, COURTYARD);
     this.drawing.setScale(1280 / this.drawing.height);
+    const beyond = this.createBeyond();
     // Without its picture there is still a night sky, a door and the names.
     this.drawing.setVisible(scene.textures.exists(COURTYARD));
     this.ground = scene.add.container(0, 0);
     const title = this.createTitle();
     this.screen = scene.add
-      .container(0, 0, [back, this.drawing, this.ground, title])
+      .container(0, 0, [back, ...beyond, this.drawing, this.ground, title])
       .setDepth(DEPTH)
       .setVisible(false);
     this.addTapArea(DOOR, () => this.enter());
@@ -110,6 +114,18 @@ export class CourtyardView {
     for (const cat of cats) {
       this.addTapArea(cat, () => this.speak(cat));
     }
+  }
+
+  /** More sky and cobblestones, for phones that are taller than the picture. */
+  private createBeyond() {
+    const { scene } = this;
+    const { scale } = this.drawing;
+    return [
+      scene.add.image(360, OVERLAP * scale, SKY).setOrigin(0.5, 1),
+      scene.add.image(360, 1280 - OVERLAP * scale, GROUND).setOrigin(0.5, 0),
+    ].map((image) =>
+      image.setScale(scale).setVisible(scene.textures.exists(image.texture.key)),
+    );
   }
 
   /** The logo, or the name in plain letters if it could not be fetched. */
@@ -165,9 +181,7 @@ export class CourtyardView {
       this.welcome();
       return;
     }
-    const light = scene.add
-      .rectangle(360, 640, 720, 1280, 0xfff3d6)
-      .setInteractive()
+    const light = createCover(scene, 0xfff3d6)
       .setDepth(DEPTH + 1)
       .setAlpha(0);
     scene.tweens.add({
