@@ -11,7 +11,8 @@ The conservatory is green and close to the ground. This room is open to the sky.
 It opens after the first full shelf that follows the conservatory, and is restored once. The
 story that connects it to the other rooms is in `WORLD.md`.
 
-This is a plan. Nothing here is built or drawn yet, and everything can still be changed.
+The room can be played, with plain tiles until it is drawn. What moves, the book of stars and
+the circling planets come with the drawings.
 
 ## Rowan and Odin
 
@@ -475,4 +476,4 @@ The locked book is already drawn.
 | `pocket-galaxy.png` | A glass globe with a glowing purple spiral inside |
 
 The merge pieces and generators are the most useful first. Until a drawing is ready, the
-game can show a plain tile or the room picture before it.
+game shows a plain tile or the room picture before it.

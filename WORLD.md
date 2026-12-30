@@ -31,7 +31,7 @@ introduced the first time they ask for help.
 | Baby Dragon Training Yard | A home for young dragons | | In the game |
 | Moonveil Academy | A classroom for witches and warlocks | | In the game |
 | The Midnight Conservatory | An abandoned enchanted greenhouse: magical flowers, carnivorous plants, small waterfalls, glowing mushrooms and botanical secrets | Mushrooms, enchanted flowers, magical vines, gardening tools, fairy lanterns, moonwing butterflies | In the game |
-| The Celestial Observatory | An ancient astronomy tower above the kingdom: telescopes, constellation maps and celestial instruments | Stardust, telescopes, meteorites, constellations, celestial jewellery, miniature planets | Planned in `OBSERVATORY.md` |
+| The Celestial Observatory | An ancient astronomy tower above the kingdom: telescopes, constellation maps and celestial instruments | Stardust, telescopes, meteorites, constellations, celestial jewellery, miniature planets | Can be played, not drawn yet |
 | The Forbidden Archives | A secret library beneath the academy: forgotten stories, enchanted manuscripts, locked books and ancient artefacts | Secret keys, cursed books, ancient seals, magical quills, lost manuscripts, enchanted artefacts | Later |
 
 Butterflies are already a chain in the magical garden, and crystals in the dragon yard and
