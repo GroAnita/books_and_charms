@@ -17,6 +17,7 @@ What comes next, in order. Each line links to its plan.
 
 ## Later
 
+- [ ] **Make the game for Android too.** Capacitor can wrap the same game, as it does for iPhone.
 - [ ] Letters from the Academy, Odin’s Lost Treasures and the other ideas in `COURTYARD.md`.
 - [ ] Energy for real money in the potion stall, when the game is more ready. See `COURTYARD.md`.
 - [ ] Clue pictures for the observatory and the archives, `clue-11` to `clue-30`, if wanted.
