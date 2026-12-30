@@ -20,6 +20,7 @@ import { BingoAlbum } from "../ui/BingoAlbum";
 import { ReadingBingo } from "../ui/ReadingBingo";
 import { StoryGarden } from "../ui/StoryGarden";
 import { showGiftClosed } from "../ui/dailyGift";
+import { showItemGuide } from "../ui/itemGuide";
 import { showMagicResting } from "../ui/magicResting";
 import { EnergyBar } from "./EnergyBar";
 import { GiftChest } from "./GiftChest";
@@ -109,6 +110,12 @@ export class MergeScene extends Phaser.Scene {
     this.taskCards = new TaskCards(this, this.state, {
       onDone: (task, spot) => this.finishTask(task, spot),
       onOpenRoom: () => this.roomView.open(),
+      onShowItem: (itemId) =>
+        showItemGuide(itemId, {
+          parchment: this.parchment,
+          board: this.state.board,
+          onShowCell: (cell) => this.pointOut(cell),
+        }),
     });
     this.roomView = new RoomView(this, this.state, {
       onShelfFull: () => this.readingBingo.showChallenge(),
@@ -421,6 +428,23 @@ export class MergeScene extends Phaser.Scene {
       scale: 1,
       duration: 260,
       ease: "Back.easeOut",
+    });
+  }
+
+  /** Makes a piece on the board easy to spot. */
+  private pointOut(cell: number) {
+    const piece = this.pieces[cell];
+    if (!piece) return;
+    this.children.bringToTop(piece);
+    this.tweens.add({
+      targets: piece,
+      scale: 1.35,
+      duration: 260,
+      yoyo: true,
+      repeat: 2,
+      ease: "Sine.easeInOut",
+      onYoyo: () => this.burst(piece),
+      onComplete: () => piece.setScale(1),
     });
   }
 

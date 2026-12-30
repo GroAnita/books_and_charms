@@ -44,6 +44,9 @@ from them.
 
 The people, the rooms to come and the story that connects them are in `WORLD.md`.
 
+Pressing an item on a card shows its whole chain and which generator it comes from. This
+is worked out from `src/data/items.ts`, so new chains need nothing extra.
+
 A room drawing that is missing is replaced by the newest one before it. A cat stands in
 for a missing portrait.
 
