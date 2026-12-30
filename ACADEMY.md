@@ -214,24 +214,38 @@ reading corner and the velvet from the dragon yard.
 
 | Generator | Makes | Arrives in stage | Drawing |
 | --------- | ----- | ---------------- | ------- |
-| Broom cupboard | Broom straw | 1 | To draw |
-| School satchel | Parchment | 2 | To draw |
-| Moonlit planter | Moon seed | 3 | To draw |
-| Vial crate | Empty vial | 4 | To draw |
-| Wandmaker’s box | Willow twig | 5 | To draw |
-| Candlemaker box | Wax | 6 | Already drawn |
-| Velvet pouch | Cloudy crystal | 7 | To draw |
-| Linen chest | Velvet | 9 | Already drawn |
+| Broom cupboard | Broom straw | 1 | Drawn |
+| School satchel | Parchment | 2 | Drawn |
+| Moonlit planter | Moon seed | 3 | Drawn |
+| Vial crate | Empty vial | 4 | Drawn |
+| Wandmaker’s box | Willow twig | 5 | Drawn |
+| Candlemaker box | Wax | 6 | Drawn |
+| Velvet pouch | Cloudy crystal | 7 | Drawn |
+| Linen chest | Velvet | 9 | Drawn |
 
 ## Room pictures
 
-Claude makes these from the drawings below. The first, `academy-abandoned.png`, is the empty
-classroom with all nine broken stations, a little darker. Each stage swaps one broken
-station for the restored one, adds its familiars and makes the light warmer.
+Claude made these from the drawings below; they are in `art/furniture`. The first,
+`academy-abandoned.png`, is the empty classroom with all nine broken stations, a little
+darker. Each stage swaps one broken station for the restored one, adds its familiars and
+makes the light warmer.
+
+Some stages also bring a decoration from `art/academy-decor`:
+
+| Stage | Decoration |
+| ----- | ---------- |
+| 1 | Moon banner |
+| 3 | Lavender pot |
+| 4 | Gothic mirror and three candles |
+| 6 | Brass lantern |
+| 7 | Armillary sphere |
+| 9 | Plum velvet rug |
+
+The moon tapestry is not used yet.
 
 ## Drawing list
 
-83 drawings. PNG with a transparent background, 1024 x 1024 px, except the classroom.
+All 83 are drawn and in the game. PNG with a transparent background, 1024 x 1024 px, except the classroom.
 
 ### The classroom: 1 drawing, 1536 x 1024 px, no transparency
 
@@ -370,7 +384,3 @@ Head and shoulders, like the other readers. The witch and the warlock teach at t
 | `flying-broom.png` | A broom that floats, with a small sparkle |
 | `enchanted-broom.png` | A broom with a carved handle and purple glow |
 | `moonrider-broom.png` | A grand broom with a silver moon and stars |
-
-The merge pieces and generators are the most useful first. Until a drawing is ready, the
-game shows a plain tile or the room picture before it, and a cat stands in for the witch and
-the warlock.
