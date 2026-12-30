@@ -158,7 +158,7 @@ export function growingGame(): GameState {
   const state = roomGame("story", 8);
   const board: GameState["board"] = Array(state.board.length).fill(null);
   const since = Date.now();
-  const generators = ["wood-basket", "toolbox", "inkwell", "feather-basket"];
+  const generators = ["twig-tree", "toolbox", "inkwell", "feather-basket"];
   generators.push("tea-cupboard", "star-bucket", "paper-stack", "type-case");
   generators.push("ribbon-drawer");
   generators.forEach((id, index) => (board[board.length - 1 - index] = id));
@@ -171,7 +171,7 @@ export function growingGame(): GameState {
     board,
     energy: { ...state.energy, amount: 300 },
     generators: {
-      "wood-basket": { size: 1, parts: [], left: 7, since },
+      "twig-tree": { size: 1, parts: [], left: 7, since },
       toolbox: { size: 1, parts: [], left: 3, since },
       inkwell: { size: 1, parts: [], left: 0, since },
       "feather-basket": { size: 2, parts: [], left: 40, since },

@@ -10,6 +10,8 @@ interface Generator {
   id: string;
   name: string;
   produces: string;
+  /** True when it is drawn once for each size. */
+  changes?: boolean;
   /** Made now and then instead, while a task still needs it. */
   surprise?: string;
 }
@@ -429,7 +431,7 @@ const roomChains: ChainItem[][] = [
 /** Pieces that stay on the board and make new items when tapped. */
 const generators: Generator[] = [
   { id: "toolbox", name: "Toolbox", produces: "mallet" },
-  { id: "wood-basket", name: "Wood basket", produces: "twig" },
+  { id: "twig-tree", name: "Twig tree", produces: "twig", changes: true },
   { id: "inkwell", name: "Inkwell", produces: "page" },
 ];
 
@@ -492,7 +494,10 @@ const roomGenerators: Generator[] = [
   { id: "type-case", name: "Type case", produces: "ink-spot" },
 ];
 
-const imagePath = (id: string) => `assets/merge-items/${id}.webp`;
+/** Items with another ID in older saves. */
+export const renamed: Record<string, string> = { "wood-basket": "twig-tree" };
+
+export const imagePath = (id: string) => `assets/merge-items/${id}.webp`;
 
 const chainItems: MergeItem[] = [...chains, ...roomChains].flatMap((chain) =>
   chain.map(({ id, name, energy }, index) => ({
@@ -507,12 +512,17 @@ const chainItems: MergeItem[] = [...chains, ...roomChains].flatMap((chain) =>
 
 export const items: MergeItem[] = [
   ...chainItems,
-  ...[...generators, ...roomGenerators].map((generator) => ({
-    ...generator,
-    level: 1,
-    image: imagePath(generator.id),
-    mergesInto: null,
-  })),
+  ...[...generators, ...roomGenerators].map(
+    ({ changes, ...generator }): MergeItem => ({
+      ...generator,
+      ...(changes && {
+        grown: [`${generator.id}-medium`, `${generator.id}-large`],
+      }),
+      level: 1,
+      image: imagePath(generator.id),
+      mergesInto: null,
+    }),
+  ),
 ];
 
 /** The generators that every board has. */

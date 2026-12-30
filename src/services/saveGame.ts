@@ -1,6 +1,6 @@
 import { isThemeId, type ThemeId } from "../data/cardThemes";
 import { findChallenge } from "../data/challenges";
-import { generatorIds, isItemId } from "../data/items";
+import { generatorIds, isItemId, renamed } from "../data/items";
 import { findPlant } from "../data/storyPlants";
 import { projects, type ProjectId } from "../data/quests";
 import { newCard, type Card, type Square } from "../systems/bingoSystem";
@@ -117,7 +117,10 @@ const OLD_ROWS = 4;
 /** Returns null when it is not a board. A small, older one is moved over. */
 function parseBoard(saved: unknown): Board | null {
   if (!Array.isArray(saved)) return null;
-  const cells: Board = saved.map((id) => (isItemId(id) ? id : null));
+  const cells: Board = saved.map((saved) => {
+    const id = renamed[saved] ?? saved;
+    return isItemId(id) ? id : null;
+  });
   if (cells.length === COLUMNS * ROWS) return cells;
   if (cells.length !== OLD_COLUMNS * OLD_ROWS) return null;
   const board: Board = Array(COLUMNS * ROWS).fill(null);

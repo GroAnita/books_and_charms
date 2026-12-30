@@ -49,7 +49,7 @@ stuck, and no new merge chains are needed. There are three kinds:
 | Kind | How many | Small to medium | Medium to large |
 | ---- | -------- | --------------- | --------------- |
 | **Wood**: boxes, crates, barrels, cupboards | 23 | 1 plank, 1 hammer | 1 stack of planks, 1 tool kit |
-| **Basket**: baskets, nests, pouches, mossy things | 12 | 2 logs, 1 hammer | 2 planks, 1 tool kit |
+| **Basket**: baskets, nests, pouches, plants, mossy things | 12 | 2 logs, 1 hammer | 2 planks, 1 tool kit |
 | **Paper**: books, maps, letters, ink | 9 | 1 book, 1 hammer | 1 book stack, 1 tool kit |
 
 To become large, a generator also needs **one piece of its own**: the fourth in its chain, or the
@@ -70,7 +70,7 @@ Each generator is listed where it first arrives.
 | Generator | Kind | Small to medium | Medium to large | Energy in all |
 | --------- | ---- | --------------- | --------------- | ------------- |
 | Toolbox | Wood | 1 plank, 1 hammer | 1 stack of planks, 2 tool kits | 22 |
-| Wood basket | Basket | 2 logs, 1 hammer | 2 planks, 1 tool kit, 1 stack of planks | 26 |
+| Twig tree | Basket | 2 logs, 1 hammer | 2 planks, 1 tool kit, 1 stack of planks | 26 |
 | Inkwell | Paper | 1 book, 1 hammer | 2 book stacks, 1 tool kit | 26 |
 
 **The reading corner**
@@ -193,13 +193,12 @@ The glow stands still for players who ask their device for less motion.
 
 ## Drawings
 
-None are needed to begin. The 44 drawings are used for all three sizes, with the stars to tell
-them apart.
+The twig tree has one drawing for each size: a young tree, one with a ladder, and one with a
+treehouse. The others use one drawing for all three sizes, with the stars to tell them apart.
 
-If you want to draw more later, a smaller and simpler version of a generator could be used for
-the small size. The three that are always on the board are seen the most, so they are the best to
-start with: `toolbox-small`, `wood-basket-small` and `inkwell-small`. PNG, 1024 x 1024 px, with a
-transparent background.
+Any generator can get the same. The toolbox and the inkwell are always on the board, so they are
+the best to draw next. PNG, 1024 x 1024 px, with a transparent background. Then set `changes` for
+it in `src/data/items.ts`, and save `toolbox.webp`, `toolbox-medium.webp` and `toolbox-large.webp`.
 
 ## Where it is
 

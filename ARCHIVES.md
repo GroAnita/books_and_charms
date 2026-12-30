@@ -301,7 +301,7 @@ conservatory, the potions from the academy and the constellations from the obser
 | Relic suitcase | Ancient coin | 8 | Needed |
 | Map basket | Star pin | 9 | Already in the game |
 
-With the wood basket, toolbox and inkwell that makes 12 generators in the last stages, which
+With the twig tree, toolbox and inkwell that makes 12 generators in the last stages, which
 leaves 51 of the 63 cells for pieces, as in the observatory.
 
 ## What moves

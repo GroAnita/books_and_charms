@@ -284,7 +284,7 @@ reading corner, and the scrolls and crystals from the academy.
 | Planet chest | Cloud marble | 8 | Drawn |
 | Velvet pouch | Cloudy crystal | 9 | Drawn |
 
-With the wood basket, toolbox and inkwell that makes 12 generators in the last stages, which
+With the twig tree, toolbox and inkwell that makes 12 generators in the last stages, which
 leaves 51 of the 63 cells for pieces.
 
 ## What moves

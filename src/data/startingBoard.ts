@@ -12,5 +12,5 @@ export const startingBoard: Board = [
   _, _, "mallet", _, "mallet", _, _,
   _, "page", _, _, _, "twig", _,
   _, _, "twig", "plank", "page", "plank", _,
-  "wood-basket", _, _, "toolbox", _, _, "inkwell",
+  "twig-tree", _, _, "toolbox", _, _, "inkwell",
 ];

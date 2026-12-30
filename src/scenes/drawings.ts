@@ -18,18 +18,20 @@ export function createItemDrawing(
   artwork: Artwork,
   id: string,
   size: number,
+  /** The name of the drawing, when it is not the same as the item. */
+  key = id,
 ): Phaser.GameObjects.Container {
   const drawing = scene.add.container(0, 0);
   const fill = () => {
-    if (scene.textures.exists(id)) {
-      const image = scene.add.image(0, 0, id);
+    if (scene.textures.exists(key)) {
+      const image = scene.add.image(0, 0, key);
       drawing.add(image.setScale(size / Math.max(image.width, image.height)));
       return;
     }
     const tile = scene.add.container(0, 0, createPlaceholder(scene, id));
     drawing.add(tile.setScale(size / PLACEHOLDER));
   };
-  if (artwork.isSettled([id])) {
+  if (artwork.isSettled([key])) {
     fill();
     return drawing;
   }
@@ -37,7 +39,7 @@ export function createItemDrawing(
   const waiting = scene.add.graphics().fillStyle(0xfffaef, 0.25);
   waiting.fillRoundedRect(-half * 0.8, -half * 0.8, size * 0.8, size * 0.8, 16);
   drawing.add(waiting);
-  void artwork.ready([id]).then(() => {
+  void artwork.ready([key]).then(() => {
     if (!drawing.active) return;
     drawing.removeAll(true);
     fill();

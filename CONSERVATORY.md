@@ -274,7 +274,7 @@ garden, and the potions and magical plants from the academy.
 | Silk nest | Shimmering egg | 8 | Drawn |
 | Moonlit planter | Moon seed | 9 | Drawn |
 
-With the wood basket, toolbox and inkwell that makes 12 generators in the last stages, which
+With the twig tree, toolbox and inkwell that makes 12 generators in the last stages, which
 leaves 51 of the 63 cells for pieces.
 
 ## What moves

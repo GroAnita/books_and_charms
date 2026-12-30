@@ -97,10 +97,23 @@ describe("parseGameState", () => {
     expect(board?.filter(Boolean)).toHaveLength(5);
     expect([board?.[35], board?.[40]]).toEqual(["twig", "log"]);
     expect([56, 57, 61].map((cell) => board?.[cell])).toEqual([
-      "wood-basket",
+      "twig-tree",
       "toolbox",
       "inkwell",
     ]);
+  });
+
+  it("turns the wood basket of older saves into a tree of the same size", () => {
+    const board = startingBoard.map((id) =>
+      id === "twig-tree" ? "wood-basket" : id,
+    );
+    const growth = { size: 2, parts: ["plank"], left: 9, since: 1000 };
+    const state = parseGameState({
+      board,
+      generators: { "wood-basket": growth },
+    });
+    expect(state?.board).toEqual(startingBoard);
+    expect(state?.generators).toEqual({ "twig-tree": growth });
   });
 
   it("empties cells whose item no longer exists", () => {

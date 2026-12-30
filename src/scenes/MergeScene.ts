@@ -12,6 +12,7 @@ import {
   buildIn,
   growthOf,
   needsPart,
+  pictureOf,
   takeOne,
 } from "../systems/growSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
@@ -238,7 +239,7 @@ export class MergeScene extends Phaser.Scene {
       onShowItem: (itemId) =>
         showItemGuide(itemId, {
           parchment,
-          board: this.state.board,
+          state: this.state,
           onShowCell: (cell) => {
             this.courtyard.enter();
             this.time.delayedCall(700, () => this.pointOut(cell));
@@ -262,7 +263,7 @@ export class MergeScene extends Phaser.Scene {
   private showItem(itemId: string) {
     showItemGuide(itemId, {
       parchment: this.parchment,
-      board: this.state.board,
+      state: this.state,
       onShowCell: (cell) => this.pointOut(cell),
       onShowGenerator: (id) => this.showGenerator(id),
     });
@@ -778,7 +779,8 @@ export class MergeScene extends Phaser.Scene {
   private createPiece(id: string, cell: number): Piece {
     const { x, y } = this.cellCentre(cell);
     const piece = this.add.container(x, y);
-    piece.add(createItemDrawing(this, this.artwork, id, PIECE));
+    const key = pictureOf(this.state, id);
+    piece.add(createItemDrawing(this, this.artwork, id, PIECE, key));
     piece.setSize(PIECE, PIECE);
     piece.setInteractive({ draggable: true, useHandCursor: true });
     const { produces, energy } = getItem(id);
