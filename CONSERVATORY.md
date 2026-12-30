@@ -264,47 +264,58 @@ garden, and the potions and magical plants from the academy.
 
 | Generator | Makes | Arrives in stage | Drawing |
 | --------- | ----- | ---------------- | ------- |
-| Potting crate | Plant label | 1 | To draw |
-| Bulb basket | Sleeping bulb | 2 | To draw |
-| Tangled urn | Vine tendril | 3 | To draw |
-| Rain barrel | Raindrop | 4 | Already drawn |
-| Mossy log | Glowing spore | 5 | To draw |
-| Firefly trunk | Glimmer | 6 | To draw |
-| Vial crate | Empty vial | 7 | Already drawn |
-| Silk nest | Shimmering egg | 8 | To draw |
-| Moonlit planter | Moon seed | 9 | Already drawn |
+| Potting crate | Plant label | 1 | Drawn |
+| Bulb basket | Sleeping bulb | 2 | Drawn |
+| Tangled urn | Vine tendril | 3 | Drawn |
+| Rain barrel | Raindrop | 4 | Drawn |
+| Mossy log | Glowing spore | 5 | Drawn |
+| Firefly trunk | Glimmer | 6 | Drawn |
+| Vial crate | Empty vial | 7 | Drawn |
+| Silk nest | Shimmering egg | 8 | Drawn |
+| Moonlit planter | Moon seed | 9 | Drawn |
 
 With the wood basket, toolbox and inkwell that makes 12 generators in the last stages, which
 leaves 51 of the 63 cells for pieces.
 
 ## What moves
 
-Like the academy, the room is alive while it is open, slowly and quietly. Claude makes these
-from the drawings:
+Like the academy, the room is alive while it is open, slowly and quietly.
 
-- Water runs in the waterfall, with small rings in the pond.
-- Fireflies drift between the lanterns, and the lanterns flicker.
-- Mushrooms glow in turns, and spores float up.
-- Moonwings flutter around the butterfly house.
-- The hungry plants sway, and snap at a firefly now and then.
-- Moonlight moves across the floor, and the leaves of the moon tree glitter.
-- Mons breathes in his sleep. In the last stage he wakes up.
+| What | How | From stage |
+| ---- | --- | ---------- |
+| Mons | Breathes and snores a small z. He wakes up in the last stage | Start |
+| Glass roof | A shooting star passes now and then, behind the frame | Start |
+| Floor | Moonlight comes and goes | Start |
+| Flower beds | The turquoise flowers glow | 2 |
+| Waterfall | Water runs, with rings in the pond | 4 |
+| Mushrooms | Glow one after the other, and spores float up | 5 |
+| Lanterns | Flicker, with fireflies drifting around | 6 |
+| Hungry plants | Sway, and giggle now and then | 7 |
+| Moonwings | Flutter around the glass dome and the tree | 8 |
+| Moon tree | Its leaves glitter | 9 |
+| The locked book | Glows | 10 |
+| Frog, snail and hedgehog | Breathe, blink, tilt or hop | When they arrive |
+
+Places and sizes are in `src/data/conservatoryLife.ts`, and the movement in
+`src/scenes/RoomLife.ts`. Players who ask their device for less motion see a still room.
 
 ## New in the game
 
 Two things were made for this room. After a thank-you the player finds a clue, and a Clues
 button in the room shows them all again. Elara also has another portrait here, with Mons.
-Until it is drawn, her portrait from the academy is used.
 
 ## Room pictures
 
-Claude makes these from the drawings below. The first, `conservatory-abandoned.png`, is the
+Claude made these from the drawings below; they are in `art/furniture`. The first, `conservatory-abandoned.png`, is the
 empty greenhouse with all nine broken stations, a little darker. Each stage swaps one
 station for the restored one and makes the light warmer. The last adds the locked book.
 
+The pictures in `public/assets/furniture` leave out Mons, the small guests and the restored
+hungry plants, which are drawn on top so that they can move.
+
 ## Drawing list
 
-81 drawings. PNG with a transparent background, 1024 x 1024 px, except the greenhouse.
+All 81 are drawn and in the game. PNG with a transparent background, 1024 x 1024 px, except the greenhouse.
 
 ### The greenhouse: 1 drawing, 1536 x 1024 px, no transparency
 
@@ -452,6 +463,3 @@ Small guests, like the familiars in the academy. Eyes open; Claude makes the bli
 | `pair-of-moonwings.png` | Two moonwings circling each other |
 | `moonwing-garden.png` | A glass dome with flowers and moonwings |
 | `moonwing-queen.png` | A large silver and gold butterfly with a crown |
-
-The merge pieces and generators are the most useful first. Until a drawing is ready, the
-game shows a plain tile or the room picture before it.

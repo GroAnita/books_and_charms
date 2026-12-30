@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
-import { familiars } from "../data/academyLife";
 import { items } from "../data/items";
+import { livingRooms } from "../data/livingRooms";
 import { askers, quests } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
 import { useShortcuts } from "../services/devShortcuts";
@@ -27,8 +27,13 @@ export class BootScene extends Phaser.Scene {
     for (const key of new Set(drawings)) {
       this.load.image(key, `assets/furniture/${key}.webp`);
     }
-    for (const { id, blinks } of familiars) {
-      for (const key of blinks ? [id, `${id}-blink`] : [id]) {
+    for (const { guests, moonwings, plants = [] } of livingRooms) {
+      const names = [
+        ...guests.flatMap(({ id, blinks }) => (blinks ? [id, `${id}-blink`] : id)),
+        ...plants.map(({ id }) => id),
+        ...(moonwings ? ["moonwing-flying"] : []),
+      ];
+      for (const key of names) {
         this.load.image(key, `assets/familiars/${key}.webp`);
       }
     }
