@@ -32,7 +32,7 @@ introduced the first time they ask for help.
 | Moonveil Academy | A classroom for witches and warlocks | | In the game |
 | The Midnight Conservatory | An abandoned enchanted greenhouse: magical flowers, carnivorous plants, small waterfalls, glowing mushrooms and botanical secrets | Mushrooms, enchanted flowers, magical vines, gardening tools, fairy lanterns, moonwing butterflies | In the game |
 | The Celestial Observatory | An ancient astronomy tower above the kingdom: telescopes, constellation maps and celestial instruments | Stardust, telescopes, meteorites, constellations, celestial jewellery, miniature planets | In the game |
-| The Forbidden Archives | A secret library beneath the academy: forgotten stories, enchanted manuscripts, locked books and ancient artefacts | Secret keys, cursed books, ancient seals, magical quills, lost manuscripts, enchanted artefacts | Later |
+| The Forbidden Archives | A secret library beneath the academy: forgotten stories, enchanted manuscripts, locked books and ancient artefacts | Secret keys, cursed books, ancient seals, magical quills, lost manuscripts, enchanted artefacts | Planned in `ARCHIVES.md` |
 
 Butterflies are already a chain in the magical garden, and crystals in the dragon yard and
 the academy. New chains need names and drawings of their own, as a piece can only merge
@@ -49,18 +49,22 @@ is that book.
 2. **The observatory: the clues.** Professor Rowan asks for help there, and Odin has moved
    in too. The marks on the cover turn out to be stars, and one of them is missing from the
    sky. It points down, below the academy.
-3. **The archives: the door.** The clues unlock the library beneath the academy. The book
-   belongs on its one empty shelf.
-4. **After the archives: the shopkeeper.** The book opens, and someone is turning the pages
-   from the other side.
+3. **The archives: the door.** The clues unlock the library beneath the academy, where both
+   professors and both cats help. The book belongs in the one empty place in the great
+   bookcase. There it opens a little, and light falls out.
+4. **After the archives: the shopkeeper.** Someone is turning the pages from the other side,
+   and the player finally meets them.
 
 The three rooms, the locked book, who disappeared into it, Elara and Mons in the
 conservatory, Rowan and Odin in the observatory, and the missing star that points below the
-academy are decided. These parts are suggestions:
+academy are decided. So is this: the shopkeeper only went in to find the ending, and then the
+book closed. They stay in the book through the archives, and the player meets them after that.
 
-- Where the book is found, the stars on its cover and the empty shelf.
+These parts are suggestions:
+
+- Where the book is found, the stars on its cover and the empty place in the bookcase.
 - One small clue for each stage, kept on a page of their own. The first ten are in
-  `CONSERVATORY.md` and the next ten in `OBSERVATORY.md`.
+  `CONSERVATORY.md`, the next ten in `OBSERVATORY.md` and the last ten in `ARCHIVES.md`.
 - A hint in the academy, so the story starts before the conservatory. The dragon reader
   already says: “The books whisper. I whispered back.”
 
