@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import { characters } from "../data/characters";
 import { projects, type Quest } from "../data/quests";
 import {
+  cluesFound,
   currentQuest,
   currentTasks,
   isProjectDone,
@@ -37,6 +38,7 @@ const THANKS_DELAY = 700;
 /** What one of the characters says on the room screen. */
 interface Speech {
   asker: Quest["asker"];
+  /** The key of the drawing. */
   portrait: string;
   heading: string;
   words: string;
@@ -50,6 +52,8 @@ interface Options {
   onShelfFull: () => void;
   /** Called when the player has seen a finished room and moves on. */
   onLeaveRoom: () => void;
+  /** Called when the player wants to read the clues again. */
+  onShowClues: () => void;
 }
 
 /** A screen of its own for what the player is restoring. */
@@ -66,6 +70,8 @@ export class RoomView {
   private celebrating: Quest | null = null;
   /** True while the asker is saying thank you for that stage. */
   private thanking = false;
+  /** The clue that was just found. */
+  private clue: string | null = null;
   /** The stage whose asker is introducing themselves. */
   private meeting: Quest | null = null;
   /** Everything that moves in the drawing. Only there while the room is open. */
@@ -126,6 +132,10 @@ export class RoomView {
       this.addThanks(this.celebrating);
       return;
     }
+    if (this.clue) {
+      this.addClue(this.clue);
+      return;
+    }
     if (this.meeting) {
       this.addMeeting(this.meeting);
       return;
@@ -169,6 +179,7 @@ export class RoomView {
   }
 
   private finishReveal() {
+    this.clue = this.celebrating?.clue ?? null;
     this.celebrating = null;
     this.thanking = false;
     this.meeting = newAcquaintance(this.state);
@@ -182,10 +193,11 @@ export class RoomView {
   }
 
   /** Stays until the player answers. */
-  private addThanks({ asker, doneText, thanks = doneText, energy }: Quest) {
+  private addThanks(quest: Quest) {
+    const { asker, doneText, thanks = doneText, energy } = quest;
     this.addSpeech({
       asker,
-      portrait: `${asker}-thanks`,
+      portrait: findPortrait(this.scene, quest, "-thanks"),
       heading: "Thank you!",
       words: thanks,
       gift: energy ? `+${energy} energy` : undefined,
@@ -195,10 +207,11 @@ export class RoomView {
   }
 
   /** Someone new says hello before asking for help. */
-  private addMeeting({ asker }: Quest) {
+  private addMeeting(quest: Quest) {
+    const { asker } = quest;
     this.addSpeech({
       asker,
-      portrait: asker,
+      portrait: findPortrait(this.scene, quest),
       heading: "Hello!",
       words: characters[asker]?.greeting ?? "",
       answer: "Nice to meet you!",
@@ -209,14 +222,45 @@ export class RoomView {
     });
   }
 
+  /** A note about the mystery, which can be read again later. */
+  private addClue(clue: string) {
+    const { x, y, width, height } = THANKS;
+    const paper = this.scene.add.graphics();
+    paper.fillStyle(0xf6e6bd).fillRoundedRect(x, y, width, height, 20);
+    paper.lineStyle(3, GOLD).strokeRoundedRect(x, y, width, height, 20);
+    const heading = this.text(360, y + 84, "You found a clue!", 38, "#4b2a5c");
+    const words = this.text(360, y + 220, clue, 32, "#3b2145")
+      .setAlign("center")
+      .setFontStyle("italic")
+      .setLineSpacing(8)
+      .setWordWrapWidth(width - 110);
+    const keep = {
+      x: 360,
+      y: BUTTONS_Y,
+      width: 310,
+      height: 76,
+      fontSize: 28,
+      label: "Keep it",
+      onPress: () => {
+        this.clue = null;
+        this.refresh(this.state);
+      },
+    };
+    this.details.add([
+      paper,
+      heading,
+      words,
+      ...createButton(this.scene, keep).parts,
+    ]);
+  }
+
   /** A portrait with a speech bubble, in place of the list. */
   private addSpeech(speech: Speech) {
     const { x, y, width, height } = THANKS;
     const corners = { tl: 20, tr: 20, bl: 6, br: 6 };
     const paper = this.scene.add.graphics();
     paper.fillStyle(0x2c655c).fillRoundedRect(x, y, width, height, corners);
-    const portrait = findPortrait(this.scene, speech.portrait);
-    const face = this.scene.add.image(x + 168, y + height, portrait);
+    const face = this.scene.add.image(x + 168, y + height, speech.portrait);
     face.setOrigin(0.5, 1);
     face.setScale(Math.min(300 / face.width, (height - 24) / face.height));
     const border = this.scene.add.graphics();
@@ -328,23 +372,40 @@ export class RoomView {
   }
 
   private addButtons(done: boolean) {
-    const size = { y: BUTTONS_Y, width: 310, height: 76, fontSize: 28 };
-    const back = {
-      ...size,
-      x: done ? 191 : 360,
-      label: "Back to the board",
-      colour: 0x4b2a5c,
-      onPress: () => this.close(),
-    };
-    this.details.add(createButton(this.scene, back).parts);
-    if (!done) return;
-    const { onShelfFull, onLeaveRoom } = this.options;
-    const next = isShelfFull(this.state)
-      ? { label: "Reading challenge", onPress: onShelfFull }
-      : { label: "What is next?", onPress: onLeaveRoom };
-    this.details.add(
-      createButton(this.scene, { ...size, x: 529, ...next }).parts,
-    );
+    const { onShelfFull, onLeaveRoom, onShowClues } = this.options;
+    const buttons = [
+      {
+        label: "Back to the board",
+        colour: 0x4b2a5c,
+        onPress: () => this.close(),
+      },
+    ];
+    if (cluesFound(this.state).length > 0) {
+      buttons.unshift({
+        label: "Clues",
+        colour: 0x7a4a1c,
+        onPress: onShowClues,
+      });
+    }
+    if (done) {
+      const next = isShelfFull(this.state)
+        ? { label: "Reading challenge", onPress: onShelfFull }
+        : { label: "What is next?", onPress: onLeaveRoom };
+      buttons.push({ ...next, colour: 0x8c3447 });
+    }
+    const crowded = buttons.length > 2;
+    const step = crowded ? 226 : 338;
+    buttons.forEach((options, index) => {
+      const button = createButton(this.scene, {
+        x: 360 + (index - (buttons.length - 1) / 2) * step,
+        y: BUTTONS_Y,
+        width: crowded ? 212 : 310,
+        height: 76,
+        fontSize: crowded ? 23 : 28,
+        ...options,
+      });
+      this.details.add(button.parts);
+    });
   }
 
   private swapDrawing(key: string, duration = 350) {

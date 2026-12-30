@@ -32,6 +32,14 @@ test("the bingo test game has a finished card that cannot pay twice", () => {
   expect(state.claimedRewards).toContain("card");
 });
 
+test("the conservatory test game starts at the chosen stage", () => {
+  const state = roomGame("conservatory", 10);
+  expect(currentQuest(state)).toBe(projects.conservatory[9]);
+  expect(state.completedQuests).toContain("academy-familiars");
+  expect(state.board).toContain("silk-nest");
+  expect(parseGameState(state)).toEqual(state);
+});
+
 test("the academy test game comes after every other room", () => {
   const state = roomGame("academy", 9);
   expect(currentQuest(state)).toBe(projects.academy[8]);

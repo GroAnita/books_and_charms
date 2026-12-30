@@ -20,7 +20,7 @@ The professors introduce themselves before the first stage they ask for:
 - Rowan: “That was supposed to happen. Probably.”
 
 Names, roles and greetings are in `src/data/characters.ts`. Someone with a greeting is
-introduced the first time they ask for help in a room.
+introduced the first time they ask for help.
 
 ## The rooms
 

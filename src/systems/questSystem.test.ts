@@ -19,6 +19,7 @@ import {
 import { newGame } from "./bingoSystem";
 import {
   bringGenerators,
+  cluesFound,
   completeTask,
   currentQuest,
   currentTasks,
@@ -153,6 +154,18 @@ describe("startNextProject", () => {
     expect(currentQuest(next)).toBe(projects.academy[0]);
   });
 
+  it("opens the conservatory after the academy and another shelf", () => {
+    const last = projects.conservatory.map(({ id }) => id);
+    const next = startNextProject({
+      ...shelfDone,
+      completedQuests: [
+        ...ROOMS_DONE.filter((id) => !last.includes(id)),
+        ...SHELF_DONE,
+      ],
+    });
+    expect(next.project).toBe("conservatory");
+  });
+
   it("brings a new shelf when every room was finished before", () => {
     const next = startNextProject({
       ...shelfDone,
@@ -252,17 +265,18 @@ describe("finishing a room's stages", () => {
   });
 
   it.each([
-    ["corner", 10],
-    ["garden", 10],
-    ["yard", 10],
-    ["academy", 20],
-  ] as const)("gives the same energy for each %s stage, then double", (room, energy) => {
+    ["corner", 10, 20],
+    ["garden", 10, 20],
+    ["yard", 10, 20],
+    ["academy", 20, 40],
+    ["conservatory", 20, 60],
+  ] as const)("gives the same energy for each %s stage, and more for the last", (room, energy, last) => {
     const gained = projects[room].map(
       (quest) =>
         lastTask(quest, [], room)!.state.energy.amount - 100,
     );
     const early = Array(gained.length - 1).fill(energy);
-    expect(gained).toEqual([...early, energy * 2]);
+    expect(gained).toEqual([...early, last]);
   });
 
   it("has no more tasks after the last stage", () => {
@@ -274,6 +288,7 @@ describe("finishing a room's stages", () => {
     ["garden", 400],
     ["yard", 500],
     ["academy", 2200],
+    ["conservatory", 3176],
   ] as const)("takes the right number of taps in the %s", (room, expected) => {
     const taps = projects[room]
       .flatMap(({ tasks }) => tasks.flatMap(({ needs }) => needs))
@@ -340,9 +355,31 @@ describe("newAcquaintance", () => {
     expect(after(3)?.asker).toBe("warlock");
   });
 
+  it("remembers the teachers in later rooms", () => {
+    const met = [...academy, projects.conservatory[0]].map(({ id }) => id);
+    const state = { project: "conservatory", completedQuests: met } as const;
+    expect(currentQuest(state).asker).toBe("witch");
+    expect(newAcquaintance(state)).toBeNull();
+  });
+
   it("does not introduce anyone twice, or the cats", () => {
     for (const stages of [0, 1, 4, 5, 6, 7, 8, 9]) {
       expect(after(stages)).toBeNull();
     }
+  });
+});
+
+describe("cluesFound", () => {
+  it("keeps the clues of finished stages, in order", () => {
+    const [first, second] = projects.conservatory;
+    expect(cluesFound({ completedQuests: [] })).toEqual([]);
+    expect(cluesFound({ completedQuests: [second.id, first.id] })).toEqual([
+      first.clue,
+      second.clue,
+    ]);
+  });
+
+  it("has a clue in every stage of the conservatory", () => {
+    expect(projects.conservatory.every(({ clue }) => clue)).toBe(true);
   });
 });

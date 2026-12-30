@@ -292,8 +292,9 @@ from the drawings:
 
 ## New in the game
 
-Two small things have to be built for this room: the clues, with a page where they are
-kept, and Elara’s portrait with Mons, which is only used here.
+Two things were made for this room. After a thank-you the player finds a clue, and a Clues
+button in the room shows them all again. Elara also has another portrait here, with Mons.
+Until it is drawn, her portrait from the academy is used.
 
 ## Room pictures
 

@@ -17,7 +17,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?garden plays a test game where the garden was just finished.
  * - ?bingo plays one where a bingo card was just finished.
  * - ?yard plays one where the dragon yard begins. ?yard=5 starts at stage 5.
- * - ?academy does the same for the Moonveil Academy.
+ * - ?academy and ?conservatory do the same for those rooms.
  * - ?reset starts the game over, or a test game with ?garden&reset.
  *
  * Each test game has its own save, so the real game is still there when the
@@ -25,7 +25,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  */
 export async function useShortcuts(): Promise<GameState | null> {
   const url = new URL(window.location.href);
-  const room = (["yard", "academy"] as const).find((name) =>
+  const room = (["yard", "academy", "conservatory"] as const).find((name) =>
     url.searchParams.has(name),
   );
   const stage = room ? url.searchParams.get(room) : null;
@@ -114,7 +114,7 @@ export function roomGame(room: ProjectId, stage: number): GameState {
       ...before.flatMap((id) => projects[id]),
       ...done,
     ]),
-    energy: { ...state.energy, amount: 3000 },
+    energy: { ...state.energy, amount: 3500 },
   };
 }
 

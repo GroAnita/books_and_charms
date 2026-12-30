@@ -49,7 +49,7 @@ export class TaskCards {
     });
   }
 
-  private addPortrait({ asker, title }: Quest) {
+  private addPortrait(quest: Quest) {
     const { x, width } = PORTRAIT;
     const middle = x + width / 2;
     const bottom = AREA.y + AREA.height;
@@ -58,14 +58,15 @@ export class TaskCards {
     frame.fillStyle(0x2c655c);
     frame.fillRoundedRect(x, AREA.y, width, AREA.height, corners);
     this.cards?.add(frame);
-    const face = this.scene.add.image(middle, bottom - 2, findPortrait(this.scene, asker));
+    const portrait = findPortrait(this.scene, quest);
+    const face = this.scene.add.image(middle, bottom - 2, portrait);
     face.setOrigin(0.5, 1).setDisplaySize(width - 8, width - 8);
     this.cards?.add(face);
     const border = this.scene.add.graphics();
     border.lineStyle(3, GOLD);
     border.strokeRoundedRect(x, AREA.y, width, AREA.height, corners);
     this.cards?.add(border);
-    this.text(middle, AREA.y + 32, title, 19)
+    this.text(middle, AREA.y + 32, quest.title, 19)
       .setColor("#fffaef")
       .setAlign("center")
       .setWordWrapWidth(width - 14);

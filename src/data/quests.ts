@@ -21,10 +21,14 @@ export interface Quest {
   title: string;
   /** Whose portrait is beside the cards. */
   asker: (typeof askers)[number];
+  /** Another drawing of the asker, used once it is drawn. */
+  portrait?: string;
   /** What the asker says once the stage is done. */
   doneText: string;
   /** Said instead, when the text above does not suit the asker. */
   thanks?: string;
+  /** Found after the thank-you. A part of the story in WORLD.md. */
+  clue?: string;
   tasks: Task[];
   /** Energy the player gets for finishing the stage. */
   energy?: number;
@@ -702,6 +706,313 @@ export const welcomeFamiliars: Quest = {
   brings: ["linen-chest"],
 };
 
+// The conservatory: longer than the academy, and each stage gives a clue. The
+// numbers are planned in CONSERVATORY.md.
+
+export const tidyPotting: Quest = {
+  id: "conservatory-potting",
+  title: "Tidy the potting bench",
+  asker: "mons",
+  doneText: "Please water around me. I am working.",
+  clue:
+    "A plant label in an old, neat handwriting: “Back in one chapter.”",
+  tasks: tasks(
+    "conservatory-potting",
+    { "ball-of-twine": 2 },
+    { plank: 1, hammer: 1 },
+    { "garden-trowel": 1 },
+    { "plank-stack": 1 },
+    { "pruning-shears": 1 },
+    { "garden-trowel": 1, "tool-kit": 1 },
+    { "tool-belt": 1 },
+    { "plank-stack": 1, "ball-of-twine": 1 },
+    { "silver-watering-can": 1 },
+    { "pruning-shears": 1, hammer: 1 },
+    { bookshelf: 1 },
+    { "tool-belt": 1, "garden-trowel": 1 },
+    { "glass-cloche": 1 },
+    { "master-gardeners-set": 1 },
+  ),
+  energy: 20,
+  before: "conservatory-abandoned",
+  after: "conservatory-potting",
+  brings: ["potting-crate"],
+};
+
+export const wakeFlowers: Quest = {
+  id: "conservatory-flowers",
+  title: "Wake the flower beds",
+  asker: "witch",
+  portrait: "elara-mons",
+  doneText: "They sing at midnight. Mons sings louder.",
+  clue:
+    "The bluebells hum a tune. The dragon reader knows it from the bookshop.",
+  tasks: tasks(
+    "conservatory-flowers",
+    { "waking-bulb": 2 },
+    { "enchanted-bud": 1 },
+    { plank: 1, hammer: 1 },
+    { "singing-bluebell": 1 },
+    { "garden-trowel": 1, "waking-bulb": 1 },
+    { starlily: 1 },
+    { "pruning-shears": 1, plank: 1 },
+    { "singing-bluebell": 1, "garden-trowel": 1 },
+    { "snapping-bloom": 1 },
+    { starlily: 1, "ball-of-twine": 1 },
+    { "tool-belt": 1 },
+    { "enchanted-bud": 1, "plank-stack": 1 },
+    { "moon-orchid": 1 },
+    { "queen-of-the-night": 1 },
+  ),
+  energy: 20,
+  before: "conservatory-potting",
+  after: "conservatory-flowers",
+  brings: ["bulb-basket"],
+};
+
+export const untangleVines: Quest = {
+  id: "conservatory-arch",
+  title: "Untangle the vine arch",
+  asker: "witch",
+  portrait: "elara-mons",
+  doneText: "I asked them nicely. You asked them better!",
+  clue:
+    "A reading chair behind the vines, with a cup that is still warm.",
+  tasks: tasks(
+    "conservatory-arch",
+    { "leafy-vine": 2 },
+    { "coil-of-vine": 1 },
+    { "garden-trowel": 1, hammer: 1 },
+    { "blossoming-vine": 1 },
+    { "enchanted-bud": 1, "leafy-vine": 1 },
+    { "glowberry-vine": 1 },
+    { "blossoming-vine": 1, "plank-stack": 1 },
+    { "pruning-shears": 1, "enchanted-bud": 1 },
+    { "vine-wreath": 1 },
+    { "glowberry-vine": 1, "garden-trowel": 1 },
+    { "singing-bluebell": 1, "coil-of-vine": 1 },
+    { starlily: 1 },
+    { "vine-swing": 1 },
+    { "living-archway": 1 },
+  ),
+  energy: 20,
+  before: "conservatory-flowers",
+  after: "conservatory-arch",
+  brings: ["tangled-urn"],
+};
+
+export const startWaterfall: Quest = {
+  id: "conservatory-waterfall",
+  title: "Start the little waterfall",
+  asker: "comfort-reader",
+  doneText: "Listen. The best reading music there is!",
+  clue:
+    "A brass bookmark in the pond, shaped like a star.",
+  tasks: tasks(
+    "conservatory-waterfall",
+    { "rain-jar": 2 },
+    { "watering-can": 1 },
+    { plank: 1, "garden-trowel": 1 },
+    { "bird-bath": 1 },
+    { "watering-can": 1, "enchanted-bud": 1 },
+    { fountain: 1 },
+    { "blossoming-vine": 1, "rain-jar": 1 },
+    { "tool-belt": 1, "watering-can": 1 },
+    { starlily: 1 },
+    { fountain: 1, "plank-stack": 1 },
+    { "glowberry-vine": 1, "garden-trowel": 1 },
+    { fountain: 1, "singing-bluebell": 1 },
+    { "silver-watering-can": 1 },
+    { "vine-wreath": 1, "bird-bath": 1 },
+  ),
+  energy: 20,
+  before: "conservatory-arch",
+  after: "conservatory-waterfall",
+  brings: ["rain-barrel"],
+};
+
+export const lightMushrooms: Quest = {
+  id: "conservatory-mushrooms",
+  title: "Light the mushroom grove",
+  asker: "witch",
+  portrait: "elara-mons",
+  doneText: "Do not eat the blue ones. Rowan did.",
+  clue:
+    "The mushrooms light up one by one, like footsteps towards the old tree.",
+  tasks: tasks(
+    "conservatory-mushrooms",
+    { "baby-mushroom": 2 },
+    { "spotted-mushroom": 1 },
+    { "watering-can": 1, "baby-mushroom": 1 },
+    { "mushroom-cluster": 1 },
+    { "coil-of-vine": 1, "garden-trowel": 1 },
+    { glowcap: 1 },
+    { "mushroom-cluster": 1, "enchanted-bud": 1 },
+    { "bird-bath": 1, "pruning-shears": 1 },
+    { "fairy-ring": 1 },
+    { glowcap: 1, "coil-of-vine": 1 },
+    { "singing-bluebell": 1, "spotted-mushroom": 1 },
+    { "glowberry-vine": 1, "watering-can": 1 },
+    { "mushroom-cottage": 1 },
+    { "moonlit-grove": 1 },
+  ),
+  energy: 20,
+  before: "conservatory-waterfall",
+  after: "conservatory-mushrooms",
+  brings: ["mossy-log"],
+};
+
+export const hangLanterns: Quest = {
+  id: "conservatory-lanterns",
+  title: "Hang the fairy lanterns",
+  asker: "dragon-reader",
+  doneText: "Now I can read until morning. Again.",
+  clue:
+    "By lantern light, faint writing shows on the glass: “It listens.”",
+  tasks: tasks(
+    "conservatory-lanterns",
+    { firefly: 2 },
+    { "jar-of-fireflies": 1 },
+    { plank: 1, hammer: 1 },
+    { "fairy-light": 1 },
+    { "coil-of-vine": 1, firefly: 1 },
+    { "string-of-fairy-lights": 1 },
+    { "fairy-light": 1, "spotted-mushroom": 1 },
+    { "pruning-shears": 1, "singing-bluebell": 1 },
+    { "fairy-lantern": 1 },
+    { "string-of-fairy-lights": 1, "blossoming-vine": 1 },
+    { glowcap: 1 },
+    { "jar-of-fireflies": 1, "plank-stack": 1 },
+    { "lantern-tree": 1 },
+    { "fairy-chandelier": 1 },
+  ),
+  energy: 20,
+  before: "conservatory-mushrooms",
+  after: "conservatory-lanterns",
+  brings: ["firefly-trunk"],
+};
+
+export const feedPlants: Quest = {
+  id: "conservatory-snappers",
+  title: "Feed the hungry plants",
+  asker: "warlock",
+  doneText: "It was only a small bite. We are friends now.",
+  clue:
+    "The biggest plant spits out a page. It is blank, but it turns by itself.",
+  tasks: tasks(
+    "conservatory-snappers",
+    { "filled-vial": 2 },
+    { "healing-potion": 1 },
+    { "spotted-mushroom": 1, "enchanted-bud": 1 },
+    { "bubbling-brew": 1 },
+    { "watering-can": 1, "filled-vial": 1 },
+    { starlily: 1 },
+    { "bubbling-brew": 1, "pruning-shears": 1 },
+    { "mushroom-cluster": 1, "coil-of-vine": 1 },
+    { "witch-elixir": 1 },
+    { "snapping-bloom": 1 },
+    { "witch-elixir": 1, "jar-of-fireflies": 1 },
+    { "bird-bath": 1, "healing-potion": 1 },
+    { "moonglow-potion": 1 },
+    { "moon-orchid": 1 },
+  ),
+  energy: 20,
+  before: "conservatory-lanterns",
+  after: "conservatory-snappers",
+  brings: ["vial-crate"],
+};
+
+export const openMoonwings: Quest = {
+  id: "conservatory-moonwings",
+  title: "Open the moonwing house",
+  asker: "comfort-reader",
+  doneText: "One landed on my book. I dare not turn the page!",
+  clue:
+    "Every moonwing settles on the same root of the old tree.",
+  tasks: tasks(
+    "conservatory-moonwings",
+    { "silver-caterpillar": 2 },
+    { "silver-chrysalis": 1 },
+    { "enchanted-bud": 1, "silver-caterpillar": 1 },
+    { "dusk-moth": 1 },
+    { "watering-can": 1, "coil-of-vine": 1 },
+    { moonwing: 1 },
+    { "dusk-moth": 1, "jar-of-fireflies": 1 },
+    { "singing-bluebell": 1, "garden-trowel": 1 },
+    { "pair-of-moonwings": 1 },
+    { moonwing: 1, "mushroom-cluster": 1 },
+    { "fairy-light": 1, "blossoming-vine": 1 },
+    { starlily: 1, "silver-chrysalis": 1 },
+    { "moonwing-garden": 1 },
+    { "moonwing-queen": 1 },
+  ),
+  energy: 20,
+  before: "conservatory-snappers",
+  after: "conservatory-moonwings",
+  brings: ["silk-nest"],
+};
+
+export const healMoonTree: Quest = {
+  id: "conservatory-moontree",
+  title: "Heal the moon tree",
+  asker: "witch",
+  portrait: "elara-mons",
+  doneText: "It is awake. And it is holding something.",
+  clue:
+    "Behind the roots, someone turns a page.",
+  tasks: tasks(
+    "conservatory-moontree",
+    { "moon-sprout": 2 },
+    { "magical-herb": 1 },
+    { "bird-bath": 1, "garden-trowel": 1 },
+    { "herb-bouquet": 1 },
+    { "silver-chrysalis": 1, "spotted-mushroom": 1 },
+    { mandrake: 1 },
+    { "fairy-light": 1, "magical-herb": 1 },
+    { "glowberry-vine": 1, "singing-bluebell": 1 },
+    { moonflower: 1 },
+    { moonwing: 1, "watering-can": 1 },
+    { "fairy-ring": 1 },
+    { mandrake: 1, "pruning-shears": 1 },
+    { "fairy-lantern": 1 },
+    { "moonflower-vine": 1 },
+  ),
+  energy: 20,
+  before: "conservatory-moonwings",
+  after: "conservatory-moontree",
+  brings: ["moonlit-planter"],
+};
+
+export const lookUnderRoots: Quest = {
+  id: "conservatory-book",
+  title: "Look under the roots",
+  asker: "mons",
+  doneText: "The conservatory is awake!",
+  thanks: "I knew all along. Nobody asked me.",
+  clue:
+    "The locked book: no title and no keyhole, only small marks that shine like stars.",
+  tasks: tasks(
+    "conservatory-book",
+    { "singing-bluebell": 1, "watering-can": 1 },
+    { "pruning-shears": 1, "jar-of-fireflies": 1 },
+    { glowcap: 1 },
+    { "glowberry-vine": 1, "silver-chrysalis": 1 },
+    { "herb-bouquet": 1, "mushroom-cluster": 1 },
+    { "book-stack": 1 },
+    { "string-of-fairy-lights": 1, "garden-trowel": 1 },
+    { moonwing: 1, "singing-bluebell": 1 },
+    { "bubbling-brew": 1, "blossoming-vine": 1 },
+    { fountain: 1, "spotted-mushroom": 1 },
+    { mandrake: 1, "fairy-light": 1 },
+    { "pair-of-moonwings": 1 },
+    { "silver-watering-can": 1, glowcap: 1 },
+    { "vine-wreath": 1, "snapping-bloom": 1 },
+  ),
+  energy: 60,
+  before: "conservatory-moontree",
+  after: "conservatory-book",
+};
+
 type QuestList = [Quest, ...Quest[]];
 
 /**
@@ -746,11 +1057,29 @@ export const projects = {
     restoreAlchemy,
     welcomeFamiliars,
   ] as QuestList,
+  conservatory: [
+    tidyPotting,
+    wakeFlowers,
+    untangleVines,
+    startWaterfall,
+    lightMushrooms,
+    hangLanterns,
+    feedPlants,
+    openMoonwings,
+    healMoonTree,
+    lookUnderRoots,
+  ] as QuestList,
 };
 
 export type ProjectId = keyof typeof projects;
 
 /** Rooms are restored once, in this order, with a bookshelf before each. */
-export const rooms: ProjectId[] = ["corner", "garden", "yard", "academy"];
+export const rooms: ProjectId[] = [
+  "corner",
+  "garden",
+  "yard",
+  "academy",
+  "conservatory",
+];
 
 export const quests: Quest[] = Object.values(projects).flat();
