@@ -42,6 +42,7 @@ const NEXT_PROJECT: Record<ProjectId, string> = {
   academy: "the abandoned Moonveil Academy",
   conservatory: "the forgotten Midnight Conservatory",
   observatory: "the sleeping Celestial Observatory",
+  archives: "the hidden library of the Forbidden Archives",
 };
 
 interface Options {

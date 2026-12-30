@@ -34,13 +34,14 @@ Every restored room leaves something here:
 | Moonveil Academy | An owl above the window |
 | Midnight Conservatory | Moonwings around the wisteria |
 | Celestial Observatory | A sleepy cloud |
+| Forbidden Archives | A flying book |
 
 Places, names and what the cats say are in `src/data/courtyard.ts`. What arrives when is in
 `src/systems/courtyardSystem.ts`, and the screen is `src/scenes/CourtyardView.ts`. Everything
 that moves uses `src/scenes/RoomLife.ts`, like the rooms.
 
 To see it at any point in the story, open http://localhost:5173/?courtyard=3 with the number of
-restored rooms, from 0 to 6.
+restored rooms, from 0 to 7.
 
 ## Later
 

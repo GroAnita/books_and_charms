@@ -572,6 +572,14 @@ canvas {
   object-fit: cover;
 }
 
+/* A room that is not drawn yet. */
+.dark-room {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: 8px;
+  background: #3b2145;
+}
+
 .chapter small {
   margin-top: 4px;
   color: #6b3a5e;

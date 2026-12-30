@@ -66,6 +66,14 @@ it("a room picture brings the guests that are there", () => {
   expect(roomPictures("garden-seed")).toEqual(["garden-seed", "story-seed"]);
 });
 
+it("the archives bring their flying books, and the locked book at the end", () => {
+  const books = roomPictures("archives-cursed");
+  expect(books).toContain("flying-book-green");
+  expect(books).not.toContain("flying-book-blue");
+  expect(books).not.toContain("locked-book");
+  expect(roomPictures("archives-book")).toContain("locked-book");
+});
+
 it("knows the pictures that came before", () => {
   expect(picturesUpTo("observatory-maps")).toEqual([
     "observatory-abandoned",
