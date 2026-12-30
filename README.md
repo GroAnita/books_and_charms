@@ -45,7 +45,8 @@ done. When a room is finished, the rest are tidied off the board with any pieces
 from them.
 
 A stage can have a `clue`, which is found after the thank-you. The room screen gets a Clues
-button once the first one is found.
+button once the first one is found. Its drawing, `cluePicture`, is in `public/assets/clues`
+and is optional.
 
 The people, the rooms to come and the story that connects them are in `WORLD.md`.
 

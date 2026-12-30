@@ -23,6 +23,10 @@ export class BootScene extends Phaser.Scene {
         this.load.image(key, `assets/portraits/${key}.webp`);
       }
     }
+    for (const { cluePicture } of quests) {
+      if (!cluePicture) continue;
+      this.load.image(cluePicture, `assets/clues/${cluePicture}.webp`);
+    }
     const drawings = quests.flatMap(({ before, after }) => [before, after]);
     for (const key of new Set(drawings)) {
       this.load.image(key, `assets/furniture/${key}.webp`);

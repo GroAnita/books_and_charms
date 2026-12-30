@@ -29,6 +29,8 @@ export interface Quest {
   thanks?: string;
   /** Found after the thank-you. A part of the story in WORLD.md. */
   clue?: string;
+  /** A drawing of the clue, in public/assets/clues/. */
+  cluePicture?: string;
   tasks: Task[];
   /** Energy the player gets for finishing the stage. */
   energy?: number;
@@ -716,6 +718,7 @@ export const tidyPotting: Quest = {
   doneText: "Please water around me. I am working.",
   clue:
     "A plant label in an old, neat handwriting: “Back in one chapter.”",
+  cluePicture: "clue-01-plant-label",
   tasks: tasks(
     "conservatory-potting",
     { "ball-of-twine": 2 },
@@ -747,6 +750,7 @@ export const wakeFlowers: Quest = {
   doneText: "They sing at midnight. Mons sings louder.",
   clue:
     "The bluebells hum a tune. The dragon reader knows it from the bookshop.",
+  cluePicture: "clue-02-bluebell-song",
   tasks: tasks(
     "conservatory-flowers",
     { "waking-bulb": 2 },
@@ -778,6 +782,7 @@ export const untangleVines: Quest = {
   doneText: "I asked them nicely. You asked them better!",
   clue:
     "A reading chair behind the vines, with a cup that is still warm.",
+  cluePicture: "clue-03-hidden-reading-chair",
   tasks: tasks(
     "conservatory-arch",
     { "leafy-vine": 2 },
@@ -808,6 +813,7 @@ export const startWaterfall: Quest = {
   doneText: "Listen. The best reading music there is!",
   clue:
     "A brass bookmark in the pond, shaped like a star.",
+  cluePicture: "clue-04-star-bookmark",
   tasks: tasks(
     "conservatory-waterfall",
     { "rain-jar": 2 },
@@ -839,6 +845,7 @@ export const lightMushrooms: Quest = {
   doneText: "Do not eat the blue ones. Rowan did.",
   clue:
     "The mushrooms light up one by one, like footsteps towards the old tree.",
+  cluePicture: "clue-05-mushroom-trail",
   tasks: tasks(
     "conservatory-mushrooms",
     { "baby-mushroom": 2 },
@@ -869,6 +876,7 @@ export const hangLanterns: Quest = {
   doneText: "Now I can read until morning. Again.",
   clue:
     "By lantern light, faint writing shows on the glass: “It listens.”",
+  cluePicture: "clue-06-it-listens",
   tasks: tasks(
     "conservatory-lanterns",
     { firefly: 2 },
@@ -899,6 +907,7 @@ export const feedPlants: Quest = {
   doneText: "It was only a small bite. We are friends now.",
   clue:
     "The biggest plant spits out a page. It is blank, but it turns by itself.",
+  cluePicture: "clue-07-turning-page",
   tasks: tasks(
     "conservatory-snappers",
     { "filled-vial": 2 },
@@ -929,6 +938,7 @@ export const openMoonwings: Quest = {
   doneText: "One landed on my book. I dare not turn the page!",
   clue:
     "Every moonwing settles on the same root of the old tree.",
+  cluePicture: "clue-08-moonwings-on-root",
   tasks: tasks(
     "conservatory-moonwings",
     { "silver-caterpillar": 2 },
@@ -960,6 +970,7 @@ export const healMoonTree: Quest = {
   doneText: "It is awake. And it is holding something.",
   clue:
     "Behind the roots, someone turns a page.",
+  cluePicture: "clue-09-page-in-the-roots",
   tasks: tasks(
     "conservatory-moontree",
     { "moon-sprout": 2 },
@@ -991,6 +1002,7 @@ export const lookUnderRoots: Quest = {
   thanks: "I knew all along. Nobody asked me.",
   clue:
     "The locked book: no title and no keyhole, only small marks that shine like stars.",
+  cluePicture: "locked-book",
   tasks: tasks(
     "conservatory-book",
     { "singing-bluebell": 1, "watering-can": 1 },

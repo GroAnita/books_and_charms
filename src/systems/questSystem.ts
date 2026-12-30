@@ -48,13 +48,11 @@ export function newAcquaintance(state: Progress): Quest | null {
   return characters[quest.asker]?.greeting && !isKnown ? quest : null;
 }
 
-/** The clues found so far, oldest first. */
+/** The stages whose clues were found so far, oldest first. */
 export function cluesFound({
   completedQuests,
-}: Pick<GameState, "completedQuests">): string[] {
-  return quests.flatMap(({ id, clue }) =>
-    clue && completedQuests.includes(id) ? [clue] : [],
-  );
+}: Pick<GameState, "completedQuests">): Quest[] {
+  return quests.filter(({ id, clue }) => clue && completedQuests.includes(id));
 }
 
 /** True when it is time for a reading challenge. */

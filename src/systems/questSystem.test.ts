@@ -379,8 +379,8 @@ describe("cluesFound", () => {
     const [first, second] = projects.conservatory;
     expect(cluesFound({ completedQuests: [] })).toEqual([]);
     expect(cluesFound({ completedQuests: [second.id, first.id] })).toEqual([
-      first.clue,
-      second.clue,
+      first,
+      second,
     ]);
   });
 
