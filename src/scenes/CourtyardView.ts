@@ -19,7 +19,6 @@ import { isRequestOpen } from "../systems/requestSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createBadge } from "./buttons";
 import { RoomLife } from "./RoomLife";
-import { createShopkeeperStandIn } from "./shopkeeperStandIn";
 
 const DOOR = { x: 360, y: 740, width: 170, height: 310, label: 876, besideShopkeeper: 312 };
 /** The foot of the lantern that comes with the first restored room. */
@@ -36,6 +35,7 @@ const BUBBLE_TIME = 2600;
 /** Longer lines are written on two lines, and stay for longer. */
 const BUBBLE_WIDTH = 400;
 /** How long the book takes to close, and the first steps home, in ms. */
+const MONS_WELCOME = "Prrr… you took your time.";
 const HOMECOMING = { light: 1100, steps: 2600, words: 5200 };
 
 interface Options {
@@ -204,6 +204,12 @@ export class CourtyardView {
     if (!this.isOpen || this.isLeaving) return;
     this.spoken.shopkeeper = 0;
     this.speakShopkeeper(HOMECOMING.words);
+    const mons = cats.find(({ id }) => id === "mons");
+    this.scene.time.delayedCall(HOMECOMING.words + 900, () => {
+      // Only when nobody has said anything else in the meantime.
+      if (!mons || !this.isOpen || this.isLeaving || this.bubble) return;
+      this.say(MONS_WELCOME, mons.x, mons.y - mons.height / 2);
+    });
   }
 
   private addShopkeeper() {
@@ -223,11 +229,8 @@ export class CourtyardView {
     const middle = { x, y: y - height / 2 + 10, width: 116, height: height + 20 };
     this.addTapArea(middle, () => this.speakShopkeeper());
     void artwork.ready([picture]).then(() => {
-      const isDrawn = scene.textures.exists(picture);
-      image.setTexture(
-        isDrawn ? picture : createShopkeeperStandIn(scene, "figure"),
-      );
-      image.setVisible(true).setScale(height / image.height);
+      if (!scene.textures.exists(picture)) return;
+      image.setTexture(picture).setVisible(true).setScale(height / image.height);
       if (this.isStill.matches) return;
       // Breathes, like the cats.
       scene.tweens.add({

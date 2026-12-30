@@ -64,5 +64,5 @@ more ready, and nothing in the game takes payments yet. The stall’s popup in
 
 ## Drawings
 
-All nine are in the game, with the originals in `art/courtyard`. The background is 1024 x 1536
+All ten are in the game, with the originals in `art/courtyard`. The background is 1024 x 1536
 px. A phone shows the middle 864 px of it, so keep anything important away from the sides.

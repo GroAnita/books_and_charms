@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { projects, rooms, type ProjectId } from "../data/quests";
+import { projects, rooms } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
 import { roomGame } from "../services/devShortcuts";
 import { newGame } from "./bingoSystem";
@@ -10,6 +10,7 @@ import {
   picturesUpTo,
   revealPictures,
   roomPictures,
+  spreadsFrom,
 } from "./pictureSystem";
 
 /** The names of all the picture files. Nothing is opened. */
@@ -17,18 +18,13 @@ const drawn = Object.keys(import.meta.glob("/public/assets/**/*.webp"));
 
 const stages = rooms.flatMap((room) =>
   projects[room].map((quest, index) => ({
-    room,
     name: `${room} ${index + 1}`,
     quest,
     state: roomGame(room, index + 1),
   })),
 );
 
-/** Rooms that can be played while their drawings are on the way. */
-const UNDRAWN: ProjectId[] = ["story"];
-const drawnStages = stages.filter(({ room }) => !UNDRAWN.includes(room));
-
-it.each(drawnStages)("every picture for $name is drawn", ({ state }) => {
+it.each(stages)("every picture for $name is drawn", ({ state }) => {
   for (const key of picturesSoon(state)) {
     expect(drawn).toContain(`/public/${pictureFile(key)}`);
   }
@@ -77,6 +73,17 @@ it("the archives bring their flying books, and the locked book at the end", () =
   expect(books).not.toContain("flying-book-blue");
   expect(books).not.toContain("locked-book");
   expect(roomPictures("archives-book")).toContain("locked-book");
+});
+
+it("the story brings its paper sky, and its colour runs from each scene", () => {
+  const start = roomPictures("story-blank");
+  expect(start).toContain("shopkeeper-reading");
+  expect(start).not.toContain("paper-cloud");
+  expect(roomPictures("story-tower")).toContain("paper-star");
+  expect(roomPictures("story-ending")).toContain("shopkeeper-writing");
+  expect(spreadsFrom("story-blank")).toBeNull();
+  for (const { after } of projects.story) expect(spreadsFrom(after)).not.toBeNull();
+  expect(spreadsFrom("archives-book")).toBeNull();
 });
 
 it("knows the pictures that came before", () => {

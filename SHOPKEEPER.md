@@ -3,11 +3,11 @@
 The eighth room, after the Forbidden Archives. The locked book is open, and someone inside just
 turned a page. Now the player steps in, and finally meets the last shopkeeper.
 
-All ten stages can be played, with plain tiles until the room is drawn. The first meeting, the
-pages, the generators that leave and the walk home are built too, with a simple figure in place
-of Juniper. Still to come with the drawings: the room itself, the colour that spreads,
-everything under “What moves”, and Mons walking over to the slippers. To try it, open
-http://localhost:5173/?story, or ?story=5 for the fifth stage.
+The room is drawn and can be played from the first meeting to the walk home. To try it, open
+http://localhost:5173/?story, or ?story=5 for the fifth stage. What moves is in
+`src/data/storyLife.ts`. Two things in this plan are not in the game: the scenes do not fold up
+from the page, as the colour that spreads does that job, and Mons stays on his cushion when the
+shopkeeper comes home, as there is no drawing of him walking. He says a few words instead.
 
 ## The secrets
 

@@ -2,6 +2,7 @@ import { academyLife } from "./academyLife";
 import { archivesLife } from "./archivesLife";
 import { conservatoryLife } from "./conservatoryLife";
 import { observatoryLife } from "./observatoryLife";
+import { storyLife } from "./storyLife";
 
 /** The size of the room pictures that the places are measured on. */
 export const PICTURE = { width: 1536, height: 1024 };
@@ -29,6 +30,10 @@ export interface Guest extends Placed {
   floats?: boolean;
   /** Tilts its head after shooting stars, and only then. */
   stargazes?: boolean;
+  /** Rocks gently on its foot, like folded paper. */
+  rocks?: boolean;
+  /** Sits still in a chair, and only breathes and blinks. */
+  sits?: boolean;
   flip?: boolean;
 }
 
@@ -91,6 +96,25 @@ export interface Constellation {
   lastStar: [number, number];
 }
 
+/** Something of paper on a thread, with x and y in its middle. */
+export interface Hanging extends Placed {
+  /** Named after a file in public/assets/familiars/. */
+  id: string;
+  width: number;
+  /** Moves a little from side to side. The others turn around instead. */
+  drifts?: boolean;
+}
+
+/** Faint handwriting that appears in one place at a time, and fades again. */
+export interface Writing {
+  /** A white drawing in public/assets/familiars/, coloured by the game. */
+  id: string;
+  width: number;
+  places: [number, number][];
+  /** Written in gold from this many finished stages, when the sky is dark. */
+  eveningFrom: number;
+}
+
 export interface Area {
   x: number;
   y: number;
@@ -106,6 +130,10 @@ export interface LivingRoom {
   size?: { width: number; height: number };
   /** How bright the first picture is, from 0 to 1. Guests are as dark. */
   dimmest: number;
+  /** A bright world of paper, where nothing is dark at first. */
+  isPaper?: boolean;
+  /** Where the colour of each stage runs out from, when it does. */
+  spreadsFrom?: [number, number][];
   guests: Guest[];
   /** Flames and lamps that flicker. `size` is how wide the light is. */
   flames: (Placed & { size: number })[];
@@ -143,6 +171,8 @@ export interface LivingRoom {
    * away, so it looks as if it opens. x and y are the middle of its foot.
    */
   opening?: Placed & { id: string; width: number };
+  hanging?: Hanging[];
+  writing?: Writing;
   orbit?: Orbit;
   constellation?: Constellation;
 }
@@ -152,4 +182,5 @@ export const livingRooms: LivingRoom[] = [
   conservatoryLife,
   observatoryLife,
   archivesLife,
+  storyLife,
 ];

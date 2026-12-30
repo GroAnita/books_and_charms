@@ -1,12 +1,14 @@
 import * as Phaser from "phaser";
 import { characters, firstMeeting } from "../data/characters";
 import { projects, writeEnding, type Quest } from "../data/quests";
+import { PICTURE } from "../data/livingRooms";
 import type { Artwork } from "../services/artwork";
 import {
   currentRoomPicture,
   picturesUpTo,
   revealPictures,
   roomPictures,
+  spreadsFrom,
 } from "../systems/pictureSystem";
 import {
   cluesFound,
@@ -42,6 +44,9 @@ const REVEAL_DELAY = 500;
 const THANKS_DELAY = 700;
 /** How long the light from the open book takes to come, and to go, in ms. */
 const LIGHT = { in: 900, out: 2200 };
+/** How long the colour takes to run out over the paper, in ms. */
+const SPREAD = 3000;
+const SPREADING = "spreading-colour";
 
 /** What one of the characters says on the room screen. */
 interface Speech {
@@ -192,9 +197,14 @@ export class RoomView {
       yoyo: true,
       repeat: 4,
       onComplete: () => {
-        this.swapDrawing(quest.after);
+        const from = spreadsFrom(quest.after);
+        const spreads =
+          from && !isStill() && this.scene.textures.exists(quest.after);
+        if (spreads) this.spreadColour(quest.after, from);
+        else this.swapDrawing(quest.after);
         this.sparkle();
-        this.scene.time.delayedCall(THANKS_DELAY, () => this.sayThanks());
+        const wait = THANKS_DELAY + (spreads ? SPREAD : 0);
+        this.scene.time.delayedCall(wait, () => this.sayThanks());
       },
     });
   }
@@ -214,8 +224,7 @@ export class RoomView {
     if (!isMeetingDue(this.state) || this.line !== null) return;
     this.line = 0;
     if (!this.screen.visible) this.open();
-    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (still) {
+    if (isStill()) {
       this.refresh(this.state);
       return;
     }
@@ -514,6 +523,73 @@ export class RoomView {
     });
   }
 
+  /**
+   * Lets the colour of the new drawing run out from one place, like ink in
+   * wet paper, until it covers the old one.
+   */
+  private spreadColour(key: string, from: [number, number]) {
+    const old = this.drawing;
+    old.setAngle(0);
+    this.drawing = this.createDrawing(key).setAlpha(0);
+    const { displayWidth: width, displayHeight: height } = old;
+    const paper = this.scene.textures.createCanvas(SPREADING, width, height);
+    const picture = this.scene.textures.get(key).getSourceImage();
+    const stain = this.scene.add.image(old.x, old.y, SPREADING);
+    const place = this.screen.getIndex(old) + 1;
+    this.screen.addAt(this.drawing, place).addAt(stain, place);
+    this.bringToLife(SPREAD);
+    const x = (from[0] / PICTURE.width) * width;
+    const y = (from[1] / PICTURE.height) * height;
+    // Uneven, so the edge looks like water and not like a circle.
+    const drops = Array.from({ length: 9 }, (_, index) => ({
+      angle: (index / 9) * Math.PI * 2,
+      reach: Phaser.Math.FloatBetween(0.25, 0.42),
+      size: Phaser.Math.FloatBetween(0.6, 0.85),
+    }));
+    const ink = { share: 0 };
+    const draw = () => {
+      if (!paper) return;
+      const { context } = paper;
+      context.globalCompositeOperation = "source-over";
+      context.clearRect(0, 0, width, height);
+      const radius = ink.share * width * 1.5;
+      for (const { angle, reach, size } of drops) {
+        const dropX = x + Math.cos(angle) * radius * reach;
+        const dropY = y + Math.sin(angle) * radius * reach;
+        const edge = Math.max(1, radius * size);
+        const soft = context.createRadialGradient(
+          dropX,
+          dropY,
+          edge * 0.72,
+          dropX,
+          dropY,
+          edge,
+        );
+        soft.addColorStop(0, "rgba(0,0,0,1)");
+        soft.addColorStop(1, "rgba(0,0,0,0)");
+        context.fillStyle = soft;
+        context.fillRect(0, 0, width, height);
+      }
+      context.globalCompositeOperation = "source-in";
+      context.drawImage(picture as CanvasImageSource, 0, 0, width, height);
+      paper.refresh();
+    };
+    draw();
+    this.scene.tweens.add({
+      targets: ink,
+      share: 1,
+      duration: SPREAD,
+      ease: "Sine.easeIn",
+      onUpdate: draw,
+      onComplete: () => {
+        this.drawing.setAlpha(1);
+        stain.destroy();
+        old.destroy();
+        this.scene.textures.remove(SPREADING);
+      },
+    });
+  }
+
   private swapDrawing(key: string, duration = 350) {
     const old = this.drawing;
     this.scene.tweens.killTweensOf(old);
@@ -633,4 +709,9 @@ export class RoomView {
       .text(x, y, value, { fontFamily: FONT, fontSize, color })
       .setOrigin(0.5);
   }
+}
+
+/** True for players who ask their device for less motion. */
+function isStill() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

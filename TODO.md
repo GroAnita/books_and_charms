@@ -12,8 +12,7 @@ What comes next, in order. Each line links to its plan.
 - [x] **Build The Unfinished Story with plain tiles.** All ten stages, the first meeting with
       Juniper Page and the walk home to the courtyard, with a `?story` test game. See
       `SHOPKEEPER.md`.
-- [ ] **Draw The Unfinished Story.** 56 drawings, listed in `SHOPKEEPER.md`. Juniper’s four
-      portraits first.
+- [x] **Draw The Unfinished Story.** All 56 drawings are in the game.
 
 ## Later
 
