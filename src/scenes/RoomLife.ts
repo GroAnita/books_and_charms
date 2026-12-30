@@ -16,6 +16,8 @@ const SWIRL = "crystal-swirl";
 const SWIRL_SIZE = 128;
 const DROP = "falling-water";
 const RING = "water-ring";
+const BRIGHT_STAR = "bright-star";
+const STARLIGHT = 0xffe3a0;
 /** Smaller than the merge piece, so it stays smooth. */
 const MOONWING = "moonwing-flying";
 const STRIPS = 26;
@@ -26,7 +28,7 @@ const ADD = Phaser.BlendModes.ADD;
 
 /**
  * Slow, quiet movement on top of a room picture, such as steam, candlelight,
- * shooting stars and animals. Players who ask their device for less motion see
+ * shooting stars, planets and animals. Players who ask their device for less motion see
  * the animals and plants standing still.
  */
 export class RoomLife {
@@ -38,6 +40,7 @@ export class RoomLife {
   private tweens: Phaser.Tweens.Tween[] = [];
   private timers = new Set<Phaser.Time.TimerEvent>();
   private ownTextures: string[] = [];
+  private stargazers: (() => void)[] = [];
 
   /** Returns null for a drawing that has nothing to bring to life. */
   static create(scene: Phaser.Scene, drawing: Phaser.GameObjects.Image) {
@@ -61,9 +64,11 @@ export class RoomLife {
     const isStill = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
+    this.createTextures();
+    if (!isStill) this.addShootingStars(key);
+    this.addConstellation(isStill);
+    this.addOrbit(key, isStill);
     if (!isStill) {
-      this.createTextures();
-      this.addShootingStars(key);
       this.addCurtains(key);
       this.addFlames();
       this.here(room.glows).forEach((glow) => this.addGlow(glow));
@@ -97,7 +102,8 @@ export class RoomLife {
   }
 
   private addGuest(guest: Guest, isStill: boolean) {
-    const { id, width, blinks, hops, asleep, flip = false } = guest;
+    const { id, width, blinks, hops, asleep, floats, stargazes } = guest;
+    const { flip = false } = guest;
     if (!this.scene.textures.exists(id)) return;
     const [x, y] = place(guest.x, guest.y);
     const body = this.scene.add.image(x, y, id).setOrigin(0.5, 1);
@@ -107,8 +113,8 @@ export class RoomLife {
     if (isStill) return;
     this.tween({
       targets: body,
-      scaleY: scale * 1.03,
-      duration: asleep ? 2800 : Phaser.Math.Between(1900, 2600),
+      ...(floats ? { y: y - 12 } : { scaleY: scale * 1.03 }),
+      duration: asleep || floats ? 2800 : Phaser.Math.Between(1900, 2600),
       yoyo: true,
       repeat: -1,
       ease: "Sine.easeInOut",
@@ -123,6 +129,20 @@ export class RoomLife {
         body.setTexture(shut);
         this.later(150, () => body.setTexture(id));
       });
+    }
+    if (stargazes) {
+      this.stargazers.push(() =>
+        this.tween({
+          targets: body,
+          angle: 4,
+          duration: 900,
+          delay: 300,
+          hold: 1100,
+          yoyo: true,
+          ease: "Sine.easeInOut",
+        }),
+      );
+      return;
     }
     this.nowAndThen(7000, 16000, () => {
       if (hops) {
@@ -269,6 +289,7 @@ export class RoomLife {
         alpha: { values: [0, 0.75, 0.75, 0] },
         scaleY: { min: 0.6, max: 1.2 },
         blendMode: ADD,
+        tint: fall.tint ?? 0xffffff,
         lifespan,
         frequency: 1100 / fall.halfWidth,
         advance: lifespan,
@@ -439,6 +460,136 @@ export class RoomLife {
         onComplete: () => star.destroy(),
       });
       this.tween({ targets: star, alpha: 1, duration: 600, yoyo: true });
+      for (const lookUp of this.stargazers) lookUp();
+    });
+  }
+
+  /** Stars that light one by one, until they are joined by lines. */
+  private addConstellation(isStill: boolean) {
+    const { constellation, pictures } = this.room;
+    if (!constellation) return;
+    const { stars, lines, lastStar } = constellation;
+    const isFinished = this.stage === pictures.length - 1;
+    if (isFinished) {
+      const drawing = this.scene.add.graphics().setBlendMode(ADD);
+      drawing.lineStyle(3, STARLIGHT);
+      for (const [from, to] of lines) {
+        drawing.lineBetween(...place(...stars[from]), ...place(...stars[to]));
+      }
+      drawing.setAlpha(0.6);
+      this.view.add(drawing);
+      if (!isStill) {
+        this.tween({
+          targets: drawing,
+          alpha: { from: 0.35, to: 0.75 },
+          duration: 3400,
+          yoyo: true,
+          repeat: -1,
+          ease: "Sine.easeInOut",
+        });
+      }
+    }
+    const lit = stars.slice(0, this.stage);
+    if (isFinished) lit.push(lastStar);
+    lit.forEach((spot, index) => {
+      const isNewest = index === lit.length - 1;
+      const size = isNewest ? 0.95 : 0.7;
+      const star = this.scene.add
+        .image(...place(...spot), BRIGHT_STAR)
+        .setBlendMode(ADD)
+        .setTint(STARLIGHT)
+        .setScale(spot === lastStar ? 0.5 : size);
+      this.view.add(star);
+      if (isStill) return;
+      const twinkle = () =>
+        this.tween({
+          targets: star,
+          alpha: 0.6,
+          scale: star.scale * 0.85,
+          duration: Phaser.Math.Between(1800, 3000),
+          yoyo: true,
+          repeat: -1,
+          ease: "Sine.easeInOut",
+        });
+      if (!isNewest) {
+        twinkle();
+        return;
+      }
+      star.setAlpha(0);
+      this.tween({
+        targets: star,
+        alpha: 1,
+        duration: 2200,
+        delay: 500,
+        ease: "Sine.easeOut",
+        onComplete: twinkle,
+      });
+    });
+  }
+
+  /** Planets that pass behind a copy of the thing in the middle. */
+  private addOrbit(key: string, isStill: boolean) {
+    const { orbit } = this.room;
+    if (!orbit || this.stage < orbit.from) return;
+    const { middle, planets, halfWidth, halfHeight, duration } = orbit;
+    const { radius } = middle;
+    const area = {
+      x: middle.x - radius,
+      y: middle.y - radius,
+      width: radius * 2,
+      height: radius * 2,
+    };
+    const copy = this.copyFromPicture(
+      `${key}-orbit`,
+      key,
+      area,
+      (context) => {
+        const half = context.canvas.width / 2;
+        context.globalCompositeOperation = "destination-in";
+        context.beginPath();
+        context.arc(half, half, half, 0, Math.PI * 2);
+        context.fill();
+      },
+    );
+    if (!copy) return;
+    const behind = this.scene.add.container(0, 0);
+    const front = this.scene.add.container(0, 0);
+    const cover = this.scene.add
+      .image(...place(middle.x, middle.y), copy)
+      .setDisplaySize(area.width, area.height);
+    this.view.add([behind, cover, front]);
+    const [x, y] = place(orbit.x, orbit.y);
+    const drawn = planets
+      .filter(({ id }) => this.scene.textures.exists(id))
+      .map(({ id, width }, index) => {
+        const planet = this.scene.add.image(0, 0, id);
+        return {
+          planet: planet.setTint(this.roomLight()),
+          scale: width / planet.width,
+          start: 0.4 + (index * Math.PI * 2) / planets.length,
+        };
+      });
+    const route = { phase: 0 };
+    const move = () => {
+      for (const { planet, scale, start } of drawn) {
+        const nearness = Math.sin(route.phase + start);
+        planet.setPosition(
+          x + Math.cos(route.phase + start) * halfWidth,
+          y + nearness * halfHeight,
+        );
+        planet.setScale(scale * (1 + 0.14 * nearness));
+        const side = nearness > 0 ? front : behind;
+        if (planet.parentContainer !== side) side.add(planet);
+      }
+    };
+    move();
+    if (isStill) return;
+    this.tween({
+      targets: route,
+      phase: Math.PI * 2,
+      duration,
+      repeat: -1,
+      onUpdate: move,
     });
   }
 
@@ -584,6 +735,26 @@ export class RoomLife {
       context.moveTo(0, 2);
       context.lineTo(87, 0);
       context.arc(88, 2, 2, -Math.PI / 2, Math.PI / 2);
+      context.closePath();
+      context.fill();
+    });
+    this.createTexture(BRIGHT_STAR, 64, 64, (context) => {
+      const glow = context.createRadialGradient(32, 32, 0, 32, 32, 26);
+      glow.addColorStop(0, "rgba(255, 255, 255, 0.7)");
+      glow.addColorStop(0.35, "rgba(255, 255, 255, 0.22)");
+      glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+      context.fillStyle = glow;
+      context.fillRect(0, 0, 64, 64);
+      context.fillStyle = "#ffffff";
+      context.beginPath();
+      for (let point = 0; point < 8; point++) {
+        const turn = (point * Math.PI) / 4;
+        const reach = point % 2 === 0 ? 30 : 5;
+        context.lineTo(
+          32 + Math.cos(turn) * reach,
+          32 + Math.sin(turn) * reach,
+        );
+      }
       context.closePath();
       context.fill();
     });

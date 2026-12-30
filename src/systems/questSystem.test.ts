@@ -154,8 +154,11 @@ describe("startNextProject", () => {
     expect(currentQuest(next)).toBe(projects.academy[0]);
   });
 
-  it("opens the conservatory after the academy and another shelf", () => {
-    const last = projects.conservatory.map(({ id }) => id);
+  it.each([
+    ["conservatory", ["conservatory", "observatory"]],
+    ["observatory", ["observatory"]],
+  ] as const)("opens the %s after the room before it and a shelf", (room, left) => {
+    const last = left.flatMap((name) => projects[name].map(({ id }) => id));
     const next = startNextProject({
       ...shelfDone,
       completedQuests: [
@@ -163,7 +166,7 @@ describe("startNextProject", () => {
         ...SHELF_DONE,
       ],
     });
-    expect(next.project).toBe("conservatory");
+    expect(next.project).toBe(room);
   });
 
   it("brings a new shelf when every room was finished before", () => {
@@ -270,6 +273,7 @@ describe("finishing a room's stages", () => {
     ["yard", 10, 20],
     ["academy", 20, 40],
     ["conservatory", 20, 60],
+    ["observatory", 20, 60],
   ] as const)("gives the same energy for each %s stage, and more for the last", (room, energy, last) => {
     const gained = projects[room].map(
       (quest) =>
@@ -289,6 +293,7 @@ describe("finishing a room's stages", () => {
     ["yard", 500],
     ["academy", 2200],
     ["conservatory", 3176],
+    ["observatory", 3408],
   ] as const)("takes the right number of taps in the %s", (room, expected) => {
     const taps = projects[room]
       .flatMap(({ tasks }) => tasks.flatMap(({ needs }) => needs))
@@ -374,12 +379,15 @@ describe("cluesFound", () => {
     const [first, second] = projects.conservatory;
     expect(cluesFound({ completedQuests: [] })).toEqual([]);
     expect(cluesFound({ completedQuests: [second.id, first.id] })).toEqual([
-      first.clue,
-      second.clue,
+      first,
+      second,
     ]);
   });
 
-  it("has a clue in every stage of the conservatory", () => {
-    expect(projects.conservatory.every(({ clue }) => clue)).toBe(true);
-  });
+  it.each(["conservatory", "observatory"] as const)(
+    "has a clue in every stage of the %s",
+    (room) => {
+      expect(projects[room].every(({ clue }) => clue)).toBe(true);
+    },
+  );
 });

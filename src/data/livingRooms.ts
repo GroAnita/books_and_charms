@@ -1,5 +1,6 @@
 import { academyLife } from "./academyLife";
 import { conservatoryLife } from "./conservatoryLife";
+import { observatoryLife } from "./observatoryLife";
 
 /** The size of the room pictures that the places below are measured on. */
 export const PICTURE = { width: 1536, height: 1024 };
@@ -23,6 +24,10 @@ export interface Guest extends Placed {
   hops?: boolean;
   /** Sleeps, so it only breathes. */
   asleep?: boolean;
+  /** Hangs in the air and drifts up and down. */
+  floats?: boolean;
+  /** Tilts its head after shooting stars, and only then. */
+  stargazes?: boolean;
   flip?: boolean;
 }
 
@@ -49,6 +54,30 @@ export interface Flyers extends Placed {
   width: number;
   height: number;
   count: number;
+}
+
+/** Small planets that circle around something, and pass behind it. */
+export interface Orbit extends Placed {
+  /** Named after files in public/assets/familiars/. */
+  planets: { id: string; width: number }[];
+  halfWidth: number;
+  halfHeight: number;
+  /** The round thing in the middle, on the room picture. */
+  middle: { x: number; y: number; radius: number };
+  /** How long one round takes, in ms. */
+  duration: number;
+}
+
+/**
+ * A constellation that grows with the room. One star lights after each stage.
+ * When the room is finished, lines join them.
+ */
+export interface Constellation {
+  stars: [number, number][];
+  /** Pairs of stars, by their places in the list. */
+  lines: [number, number][];
+  /** Shines somewhere else in the room when it is finished. */
+  lastStar: [number, number];
 }
 
 interface Area {
@@ -81,11 +110,22 @@ export interface LivingRoom {
    * the drawing they stand still, as a share of its height.
    */
   plants?: (Placed & { id: string; width: number; roots: number })[];
-  waterfalls?: (Placed & { halfWidth: number; height: number })[];
+  /** Falling water, or something else that trickles in another colour. */
+  waterfalls?: (Placed & {
+    halfWidth: number;
+    height: number;
+    tint?: number;
+  })[];
   /** Rings in water. */
   ripples?: (Placed & { width: number })[];
   fireflies?: Flyers[];
   moonwings?: Flyers[];
+  orbit?: Orbit;
+  constellation?: Constellation;
 }
 
-export const livingRooms: LivingRoom[] = [academyLife, conservatoryLife];
+export const livingRooms: LivingRoom[] = [
+  academyLife,
+  conservatoryLife,
+  observatoryLife,
+];

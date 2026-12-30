@@ -40,6 +40,14 @@ test("the conservatory test game starts at the chosen stage", () => {
   expect(parseGameState(state)).toEqual(state);
 });
 
+test("the observatory test game starts at the chosen stage", () => {
+  const state = roomGame("observatory", 10);
+  expect(currentQuest(state)).toBe(projects.observatory[9]);
+  expect(state.completedQuests).toContain("conservatory-book");
+  expect(state.board).toContain("planet-chest");
+  expect(parseGameState(state)).toEqual(state);
+});
+
 test("the academy test game comes after every other room", () => {
   const state = roomGame("academy", 9);
   expect(currentQuest(state)).toBe(projects.academy[8]);

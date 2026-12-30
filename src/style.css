@@ -499,12 +499,21 @@ canvas {
 }
 
 .clues li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   padding: 10px 14px;
   border: 2px solid #c9a35c;
   border-radius: 12px;
   background: #fff6df;
   font-size: 16px;
   font-style: italic;
+}
+
+.clues img {
+  flex: none;
+  width: 84px;
+  height: 84px;
 }
 
 .source {

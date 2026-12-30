@@ -20,8 +20,7 @@ To test the Story Garden without restoring every room, open
 http://localhost:5173/?garden. It is a test game with its own save, so your real
 game is safe: take `?garden` away to go back to it. `?yard` does the same for the
 dragon yard, with plenty of energy, and `?yard=5` starts at its fifth stage.
-`?academy` and `?academy=5` do the same for the Moonveil Academy, and `?conservatory`
-and `?conservatory=5` for the Midnight Conservatory.
+`?academy`, `?conservatory` and `?observatory` do the same for those rooms.
 `?bingo` has a bingo card that was just finished, to try the themes. Add `&reset`
 to start a test game over. The shortcuts do nothing in the finished build.
 
@@ -33,19 +32,21 @@ their tasks, energy rewards and who is asking are in `src/data/quests.ts`. Saved
 games use each task's ID, so add new tasks to the end of a stage.
 
 A full shelf leads to the next room: first the reading corner, then the magical
-garden, the baby dragon training yard, the Moonveil Academy and the Midnight
-Conservatory. Each is restored once, with a new broken shelf in between. After the last room, only shelves keep arriving.
+garden, the baby dragon training yard, the Moonveil Academy, the Midnight
+Conservatory and the Celestial Observatory. Each is restored once, with a new broken shelf in between. After the last room, only shelves keep arriving.
 The rules are in `src/systems/questSystem.ts`.
 
 The corner takes 200 energy, the garden 400 (planned in `GARDEN.md`), the dragon
-yard 500 (planned in `DRAGONS.md`), the academy 2200 (planned in `ACADEMY.md`) and the
-conservatory 3176 (planned in `CONSERVATORY.md`).
+yard 500 (planned in `DRAGONS.md`), the academy 2200 (planned in `ACADEMY.md`), the
+conservatory 3176 (planned in `CONSERVATORY.md`) and the observatory 3408 (planned in
+`OBSERVATORY.md`).
 Generators arrive with the stage that needs them, and some leave when their work is
 done. When a room is finished, the rest are tidied off the board with any pieces left
 from them.
 
 A stage can have a `clue`, which is found after the thank-you. The room screen gets a Clues
-button once the first one is found.
+button once the first one is found. Its drawing, `cluePicture`, is in `public/assets/clues`
+and is optional.
 
 The people, the rooms to come and the story that connects them are in `WORLD.md`.
 

@@ -302,7 +302,8 @@ Places and sizes are in `src/data/conservatoryLife.ts`, and the movement in
 ## New in the game
 
 Two things were made for this room. After a thank-you the player finds a clue, and a Clues
-button in the room shows them all again. Elara also has another portrait here, with Mons.
+button in the room shows them all again. Each clue has a drawing, with the originals in
+`art/clues`; the last one uses the locked book. Elara also has another portrait here, with Mons.
 
 ## Room pictures
 

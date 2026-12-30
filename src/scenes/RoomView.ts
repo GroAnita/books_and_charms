@@ -70,8 +70,8 @@ export class RoomView {
   private celebrating: Quest | null = null;
   /** True while the asker is saying thank you for that stage. */
   private thanking = false;
-  /** The clue that was just found. */
-  private clue: string | null = null;
+  /** The stage whose clue was just found. */
+  private clue: Quest | null = null;
   /** The stage whose asker is introducing themselves. */
   private meeting: Quest | null = null;
   /** Everything that moves in the drawing. Only there while the room is open. */
@@ -179,7 +179,7 @@ export class RoomView {
   }
 
   private finishReveal() {
-    this.clue = this.celebrating?.clue ?? null;
+    this.clue = this.celebrating?.clue ? this.celebrating : null;
     this.celebrating = null;
     this.thanking = false;
     this.meeting = newAcquaintance(this.state);
@@ -223,17 +223,27 @@ export class RoomView {
   }
 
   /** A note about the mystery, which can be read again later. */
-  private addClue(clue: string) {
+  private addClue({ clue = "", cluePicture = "" }: Quest) {
     const { x, y, width, height } = THANKS;
     const paper = this.scene.add.graphics();
     paper.fillStyle(0xf6e6bd).fillRoundedRect(x, y, width, height, 20);
     paper.lineStyle(3, GOLD).strokeRoundedRect(x, y, width, height, 20);
-    const heading = this.text(360, y + 84, "You found a clue!", 38, "#4b2a5c");
-    const words = this.text(360, y + 220, clue, 32, "#3b2145")
+    this.details.add(paper);
+    // The words share the card with the drawing, if there is one.
+    const drawn = this.scene.textures.exists(cluePicture);
+    if (drawn) {
+      const picture = this.scene.add.image(x + 178, y + height / 2, cluePicture);
+      this.details.add(picture.setDisplaySize(316, 316));
+    }
+    const middle = drawn ? x + 502 : 360;
+    const room = drawn ? 300 : width - 110;
+    const size = drawn ? 34 : 38;
+    const heading = this.text(middle, y + 84, "You found a clue!", size, "#4b2a5c");
+    const words = this.text(middle, y + 232, clue, drawn ? 29 : 32, "#3b2145")
       .setAlign("center")
       .setFontStyle("italic")
       .setLineSpacing(8)
-      .setWordWrapWidth(width - 110);
+      .setWordWrapWidth(room);
     const keep = {
       x: 360,
       y: BUTTONS_Y,
@@ -247,7 +257,6 @@ export class RoomView {
       },
     };
     this.details.add([
-      paper,
       heading,
       words,
       ...createButton(this.scene, keep).parts,
