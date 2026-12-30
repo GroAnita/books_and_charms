@@ -1,11 +1,13 @@
 import * as Phaser from "phaser";
 import { getItem } from "../data/items";
+import type { Artwork } from "../services/artwork";
 import { saveGame } from "../services/saveGame";
 import { countRead } from "../systems/bingoSystem";
 import { refillEnergy, spendEnergy } from "../systems/energySystem";
 import { isGiftReady, openGift, useEnergyItem } from "../systems/giftSystem";
 import { chooseProduct, produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
+import { picturesSoon } from "../systems/pictureSystem";
 import { canPutAway, putAway, takeBack } from "../systems/putAwaySystem";
 import {
   bringGenerators,
@@ -30,7 +32,7 @@ import { PutAwayBasket } from "./PutAwayBasket";
 import { RoomView } from "./RoomView";
 import { TaskCards } from "./TaskCards";
 import { FONT, GOLD, createButton } from "./buttons";
-import { createPlaceholder } from "./placeholder";
+import { createItemDrawing } from "./drawings";
 
 const CELL = 96;
 const PIECE = 86;
@@ -57,6 +59,7 @@ type Piece = Phaser.GameObjects.Container;
 
 export class MergeScene extends Phaser.Scene {
   private state!: GameState;
+  private artwork!: Artwork;
   private roomView!: RoomView;
   private taskCards!: TaskCards;
   private readingBingo!: ReadingBingo;
@@ -77,8 +80,9 @@ export class MergeScene extends Phaser.Scene {
     super("MergeScene");
   }
 
-  init(state: GameState) {
+  init({ state, artwork }: { state: GameState; artwork: Artwork }) {
     this.state = state;
+    this.artwork = artwork;
   }
 
   create() {
@@ -109,7 +113,7 @@ export class MergeScene extends Phaser.Scene {
       setState: (state) => this.updateState(state),
       onNextProject: () => this.roomView.startProject(this.state),
     });
-    this.taskCards = new TaskCards(this, this.state, {
+    this.taskCards = new TaskCards(this, this.state, this.artwork, {
       onDone: (task, spot) => this.finishTask(task, spot),
       onOpenRoom: () => this.roomView.open(),
       onShowItem: (itemId) =>
@@ -119,7 +123,7 @@ export class MergeScene extends Phaser.Scene {
           onShowCell: (cell) => this.pointOut(cell),
         }),
     });
-    this.roomView = new RoomView(this, this.state, {
+    this.roomView = new RoomView(this, this.state, this.artwork, {
       onShelfFull: () => this.readingBingo.showChallenge(),
       onLeaveRoom: () => this.leaveRoom(),
       onShowClues: () => showClues(this.parchment, cluesFound(this.state)),
@@ -131,6 +135,7 @@ export class MergeScene extends Phaser.Scene {
       id ? this.createPiece(id, cell) : null,
     );
     this.refreshGenerators();
+    this.artwork.prepare(picturesSoon(this.state));
     this.refill();
     this.time.addEvent({
       delay: 1000,
@@ -155,6 +160,7 @@ export class MergeScene extends Phaser.Scene {
   private updateState(state: GameState) {
     this.state = state;
     void saveGame(state);
+    this.artwork.prepare(picturesSoon(state));
     this.taskCards.refresh(state);
     this.roomView.refresh(state);
     this.refreshGenerators();
@@ -490,13 +496,7 @@ export class MergeScene extends Phaser.Scene {
   private createPiece(id: string, cell: number): Piece {
     const { x, y } = this.cellCentre(cell);
     const piece = this.add.container(x, y);
-    if (this.textures.exists(id)) {
-      const image = this.add.image(0, 0, id);
-      image.setScale(PIECE / Math.max(image.width, image.height));
-      piece.add(image);
-    } else {
-      piece.add(createPlaceholder(this, id));
-    }
+    piece.add(createItemDrawing(this, this.artwork, id, PIECE));
     piece.setSize(PIECE, PIECE);
     piece.setInteractive({ draggable: true, useHandCursor: true });
     const { produces, energy } = getItem(id);

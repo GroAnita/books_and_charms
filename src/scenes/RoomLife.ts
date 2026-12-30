@@ -8,6 +8,7 @@ import {
   type LivingRoom,
   type Sparks,
 } from "../data/livingRooms";
+import { MOONWING } from "../systems/pictureSystem";
 import { FONT } from "./buttons";
 
 const LIGHT = "soft-light";
@@ -18,8 +19,6 @@ const DROP = "falling-water";
 const RING = "water-ring";
 const BRIGHT_STAR = "bright-star";
 const STARLIGHT = 0xffe3a0;
-/** Smaller than the merge piece, so it stays smooth. */
-const MOONWING = "moonwing-flying";
 const STRIPS = 26;
 /** How far a curtain billows, in pixels on the room picture. */
 const CURTAIN_SWAY = 9;
