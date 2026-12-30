@@ -3,7 +3,7 @@ import { isGardenOpen, waitingSeeds } from "../systems/storyGarden";
 import { currentQuest } from "../systems/questSystem";
 import { projects } from "../data/quests";
 import { canChangeTheme, isCardDone } from "../systems/bingoSystem";
-import { finishedCardGame, restoredGame, yardGame } from "./devShortcuts";
+import { finishedCardGame, restoredGame, roomGame } from "./devShortcuts";
 import { parseGameState } from "./saveGame";
 
 test("the test game has an open garden and one waiting seed", () => {
@@ -19,10 +19,10 @@ test("the test game can be saved and loaded", () => {
 });
 
 test("the yard test game starts at the chosen stage", () => {
-  expect(currentQuest(yardGame(1))).toBe(projects.yard[0]);
-  expect(currentQuest(yardGame(5))).toBe(projects.yard[4]);
-  expect(yardGame(5).board).toContain("rope-crate");
-  expect(yardGame(5).board).toContain("fruit-basket");
+  expect(currentQuest(roomGame("yard", 1))).toBe(projects.yard[0]);
+  expect(currentQuest(roomGame("yard", 5))).toBe(projects.yard[4]);
+  expect(roomGame("yard", 5).board).toContain("rope-crate");
+  expect(roomGame("yard", 5).board).toContain("fruit-basket");
 });
 
 test("the bingo test game has a finished card that cannot pay twice", () => {
@@ -30,4 +30,12 @@ test("the bingo test game has a finished card that cannot pay twice", () => {
   expect(isCardDone(state.card)).toBe(true);
   expect(canChangeTheme(state)).toBe(false);
   expect(state.claimedRewards).toContain("card");
+});
+
+test("the academy test game comes after every other room", () => {
+  const state = roomGame("academy", 9);
+  expect(currentQuest(state)).toBe(projects.academy[8]);
+  expect(state.completedQuests).toContain("yard-dragons");
+  expect(state.board).toContain("velvet-pouch");
+  expect(parseGameState(state)).toEqual(state);
 });

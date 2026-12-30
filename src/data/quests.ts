@@ -11,6 +11,8 @@ export const askers = [
   "odin",
   "comfort-reader",
   "dragon-reader",
+  "witch",
+  "warlock",
 ] as const;
 
 /** One stage of a project. Its drawing changes when every task is done. */
@@ -467,6 +469,239 @@ export const welcomeDragons: Quest = {
   after: "yard-dragons",
 };
 
+// The academy: eight-step chains, and much longer than the other rooms. The
+// plan is in ACADEMY.md.
+
+export const hangBrooms: Quest = {
+  id: "academy-brooms",
+  title: "Hang up the brooms",
+  asker: "mons",
+  doneText: "No parking on my tail, please.",
+  tasks: tasks(
+    "academy-brooms",
+    { "broom-straw-bundle": 2 },
+    { plank: 1, hammer: 1 },
+    { "broom-head": 1 },
+    { "plank-stack": 1 },
+    { "simple-broom": 1 },
+    { "broom-head": 1, "tool-kit": 1 },
+    { "ribbon-broom": 1 },
+    { "simple-broom": 1, "plank-stack": 1 },
+    { "flying-broom": 1 },
+    { "ribbon-broom": 1, hammer: 1 },
+    { "simple-broom": 1, "broom-head": 1 },
+    { "moonrider-broom": 1 },
+  ),
+  energy: 20,
+  before: "academy-abandoned",
+  after: "academy-brooms",
+  brings: ["broom-cupboard"],
+};
+
+export const mendLibrary: Quest = {
+  id: "academy-library",
+  title: "Mend the spellbook library",
+  asker: "dragon-reader",
+  doneText: "The books whisper. I whispered back.",
+  tasks: tasks(
+    "academy-library",
+    { "written-spell": 2 },
+    { "spell-scroll": 1 },
+    { "plank-stack": 1, hammer: 1 },
+    { "scroll-bundle": 1 },
+    { "spell-scroll": 1, book: 1 },
+    { bookshelf: 1 },
+    { spellbook: 1 },
+    { "scroll-bundle": 1, "simple-broom": 1 },
+    { "spellbook-stack": 1 },
+    { "book-stack": 1, "spell-scroll": 1 },
+    { spellbook: 1, "tool-kit": 1 },
+    { "ancient-book": 1 },
+  ),
+  energy: 20,
+  before: "academy-brooms",
+  after: "academy-library",
+  brings: ["school-satchel"],
+};
+
+export const replantHerbs: Quest = {
+  id: "academy-herbs",
+  title: "Replant the herb garden",
+  asker: "witch",
+  doneText: "The mandrakes are asleep. Please walk softly.",
+  tasks: tasks(
+    "academy-herbs",
+    { "moon-sprout": 2 },
+    { "magical-herb": 1 },
+    { plank: 1, hammer: 1 },
+    { "herb-bouquet": 1 },
+    { "magical-herb": 1, "spell-scroll": 1 },
+    { mandrake: 1 },
+    { "plank-stack": 1, "broom-head": 1 },
+    { mandrake: 1, "magical-herb": 1 },
+    { moonflower: 1 },
+    { "herb-bouquet": 1, "scroll-bundle": 1 },
+    { mandrake: 1, "written-spell": 1 },
+    { "enchanted-plant": 1 },
+  ),
+  energy: 20,
+  before: "academy-library",
+  after: "academy-herbs",
+  brings: ["moonlit-planter"],
+};
+
+export const mendCauldron: Quest = {
+  id: "academy-potions",
+  title: "Mend the cauldron",
+  asker: "warlock",
+  doneText: "It only exploded once. A personal best!",
+  tasks: tasks(
+    "academy-potions",
+    { "filled-vial": 2 },
+    { "healing-potion": 1 },
+    { "healing-potion": 1, "magical-herb": 1 },
+    { "bubbling-brew": 1 },
+    { "tool-kit": 1, hammer: 1 },
+    { "witch-elixir": 1 },
+    { "bubbling-brew": 1, "herb-bouquet": 1 },
+    { "healing-potion": 1, "spell-scroll": 1 },
+    { "moonglow-potion": 1 },
+    { "witch-elixir": 1, "magical-herb": 1 },
+    { "bubbling-brew": 1, "broom-head": 1 },
+    { "legendary-potion": 1 },
+  ),
+  energy: 20,
+  before: "academy-herbs",
+  after: "academy-potions",
+  brings: ["vial-crate"],
+};
+
+export const openWorkshop: Quest = {
+  id: "academy-wands",
+  title: "Open the wand workshop",
+  asker: "warlock",
+  doneText: "Point it away from your eyebrows. Trust me.",
+  tasks: tasks(
+    "academy-wands",
+    { "carved-stick": 2 },
+    { "wooden-wand": 1 },
+    { "plank-stack": 1, hammer: 1 },
+    { "rune-wand": 1 },
+    { "wooden-wand": 1, "healing-potion": 1 },
+    { "crystal-wand": 1 },
+    { "rune-wand": 1, "tool-kit": 1 },
+    { "wooden-wand": 1, "spell-scroll": 1 },
+    { "enchanted-wand": 1 },
+    { "rune-wand": 1, "herb-bouquet": 1 },
+    { "crystal-wand": 1, "filled-vial": 1 },
+    { "master-wand": 1 },
+  ),
+  energy: 20,
+  before: "academy-potions",
+  after: "academy-wands",
+  brings: ["wandmaker-box"],
+};
+
+export const lightCircle: Quest = {
+  id: "academy-circle",
+  title: "Light the rune circle",
+  asker: "witch",
+  doneText: "Step inside and make a wish.",
+  tasks: tasks(
+    "academy-circle",
+    { candle: 2 },
+    { lantern: 1 },
+    { "wooden-wand": 1, candle: 1 },
+    { "mushroom-lamp": 1 },
+    { "scroll-bundle": 1, lantern: 1 },
+    { "rune-wand": 1, "magical-herb": 1 },
+    { spellbook: 1, candle: 1 },
+    { "mushroom-lamp": 1, "bubbling-brew": 1 },
+    { "crystal-wand": 1, lantern: 1 },
+    { grimoire: 1 },
+  ),
+  energy: 20,
+  before: "academy-wands",
+  after: "academy-circle",
+  brings: ["candlemaker-box"],
+};
+
+export const clearCrystalBall: Quest = {
+  id: "academy-crystal",
+  title: "Clear the crystal ball",
+  asker: "comfort-reader",
+  doneText: "I see a good book and a warm drink.",
+  tasks: tasks(
+    "academy-crystal",
+    { "polished-crystal": 2 },
+    { "rune-stone": 1 },
+    { "rune-stone": 1, candle: 1 },
+    { "rune-set": 1 },
+    { plank: 1, lantern: 1 },
+    { pendulum: 1 },
+    { "rune-set": 1, "spell-scroll": 1 },
+    { "rune-stone": 1, "herb-bouquet": 1 },
+    { "magic-mirror": 1 },
+    { pendulum: 1, candle: 1 },
+    { "rune-set": 1, "wooden-wand": 1 },
+    { "orb-of-prophecy": 1 },
+  ),
+  energy: 20,
+  before: "academy-circle",
+  after: "academy-crystal",
+  brings: ["velvet-pouch"],
+};
+
+export const restoreAlchemy: Quest = {
+  id: "academy-alchemy",
+  title: "Restore the alchemy desk",
+  asker: "warlock",
+  doneText: "I turned lead into chocolate. Even better!",
+  tasks: tasks(
+    "academy-alchemy",
+    { "healing-potion": 1, "rune-stone": 1 },
+    { "tool-kit": 1, hammer: 1 },
+    { "bubbling-brew": 1, "magical-herb": 1 },
+    { "plank-stack": 1, "filled-vial": 1 },
+    { "rune-set": 1, "spell-scroll": 1 },
+    { mandrake: 1, lantern: 1 },
+    { "witch-elixir": 1, "rune-stone": 1 },
+    { pendulum: 1, "scroll-bundle": 1 },
+    { moonflower: 1, "healing-potion": 1 },
+    { "dragonfire-potion": 1 },
+  ),
+  energy: 20,
+  before: "academy-crystal",
+  after: "academy-alchemy",
+};
+
+export const welcomeFamiliars: Quest = {
+  id: "academy-familiars",
+  title: "Welcome the familiars",
+  asker: "odin",
+  doneText: "The Moonveil Academy is open!",
+  thanks: "Two kittens. They are copying my walk.",
+  tasks: tasks(
+    "academy-familiars",
+    { "dragon-cushion": 2 },
+    { blanket: 1 },
+    { blanket: 1, "magical-herb": 1 },
+    { "simple-broom": 1, lantern: 1 },
+    { "bubbling-brew": 1, "dragon-cushion": 1 },
+    { "dragon-bed": 1 },
+    { "rune-wand": 1, "rune-stone": 1 },
+    { spellbook: 1, blanket: 1 },
+    { mandrake: 1, "mushroom-lamp": 1 },
+    { "flying-broom": 1, "dragon-cushion": 1 },
+    { "dragon-bed": 1, "herb-bouquet": 1 },
+    { "luxury-dragon-bed": 1, "crystal-ball": 1 },
+  ),
+  energy: 40,
+  before: "academy-alchemy",
+  after: "academy-familiars",
+  brings: ["linen-chest"],
+};
+
 type QuestList = [Quest, ...Quest[]];
 
 /**
@@ -500,11 +735,22 @@ export const projects = {
     makeCave,
     welcomeDragons,
   ] as QuestList,
+  academy: [
+    hangBrooms,
+    mendLibrary,
+    replantHerbs,
+    mendCauldron,
+    openWorkshop,
+    lightCircle,
+    clearCrystalBall,
+    restoreAlchemy,
+    welcomeFamiliars,
+  ] as QuestList,
 };
 
 export type ProjectId = keyof typeof projects;
 
 /** Rooms are restored once, in this order, with a bookshelf before each. */
-export const rooms: ProjectId[] = ["corner", "garden", "yard"];
+export const rooms: ProjectId[] = ["corner", "garden", "yard", "academy"];
 
 export const quests: Quest[] = Object.values(projects).flat();
