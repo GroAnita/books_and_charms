@@ -21,6 +21,8 @@ const ICON = 72;
 interface Options {
   onDone: (task: Task, spot: { x: number; y: number }) => void;
   onOpenRoom: () => void;
+  /** Called when the player wants to know how to make something. */
+  onShowItem: (itemId: string) => void;
 }
 
 /** The next few things to make and who is asking, above the board. */
@@ -86,6 +88,7 @@ export class TaskCards {
         const icon = this.scene.add.container(x, AREA.y + 44, tile);
         this.cards?.add(icon.setScale(size / PLACEHOLDER));
       }
+      this.addInfo(itemId, x, column, size);
       const colour = have === count ? "#2f6b3a" : "#8a3b4a";
       this.text(x, AREA.y + 114, `${have}/${count}`, 22).setColor(colour);
       if (needs.length > 1) return;
@@ -101,6 +104,22 @@ export class TaskCards {
       ready,
       onPress: () => this.options.onDone(task, { ...spot, y: AREA.y + 60 }),
     });
+  }
+
+  /** Makes the item something to press, with a small mark that says so. */
+  private addInfo(itemId: string, x: number, width: number, size: number) {
+    const mark = { x: x + size / 2 - 7, y: AREA.y + 17 };
+    const badge = this.scene.add.graphics();
+    badge.fillStyle(0x4b2a5c).fillCircle(mark.x, mark.y, 11);
+    badge.lineStyle(2, GOLD).strokeCircle(mark.x, mark.y, 11);
+    this.cards?.add(badge);
+    this.text(mark.x, mark.y, "i", 17).setColor("#fffaef").setFontStyle("bold");
+    const area = this.scene.add
+      .zone(x, AREA.y + 64, width, 124)
+      .setInteractive({ useHandCursor: true })
+      // Reacts to the press, so a piece dropped here cannot set it off.
+      .on("pointerdown", () => this.options.onShowItem(itemId));
+    this.cards?.add(area);
   }
 
   /** Points to the room when everything in it is finished. */
