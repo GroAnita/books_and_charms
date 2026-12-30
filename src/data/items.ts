@@ -430,9 +430,9 @@ const roomChains: ChainItem[][] = [
 
 /** Pieces that stay on the board and make new items when tapped. */
 const generators: Generator[] = [
-  { id: "toolbox", name: "Toolbox", produces: "mallet" },
+  { id: "toolbox", name: "Toolbox", produces: "mallet", changes: true },
   { id: "twig-tree", name: "Twig tree", produces: "twig", changes: true },
-  { id: "inkwell", name: "Inkwell", produces: "page" },
+  { id: "inkwell", name: "Inkwell", produces: "page", changes: true },
 ];
 
 /** These arrive with the stage that needs them. See quests.ts. */
