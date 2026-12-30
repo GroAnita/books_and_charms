@@ -17,7 +17,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?garden plays a test game where the garden was just finished.
  * - ?bingo plays one where a bingo card was just finished.
  * - ?yard plays one where the dragon yard begins. ?yard=5 starts at stage 5.
- * - ?academy, ?conservatory and ?observatory do the same for those rooms.
+ * - ?academy, ?conservatory, ?observatory and ?archives do the same.
  * - ?courtyard has all rooms restored. ?courtyard=2 has the first two, and
  *   ?courtyard=0 is a new game.
  * - ?reset starts the game over, or a test game with ?garden&reset.
@@ -28,7 +28,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
 export async function useShortcuts(): Promise<GameState | null> {
   const url = new URL(window.location.href);
   const room = (
-    ["yard", "academy", "conservatory", "observatory"] as const
+    ["yard", "academy", "conservatory", "observatory", "archives"] as const
   ).find((name) => url.searchParams.has(name));
   const stage = room ? url.searchParams.get(room) : null;
   const isBingo = url.searchParams.has("bingo");

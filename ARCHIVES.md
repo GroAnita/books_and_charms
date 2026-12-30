@@ -12,7 +12,9 @@ mysterious but never frightening, and the only curse on the books is a bad mood.
 It opens after the first full shelf that follows the observatory, and is restored once. The
 story that connects it to the other rooms is in `WORLD.md`.
 
-This is a plan. Nothing here is built or drawn yet, and everything can still be changed.
+All ten stages can be played, with plain tiles and other portraits until the room is drawn.
+What moves and the parts under “New in the game” are added with the drawings. To try it, open
+http://localhost:5173/?archives, or ?archives=5 for the fifth stage.
 
 ## Everyone together
 

@@ -53,8 +53,12 @@ export function showStorySoFar(options: Options) {
 function createChapter(room: ProjectId, number: number, onOpen: () => void) {
   const { after } = projects[room][projects[room].length - 1];
   const node = button("", onOpen, "chapter");
+  const picture = element("img", { src: pictureFile(after), alt: "" });
+  picture.addEventListener("error", () => {
+    picture.replaceWith(element("div", { className: "dark-room" }));
+  });
   node.append(
-    element("img", { src: pictureFile(after), alt: "" }),
+    picture,
     element("small", {}, `Chapter ${number}`),
     element("span", {}, roomNames[room]),
   );

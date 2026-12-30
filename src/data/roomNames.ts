@@ -8,4 +8,5 @@ export const roomNames: Record<ProjectId, string> = {
   academy: "The Moonveil Academy",
   conservatory: "The Midnight Conservatory",
   observatory: "The Celestial Observatory",
+  archives: "The Forbidden Archives",
 };

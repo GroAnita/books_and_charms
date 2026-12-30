@@ -155,8 +155,9 @@ describe("startNextProject", () => {
   });
 
   it.each([
-    ["conservatory", ["conservatory", "observatory"]],
-    ["observatory", ["observatory"]],
+    ["conservatory", ["conservatory", "observatory", "archives"]],
+    ["observatory", ["observatory", "archives"]],
+    ["archives", ["archives"]],
   ] as const)("opens the %s after the room before it and a shelf", (room, left) => {
     const last = left.flatMap((name) => projects[name].map(({ id }) => id));
     const next = startNextProject({
@@ -274,6 +275,7 @@ describe("finishing a room's stages", () => {
     ["academy", 20, 40],
     ["conservatory", 20, 60],
     ["observatory", 20, 60],
+    ["archives", 20, 60],
   ] as const)("gives the same energy for each %s stage, and more for the last", (room, energy, last) => {
     const gained = projects[room].map(
       (quest) =>
@@ -294,6 +296,7 @@ describe("finishing a room's stages", () => {
     ["academy", 2200],
     ["conservatory", 3176],
     ["observatory", 3408],
+    ["archives", 3614],
   ] as const)("takes the right number of taps in the %s", (room, expected) => {
     const taps = projects[room]
       .flatMap(({ tasks }) => tasks.flatMap(({ needs }) => needs))
@@ -384,7 +387,7 @@ describe("cluesFound", () => {
     ]);
   });
 
-  it.each(["conservatory", "observatory"] as const)(
+  it.each(["conservatory", "observatory", "archives"] as const)(
     "has a clue in every stage of the %s",
     (room) => {
       expect(projects[room].every(({ clue }) => clue)).toBe(true);
