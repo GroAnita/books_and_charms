@@ -42,6 +42,7 @@ describe("parseGameState", () => {
         sign: "gemini",
         awake: ["gemini", "leo"],
         companion: "leo",
+        wishes: 0,
       },
     };
     expect(parseGameState(state)).toEqual(state);

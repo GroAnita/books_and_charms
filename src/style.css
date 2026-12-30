@@ -809,6 +809,20 @@ canvas {
   background: #ead9f5;
   box-shadow: 0 0 0 2px #6b3a8c;
 }
+.sign {
+  position: relative;
+}
+.sign small {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  border-radius: 50%;
+  background: #8c3447;
+  color: #fff;
+  font-weight: bold;
+  line-height: 24px;
+}
 .sign img {
   width: 70px;
   height: 70px;
@@ -824,6 +838,23 @@ canvas {
   width: 230px;
   height: 230px;
   margin: 34px auto 14px;
+}
+.nest.small {
+  width: 150px;
+  height: 150px;
+  margin-top: 20px;
+}
+.keeper {
+  height: 150px;
+  margin-top: 16px;
+}
+.granted {
+  width: 170px;
+  height: 170px;
+  margin-top: 20px;
+}
+.parchment .says {
+  font-style: italic;
 }
 .nest > * {
   position: absolute;
@@ -860,9 +891,6 @@ canvas {
 }
 .born.waits {
   animation: appear 900ms 3.9s ease-out both;
-}
-.born .says {
-  font-style: italic;
 }
 @keyframes rock {
   0%,

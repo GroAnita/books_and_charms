@@ -59,6 +59,7 @@ export const zodiacLife: LivingRoom = {
   dimmest: 0.8,
   guests: [],
   wheel: { slots, size: 56, from: 3 },
+  mosaic: { x: 724, y: 835, halfWidth: 277, halfHeight: 92 },
   cushion: { x: 1340, y: 868, width: 224, from: 5 },
   flames: [
     { x: 1009, y: 603, size: 120, from: 2 },

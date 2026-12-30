@@ -27,7 +27,7 @@ import {
   isProjectDone,
   startNextProject,
 } from "./questSystem";
-import { zodiacPictures } from "./zodiacSystem";
+import { guardianOutside, zodiacPictures } from "./zodiacSystem";
 
 export const MOONWING = "moonwing-flying";
 /** The name of the game, with both cats. */
@@ -159,6 +159,7 @@ export function revealPictures(quest: Quest): string[] {
 /** The courtyard, with what the player has found there so far. */
 export function courtyardPictures(state: GameState): string[] {
   const found = courtyardPlaces(state);
+  const guardian = guardianOutside(state);
   return [
     LOGO,
     COURTYARD,
@@ -168,6 +169,7 @@ export function courtyardPictures(state: GameState): string[] {
     ...lifeAt(courtyardLife, restoredRooms(state).length),
     ...places.filter(({ id }) => found.includes(id)).map((place) => place.picture),
     ...(isShopkeeperHome(state) ? [shopkeeper.picture] : []),
+    ...(guardian ? [guardianOf(guardian)] : []),
   ];
 }
 

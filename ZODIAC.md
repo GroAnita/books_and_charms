@@ -11,10 +11,10 @@ It opens after the first full shelf that follows the story, and is restored once
 player wakes the twelve guardians, one at a time. The plan follows the
 guide that came with the drawings, and says so where it does something else.
 
-The six stages, choosing a sign and the first egg are in the game. To try them, open
+Everything is in the game. To try them, open
 http://localhost:5173/?zodiac, or ?zodiac=5 for the fifth stage. What moves is in
 `src/data/zodiacLife.ts`. The other eleven guardians, the three wishes and the guardian in the
-courtyard are not built yet.
+courtyard are there too: try ?guardians, or ?guardians=4, 8 or 12 for the wishes.
 
 ## The keepers
 
@@ -241,8 +241,9 @@ The first guardian hatches at the end of stage 5. The summoning orb is used for 
 chosen sign appears, cracks open in a burst of stars, and the guardian settles on the cushion. Its
 medallion flies to its place on the wheel.
 
-The other eleven wait until the room is finished. The player picks who to wake next, so nobody
-gets the same one twice. Each asks for four pieces, 144 energy in all:
+The other eleven wait until the room is finished. The six generators stay on the board, and the
+player can wake the eggs in any order, so nobody gets the same one twice. A tap on the guardian in
+the courtyard shows the eggs, and a small mark appears when one can wake. Each asks for four pieces, 144 energy in all:
 
 | Signs | Asks for |
 | ----- | -------- |
@@ -274,7 +275,7 @@ with the guardians.
 | Leo | Golden lion cub | Aquarius | Water spirit |
 | Virgo | Flower fairy | Pisces | Twin enchanted koi |
 
-A tap on the wheel opens the collection, with an egg for each sign that still sleeps. There the
+“The twelve signs” is the collection, with an egg for each sign that still sleeps. There the
 player chooses who lies on the cushion. **The chosen guardian also sits in the courtyard**, as the
 keepsake from this room.
 
@@ -359,7 +360,7 @@ Players who ask their device for less motion see a still room.
 
 1. Done: the room with six stages, chains, generators and room pictures, and a `?zodiac` test game.
 2. Done: the sign, the first egg and the medallion on the wheel.
-3. The other eleven guardians, the collection, the three wishes and the courtyard.
+3. Done: the other eleven guardians, the collection, the three wishes and the courtyard.
 
 ## Drawing list
 

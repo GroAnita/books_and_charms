@@ -180,6 +180,8 @@ export interface LivingRoom {
   constellation?: Constellation;
   /** Where the medallions of the awake guardians go, in the order of the signs. */
   wheel?: { slots: [number, number][]; size: number; from: number };
+  /** The signs on the floor, in a ring that is flat like the floor. */
+  mosaic?: { x: number; y: number; halfWidth: number; halfHeight: number };
   /** Where the guardian that the player has chosen lies. */
   cushion?: Placed & { width: number };
 }

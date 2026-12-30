@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import { projects, type ProjectId } from "../data/quests";
 import { roomNames } from "../data/roomNames";
+import { guardianOf, signs } from "../data/zodiac";
 import type { Artwork } from "../services/artwork";
 import { roomPictures } from "../systems/pictureSystem";
 import { zodiacPictures, type Zodiac } from "../systems/zodiacSystem";
@@ -28,7 +29,7 @@ export class RoomVisit {
     this.artwork = artwork;
   }
 
-  open(room: ProjectId, state: GameState) {
+  open(room: ProjectId, state: GameState, isParty = false) {
     this.close();
     const { scene } = this;
     // Covers the courtyard, so nothing behind the room can be pressed.
@@ -46,7 +47,7 @@ export class RoomVisit {
       height: 76,
       fontSize: 28,
       colour: 0x4b2a5c,
-      label: "Back to the courtyard",
+      label: "Go back",
       onPress: () => this.close(),
     });
     const screen = scene.add
@@ -54,7 +55,7 @@ export class RoomVisit {
       .setDepth(DEPTH);
     this.screen = screen;
     const zodiac = room === "zodiac" ? state.zodiac : undefined;
-    void this.show(screen, lastStage.after, zodiac);
+    void this.show(screen, lastStage.after, zodiac, isParty);
   }
 
   private close() {
@@ -68,10 +69,12 @@ export class RoomVisit {
     screen: Phaser.GameObjects.Container,
     picture: string,
     zodiac?: Zodiac,
+    isParty = false,
   ) {
     const pictures = [
       ...roomPictures(picture),
       ...(zodiac ? zodiacPictures({ zodiac }) : []),
+      ...(isParty ? signs.map(({ id }) => guardianOf(id)) : []),
     ];
     if (!this.artwork.isSettled(pictures)) {
       const waiting = this.draw(
@@ -97,6 +100,7 @@ export class RoomVisit {
     if (seed) screen.add(seed);
     this.life = RoomLife.create(this.scene, drawing, undefined, zodiac);
     if (this.life) screen.add(this.life.view);
+    if (isParty) this.life?.gather(zodiac?.companion ?? null);
   }
 
   private draw(key: string) {

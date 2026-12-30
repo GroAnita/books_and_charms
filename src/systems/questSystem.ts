@@ -4,6 +4,7 @@ import { projects, quests, rooms, type Quest, type Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { addEnergy } from "./energySystem";
 import { letterPieces } from "./letterSystem";
+import { starGenerators, starPieces } from "./zodiacSystem";
 import type { Board } from "./mergeSystem";
 
 export interface Need {
@@ -89,6 +90,11 @@ export function isShelfFull(state: Progress): boolean {
   return state.project === "shelf" && isProjectDone(state);
 }
 
+/** What letters and star quests still use, whatever the room needs. */
+export function keptPieces(state: GameState): string[] {
+  return [...letterPieces(state), ...starPieces(state)];
+}
+
 /**
  * Moves on from a finished project. A full shelf leads to the next room,
  * and a finished room to a new broken shelf. Later only shelves keep arriving.
@@ -97,7 +103,7 @@ export function startNextProject(state: GameState): GameState {
   if (!isProjectDone(state)) return state;
   if (state.project !== "shelf") {
     // Nothing else uses these pieces, so they make room on the board.
-    const kept = letterPieces(state);
+    const kept = keptPieces(state);
     const board = state.board.map((id) =>
       id && roomItemIds.has(id) && !kept.includes(id) ? null : id,
     );
@@ -113,7 +119,7 @@ export function startNextProject(state: GameState): GameState {
 }
 
 /**
- * Adds the generators the current stage and letter need. One that finds no empty cell
+ * Adds the generators the current stage, letter and star quests need. One that finds no empty cell
  * waits, so call this again later. Returns null when nothing arrives.
  */
 export function bringGenerators(
@@ -122,7 +128,7 @@ export function bringGenerators(
   const letter = letterPieces(state).slice(0, 1);
   const board = [...state.board];
   const cells: number[] = [];
-  for (const id of [...(currentQuest(state).brings ?? []), ...letter]) {
+  for (const id of [...(currentQuest(state).brings ?? []), ...letter, ...starGenerators(state)]) {
     const cell = board.lastIndexOf(null);
     if (board.includes(id) || cell === -1) continue;
     board[cell] = id;

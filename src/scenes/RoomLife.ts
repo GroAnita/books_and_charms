@@ -13,7 +13,7 @@ import {
   type Area,
 } from "../data/livingRooms";
 import { courtyardLife } from "../data/courtyard";
-import { guardianOf, medallionOf, signs } from "../data/zodiac";
+import { guardianOf, medallionOf, signs, type SignId } from "../data/zodiac";
 import type { Zodiac } from "../systems/zodiacSystem";
 import { MOONWING } from "../systems/pictureSystem";
 import { FONT } from "./buttons";
@@ -140,23 +140,36 @@ export class RoomLife {
   }
 
   /** The medallions, the glow of the chosen sign and the guardian on its cushion. */
-  private addZodiac({ sign, awake, companion }: Zodiac, isStill: boolean) {
+  private addZodiac(zodiac: Zodiac, isStill: boolean) {
+    const { sign, awake, companion, wishes } = zodiac;
     const { wheel, cushion } = this.room;
+    if (!isStill && wishes > 0) this.addStarlight();
+    if (!isStill && wishes > 1) this.addDancingFloor();
     if (wheel && this.stage >= wheel.from) {
+      const { slots } = wheel;
+      const middle = [0, 1].map(
+        (axis) => slots.reduce((sum, slot) => sum + slot[axis], 0) / slots.length,
+      );
+      const ring = this.scene.add.container(...this.place(middle[0], middle[1]));
+      this.view.add(ring);
       signs.forEach(({ id }, index) => {
-        const [x, y] = wheel.slots[index];
+        const [x, y] = slots[index];
+        const spot = { x: x - middle[0], y: y - middle[1] };
         const key = medallionOf(id);
         if (awake.includes(id) && this.scene.textures.exists(key)) {
-          const medallion = this.scene.add.image(...this.place(x, y), key);
-          this.view.add(medallion.setScale(wheel.size / medallion.width));
+          const medallion = this.scene.add.image(spot.x, spot.y, key);
+          ring.add(medallion.setScale(wheel.size / medallion.width));
         }
         if (id !== sign) return;
         const size = wheel.size * 2.3;
         const glow = { x, y, width: size, height: size, from: wheel.from };
         const tint = 0xffc860;
-        if (isStill) this.addLight(x, y, size, size).setTint(tint).setAlpha(0.5);
-        else this.addGlow({ ...glow, tint, brightest: 0.85, duration: 2600 });
+        const light = isStill
+          ? this.addLight(x, y, size, size).setTint(tint).setAlpha(0.5)
+          : this.addGlow({ ...glow, tint, brightest: 0.85, duration: 2600 });
+        ring.add(light.setPosition(spot.x, spot.y));
       });
+      if (!isStill && wishes > 2) this.turnRing(ring);
     }
     if (!cushion || !companion || this.stage < cushion.from) return;
     const id = guardianOf(companion);
@@ -165,6 +178,119 @@ export class RoomLife {
     // Tall ones are as high as the wide ones are wide.
     const share = Math.min(1, width / height);
     this.addGuest({ ...cushion, id, width: cushion.width * share }, isStill);
+  }
+
+  /** The medallions wander once around the wheel, and again after a long rest. */
+  private turnRing(ring: Phaser.GameObjects.Container) {
+    const turn = () => {
+      const round = { angle: 0 };
+      this.tween({
+        targets: round,
+        angle: 360,
+        duration: 26000,
+        ease: "Sine.easeInOut",
+        onUpdate: () => {
+          ring.setAngle(round.angle);
+          // They stay upright on their way.
+          for (const child of ring.list) {
+            (child as Phaser.GameObjects.Image).setAngle(-round.angle);
+          }
+        },
+      });
+    };
+    this.later(1500, () => {
+      turn();
+      this.nowAndThen(60000, 90000, turn);
+    });
+  }
+
+  /** Small stars rise from the lanterns. */
+  private addStarlight() {
+    for (const { x, y } of this.here(this.room.flames)) {
+      const [left, top] = this.place(x, y);
+      const stars = this.scene.add.particles(left, top, BRIGHT_STAR, {
+        x: { min: -22, max: 22 },
+        speedX: { min: -5, max: 5 },
+        speedY: { min: -26, max: -12 },
+        scale: { min: 0.12, max: 0.3 },
+        rotate: { min: 0, max: 90 },
+        alpha: { values: [0, 1, 0] },
+        blendMode: ADD,
+        lifespan: 3400,
+        frequency: 700,
+        advance: 3400,
+      });
+      this.view.add(stars);
+    }
+  }
+
+  /** The signs on the floor light up one after the other. */
+  private addDancingFloor() {
+    this.around(1).forEach(([x, y], index, all) => {
+      const light = this.addLight(x, y, 130, 74).setTint(0xffd070).setAlpha(0);
+      this.tween({
+        targets: light,
+        alpha: 0.9,
+        duration: 1100,
+        delay: index * 1000,
+        yoyo: true,
+        repeat: -1,
+        repeatDelay: all.length * 1000 - 2200,
+        ease: "Sine.easeInOut",
+      });
+    });
+  }
+
+  /** Twelve places in a ring on the floor, with the first sign at the back. */
+  private around(share: number): [number, number][] {
+    const { mosaic } = this.room;
+    if (!mosaic) return [];
+    return signs.map((_, index) => {
+      const angle = (index / signs.length) * Math.PI * 2;
+      return [
+        mosaic.x + Math.sin(angle) * mosaic.halfWidth * share,
+        mosaic.y - Math.cos(angle) * mosaic.halfHeight * share,
+      ];
+    });
+  }
+
+  /** The guardians come out on the floor for a little while, but for the one on the cushion. */
+  gather(companion: SignId | null) {
+    const isStill = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const places = this.around(1.05).flatMap(([x, y], index) => {
+      const { id } = signs[index];
+      return id === companion ? [] : [{ x, y: y + 44, id: guardianOf(id) }];
+    });
+    // Those at the back first, so nobody stands on top of someone in front.
+    places.sort((a, b) => a.y - b.y);
+    places.forEach(({ id, x, y }, index) => {
+      if (!this.scene.textures.exists(id)) return;
+      const [left, top] = this.place(x, y);
+      const body = this.scene.add.image(left, top, id).setOrigin(0.5, 1);
+      const scale = 128 / Math.max(body.width, body.height);
+      this.view.add(body.setScale(scale));
+      if (isStill) return;
+      body.setAlpha(0);
+      const delay = 1200 + index * 450;
+      this.tween({ targets: body, alpha: 1, duration: 900, delay });
+      this.tween({
+        targets: body,
+        y: top - 14,
+        duration: 260,
+        delay: delay + 2600,
+        yoyo: true,
+        repeat: 5,
+        repeatDelay: 1500,
+        ease: "Quad.easeOut",
+      });
+      this.tween({
+        targets: body,
+        alpha: 0,
+        duration: 1600,
+        delay: 21000 + index * 200,
+        onComplete: () => body.destroy(),
+      });
+    });
   }
 
   private addGuest(guest: Guest, isStill: boolean) {
@@ -356,6 +482,7 @@ export class RoomLife {
       repeat: -1,
       ease: "Sine.easeInOut",
     });
+    return light;
   }
 
   private addWater() {

@@ -37,10 +37,11 @@ import {
   completeTask,
   isMeetingDue,
   isShelfFull,
+  keptPieces,
   pagesFound,
   startNextProject,
 } from "../systems/questSystem";
-import { isEggWaiting, isWelcomeDue } from "../systems/zodiacSystem";
+import { isEggWaiting, isStarReady, isWelcomeDue } from "../systems/zodiacSystem";
 import type { Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { Parchment } from "../ui/Parchment";
@@ -196,6 +197,7 @@ export class MergeScene extends Phaser.Scene {
     this.courtyard = new CourtyardView(this, this.state, this.artwork, {
       onEnter: () => this.enterShop(),
       onOpenPlace: (id) => this.openPlace(id),
+      onOpenSigns: () => this.showSigns(),
     });
     this.roomVisit = new RoomVisit(this, this.artwork);
     this.drawButtons();
@@ -367,7 +369,21 @@ export class MergeScene extends Phaser.Scene {
     return {
       parchment: this.parchment,
       getState: () => this.state,
-      setState: (state: GameState) => this.updateState(state),
+      setState: (state: GameState) => {
+        this.updateState(state);
+        this.tidyPieces();
+      },
+      onShowItem: (itemId: string) => {
+        if (this.courtyard.isOpen) {
+          this.showItemOutside(itemId);
+          return;
+        }
+        // The piece it points out is behind the room.
+        this.roomView.close();
+        this.showItem(itemId);
+      },
+      onVisit: (isParty: boolean) =>
+        this.roomVisit.open("zodiac", this.state, isParty),
     };
   }
 
@@ -385,7 +401,7 @@ export class MergeScene extends Phaser.Scene {
     this.refreshBingoButton();
     this.energyBar.refresh(state.energy);
     this.courtyard.refresh(state);
-    this.monsBadge.setVisible(canGive(state) || canSend(state));
+    this.monsBadge.setVisible(isSomeoneWaiting(state));
   }
 
   /** Runs every second. The clock decides what has arrived. */
@@ -424,16 +440,18 @@ export class MergeScene extends Phaser.Scene {
 
   /** Tidies away the room's pieces and brings in the next broken shelf. */
   private leaveRoom() {
-    const leftGarden = this.state.project === "garden";
+    const { project: left } = this.state;
     this.updateState(startNextProject(this.state));
     // The last piece put away could belong to the room.
     const { held } = this.putAwayBasket;
-    if (!held || !letterPieces(this.state).includes(held)) {
+    if (!held || !keptPieces(this.state).includes(held)) {
       this.putAwayBasket.hold(null);
     }
     this.tidyPieces();
     this.roomView.startProject(this.state);
-    if (leftGarden) this.storyGarden.show();
+    if (left === "garden") this.storyGarden.show();
+    // Eleven eggs are still dreaming, and Selene tells what they dream of.
+    if (left === "zodiac") this.showSigns();
   }
 
   /** Shrinks away every piece that is no longer on the board. */
@@ -1088,7 +1106,7 @@ export class MergeScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.monsBadge = createBadge(this, x + 32, y - 14);
-    this.monsBadge.setVisible(canGive(this.state) || canSend(this.state));
+    this.monsBadge.setVisible(isSomeoneWaiting(this.state));
     this.add
       .zone(x, 54, 110, 104)
       .setInteractive({ useHandCursor: true })
@@ -1109,4 +1127,9 @@ export class MergeScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
   }
+}
+
+/** True when a piece on the board can be handed over in the courtyard. */
+function isSomeoneWaiting(state: GameState) {
+  return canGive(state) || canSend(state) || isStarReady(state);
 }

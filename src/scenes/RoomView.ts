@@ -159,7 +159,7 @@ export class RoomView {
     this.refresh(this.state);
   }
 
-  private close() {
+  close() {
     this.screen.setVisible(false);
     this.life?.destroy();
     this.life = null;
