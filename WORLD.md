@@ -30,7 +30,7 @@ introduced the first time they ask for help in a room.
 | Magical garden | Where Story Seeds grow | | In the game |
 | Baby Dragon Training Yard | A home for young dragons | | In the game |
 | Moonveil Academy | A classroom for witches and warlocks | | In the game |
-| The Midnight Conservatory | An abandoned enchanted greenhouse: magical flowers, carnivorous plants, small waterfalls, glowing mushrooms and botanical secrets | Mushrooms, enchanted flowers, magical vines, gardening tools, fairy lanterns, butterflies | Next |
+| The Midnight Conservatory | An abandoned enchanted greenhouse: magical flowers, carnivorous plants, small waterfalls, glowing mushrooms and botanical secrets | Mushrooms, enchanted flowers, magical vines, gardening tools, fairy lanterns, moonwing butterflies | Planned in `CONSERVATORY.md` |
 | The Celestial Observatory | An ancient astronomy tower above the kingdom: telescopes, constellation maps and celestial instruments | Stardust, telescopes, meteorites, constellations, celestial jewellery, miniature planets | Later |
 | The Forbidden Archives | A secret library beneath the academy: forgotten stories, enchanted manuscripts, locked books and ancient artefacts | Secret keys, cursed books, ancient seals, magical quills, lost manuscripts, enchanted artefacts | Later |
 
@@ -40,11 +40,12 @@ into one thing.
 
 ## The story
 
-In the first game plan, the last shopkeeper disappeared inside a book. The locked book that
-connects the new rooms can be that book.
+The last shopkeeper disappeared inside a book. The locked book that connects the new rooms
+is that book.
 
-1. **The conservatory: a locked book.** The player finds it under the roots of an old
-   plant. It has no title and no keyhole.
+1. **The conservatory: a locked book.** Professor Elara asks for help there, and Mons has
+   moved in with her. He naps on the locked book the whole time, under the roots of the old
+   moon tree. It has no title and no keyhole.
 2. **The observatory: the clues.** The marks on its cover turn out to be stars. The tower
    shows when, and where, the book will open.
 3. **The archives: the door.** The clues unlock the library beneath the academy. The book
@@ -52,12 +53,12 @@ connects the new rooms can be that book.
 4. **After the archives: the shopkeeper.** The book opens, and someone is turning the pages
    from the other side.
 
-The three rooms and the locked book are decided. These parts are suggestions:
+The three rooms, the locked book, who disappeared into it, and Elara with a cat in the
+conservatory are decided. These parts are suggestions:
 
-- The locked book is the one the shopkeeper disappeared into.
 - Where the book is found, the stars on its cover and the empty shelf.
-- One small clue for each stage, in the words of whoever asked for help. A page in the
-  album could keep the clues that were found.
+- One small clue for each stage, kept on a page of their own. The first ten are in
+  `CONSERVATORY.md`.
 - A hint in the academy, so the story starts before the conservatory. The dragon reader
   already says: “The books whisper. I whispered back.”
 
