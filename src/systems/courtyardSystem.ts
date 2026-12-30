@@ -1,9 +1,11 @@
 import type { PlaceId } from "../data/courtyard";
 import { projects, rooms, type ProjectId } from "../data/quests";
 import type { GameState } from "../types/GameState";
+import { hasLetterbox } from "./letterSystem";
 import { isProjectDone } from "./questSystem";
 
-type Progress = Pick<GameState, "project" | "completedQuests">;
+type Progress = Pick<GameState, "project" | "completedQuests"> &
+  Partial<Pick<GameState, "letters">>;
 
 /** The rooms that are finished, oldest first. */
 export function restoredRooms({
@@ -34,5 +36,6 @@ export function courtyardPlaces(state: Progress): PlaceId[] {
   if (hasFilledShelf || completedQuests.length > 0) found.push("chest");
   if (hasFilledShelf) found.push("noticeboard", "journal");
   if (completedQuests.includes(projects.corner[0].id)) found.push("stall");
+  if (hasLetterbox(state)) found.push("letterbox");
   return found;
 }

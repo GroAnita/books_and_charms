@@ -6,6 +6,14 @@ import { saveGame } from "../services/saveGame";
 import { countRead } from "../systems/bingoSystem";
 import { refillEnergy, spendEnergy } from "../systems/energySystem";
 import { isGiftReady, openGift, useEnergyItem } from "../systems/giftSystem";
+import {
+  canSend,
+  currentLetter,
+  deliverLetter,
+  letterPieces,
+  openLetter,
+  sendLetter,
+} from "../systems/letterSystem";
 import { chooseProduct, produceItem } from "../systems/generatorSystem";
 import {
   HOLDS,
@@ -40,6 +48,11 @@ import { ReadingBingo } from "../ui/ReadingBingo";
 import { StoryGarden } from "../ui/StoryGarden";
 import { showClues, showPages } from "../ui/clueNotes";
 import { showGiftClosed, showGiftOpened } from "../ui/dailyGift";
+import {
+  showLetterSent,
+  showLetterbox,
+  showOldLetters,
+} from "../ui/letterbox";
 import { showGeneratorCard } from "../ui/generatorCard";
 import { showItemGuide } from "../ui/itemGuide";
 import { showNoticeboard } from "../ui/noticeboard";
@@ -211,6 +224,7 @@ export class MergeScene extends Phaser.Scene {
     const { parchment, state } = this;
     if (id === "chest") this.openGiftOutside();
     if (id === "noticeboard") this.showNoticeboard();
+    if (id === "letterbox") this.openLetterbox();
     if (id === "stall") {
       showPotionStall({
         parchment,
@@ -227,6 +241,7 @@ export class MergeScene extends Phaser.Scene {
         onVisit: (room) => this.roomVisit.open(room),
         onShowClues: () => this.showClues(),
         onShowPages: () => this.showPages(),
+        onShowLetters: () => showOldLetters(parchment, this.state),
         onShowAlbum: () => this.album.show(),
       });
     }
@@ -238,18 +253,53 @@ export class MergeScene extends Phaser.Scene {
       parchment,
       state: this.state,
       onGive: () => this.giveToMons(),
-      onShowItem: (itemId) =>
-        showItemGuide(itemId, {
-          parchment,
-          state: this.state,
-          onShowCell: (cell) => {
-            this.courtyard.enter();
-            this.time.delayedCall(700, () => this.pointOut(cell));
-          },
-          onShowGenerator: (id) => this.showGenerator(id),
-        }),
+      onShowItem: (itemId) => this.showItemOutside(itemId),
       onShowBingo: () => this.readingBingo.showCard(),
     });
+  }
+
+  /** The guide in the courtyard, where the way to a piece is through the door. */
+  private showItemOutside(itemId: string) {
+    showItemGuide(itemId, {
+      parchment: this.parchment,
+      state: this.state,
+      onShowCell: (cell) => {
+        this.courtyard.enter();
+        this.time.delayedCall(700, () => this.pointOut(cell));
+      },
+      onShowGenerator: (id) => this.showGenerator(id),
+    });
+  }
+
+  /** Opens a new letter, and makes room for the generator that came with it. */
+  private openLetterbox() {
+    const opened = openLetter(this.state);
+    if (opened !== this.state) {
+      const left = opened.board !== this.state.board;
+      this.updateState(opened);
+      if (left) this.tidyPieces();
+    }
+    this.showLetterbox();
+  }
+
+  private showLetterbox() {
+    showLetterbox({
+      parchment: this.parchment,
+      state: this.state,
+      onSend: (answer) => this.sendLetter(answer),
+      onShowItem: (itemId) => this.showItemOutside(itemId),
+      onShowOld: () => showOldLetters(this.parchment, this.state),
+    });
+  }
+
+  private sendLetter(answer?: number) {
+    const letter = currentLetter(this.state);
+    const state = sendLetter(this.state, Date.now(), answer);
+    if (!letter || !state) return;
+    this.updateState(state);
+    this.tidyPieces();
+    showLetterSent(this.parchment, letter);
+    this.parchment.sparkle();
   }
 
   private giveToMons() {
@@ -302,7 +352,7 @@ export class MergeScene extends Phaser.Scene {
     this.refreshBingoButton();
     this.energyBar.refresh(state.energy);
     this.courtyard.refresh(state);
-    this.monsBadge.setVisible(canGive(state));
+    this.monsBadge.setVisible(canGive(state) || canSend(state));
   }
 
   /** Runs every second. The clock decides what has arrived. */
@@ -317,6 +367,8 @@ export class MergeScene extends Phaser.Scene {
     }
     const asked = newRequest(this.state, Date.now());
     if (asked) this.updateState(asked);
+    const delivered = deliverLetter(this.state, Date.now());
+    if (delivered) this.updateState(delivered);
     this.refreshGenerators();
     // They wait until the player is there to see them arrive.
     if (!this.courtyard.isOpen) this.bringGenerators();
@@ -342,7 +394,10 @@ export class MergeScene extends Phaser.Scene {
     const leftGarden = this.state.project === "garden";
     this.updateState(startNextProject(this.state));
     // The last piece put away could belong to the room.
-    this.putAwayBasket.hold(null);
+    const { held } = this.putAwayBasket;
+    if (!held || !letterPieces(this.state).includes(held)) {
+      this.putAwayBasket.hold(null);
+    }
     this.tidyPieces();
     this.roomView.startProject(this.state);
     if (leftGarden) this.storyGarden.show();
@@ -440,7 +495,11 @@ export class MergeScene extends Phaser.Scene {
     if (!finished) return;
     this.tidyPieces();
     const { held } = this.putAwayBasket;
-    if (held && finished.tidies?.includes(held)) this.putAwayBasket.hold(null);
+    const isTidied =
+      held &&
+      finished.tidies?.includes(held) &&
+      !letterPieces(this.state).includes(held);
+    if (isTidied) this.putAwayBasket.hold(null);
     this.roomView.reveal(finished);
   }
 
@@ -993,7 +1052,7 @@ export class MergeScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.monsBadge = createBadge(this, x + 32, y - 14);
-    this.monsBadge.setVisible(canGive(this.state));
+    this.monsBadge.setVisible(canGive(this.state) || canSend(this.state));
     this.add
       .zone(x, 54, 110, 104)
       .setInteractive({ useHandCursor: true })

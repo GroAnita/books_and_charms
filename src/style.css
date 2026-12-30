@@ -551,6 +551,66 @@ canvas {
   height: 84px;
 }
 
+.letter,
+.old-letter {
+  margin-bottom: 12px;
+  padding: 14px 18px;
+  border: 1px solid #dcc48e;
+  border-radius: 4px;
+  background: #fffaef;
+  text-align: left;
+}
+
+.letter::after {
+  display: block;
+  clear: both;
+  content: "";
+}
+
+.letter img {
+  float: right;
+  width: min(104px, 24vw);
+  height: min(104px, 24vw);
+  margin: -4px -6px 4px 12px;
+  object-fit: contain;
+}
+
+.parchment .letter p,
+.parchment .old-letter p {
+  margin: 0 0 8px;
+  padding: 0;
+  font-size: 17px;
+}
+
+.parchment .letter .signed,
+.parchment .old-letter .signed {
+  margin: 0;
+  font-style: italic;
+}
+
+.old-letter summary {
+  min-height: 32px;
+  line-height: 32px;
+  cursor: pointer;
+}
+
+.parchment button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.keepsake {
+  margin-bottom: 14px;
+}
+
+.keepsake img {
+  display: block;
+  width: 180px;
+  height: 180px;
+  margin: 0 auto 6px;
+  object-fit: contain;
+}
+
 .source {
   display: flex;
   align-items: center;

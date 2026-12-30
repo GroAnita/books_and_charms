@@ -1,14 +1,15 @@
-# Plan: Letters from the Academy
+# Letters from the Academy
 
 Professor Elara and Professor Rowan write to the player, one letter at a time. Each letter is a
 small piece of a story, and asks for two or three pieces. The classroom that the player restored
 has students in it again, and somebody has to send them brooms.
 
-This is a plan. Nothing here is built yet.
+All of this is in the game. Open it with `?letters` to begin with the first letter, or with
+`?letters=12` for the twelfth. The next letter still comes the day after.
 
 ## Why letters
 
-- **The academy lives on.** Today nothing more happens there once the room is finished.
+- **The academy lives on.** Without them, nothing more happens there once the room is finished.
 - **There is something to do after the last room.** The letters go on when all eight are done.
 - **Growing generators are worth more.** The six from the academy come back, in the size the
   player built.
@@ -22,7 +23,7 @@ story in 24 parts, which waits for as long as the player likes.
    shows that there is a letter in it.
 2. The letter opens on parchment, with a portrait of who wrote it and the pieces they ask for.
    Pressing a piece shows how to make it, as on the task cards.
-3. The generator for it comes **in the parcel**, and lands on the board as soon as there is an
+3. The generator for it comes **in the parcel** once the letter is opened, and lands on the board as soon as there is an
    empty space. One that is there already is used as it is.
 4. When the board has every piece, the letterbox and the lantern get a golden mark. The player
    opens the letter and presses “Send”.
@@ -32,8 +33,8 @@ Every letter can be read again in “The story so far”.
 
 ### The generator in the parcel
 
-It stays until the next letter comes with another one. Then it leaves with the pieces left from
-it, unless the current room needs them. It keeps its size for next time. Finishing a room must
+It stays until the next letter is opened and brings another one. Then it leaves with the pieces left from
+it, unless the current room needs them. It keeps its size for next time. Finishing a room does
 not tidy it away while a letter waits for it.
 
 With the most generators in a room, this makes 13 on a board of 63.
@@ -248,7 +249,7 @@ can be added later, as each one is only text and a list of pieces.
 
 The letterbox stands between Odin and the open book, where the courtyard is empty now. It was
 tried on a picture of the finished courtyard, and covers nothing. It has no sign, as the
-envelopes say enough. Screen readers get the name “Letterbox”.
+envelopes say enough.
 
 | What | How |
 | ---- | --- |
@@ -262,25 +263,24 @@ It stands still for players who ask their device for less motion.
 
 The letterbox is drawn, and the portraits of Elara, Rowan and both together are used as they are.
 
-Three new ones, PNG, 1024 x 1024 px, with a transparent background and the same style as the
-merge pieces:
+The three presents are drawn too, with the originals in `art/ui`:
 
-| File | What to draw |
+| File | What it shows |
 | ---- | ------------ |
 | `keepsake-drawing.png` | A child’s drawing on slightly crumpled paper, held by a gold star pin. It shows somebody made of a bookshelf, or a bookshelf made of somebody, with a big smile, beside two small cats. No words |
 | `keepsake-music-box.png` | A small, old wooden music box with an open lid, a brass handle and tiny golden notes rising from it |
 | `keepsake-lantern.png` | A round paper lantern in deep blue with cut-out moons and stars, and a warm light inside |
 
-They are only seen on the page with the letters, so the letters can be built first, with plain
-tiles.
+## Where it is
 
-## Building it
+| What | File |
+| ---- | ---- |
+| The letters | `src/data/letters.ts` |
+| The rules: when one comes, the parcel and the answers | `src/systems/letterSystem.ts` |
+| The parchment and the page with old letters | `src/ui/letterbox.ts` |
+| The letterbox in the courtyard | `src/data/courtyard.ts` and `src/scenes/CourtyardView.ts` |
 
-1. **The rules**, with tests: when a letter comes, the parcel, sending, the answers and saving.
-   Games where the academy is finished already get the first letter the next day.
-2. **The letters**: the letterbox, the parchment, the marks and the page in “The story so far”.
-3. **A test game**, `?letters`, and `?letters=12` to start at the twelfth.
-4. **The keepsakes**, when they are drawn.
+A game where the academy was finished before the letters came gets the first one the next day.
 
 ## Decided
 
