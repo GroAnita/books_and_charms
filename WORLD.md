@@ -12,7 +12,7 @@ that story. Each room also has a plan of its own, such as `ACADEMY.md`.
 | Professor Elara Nightbloom | Teaches herbology, enchantments and spellcasting. Warm, clever and quietly mischievous. Her plants are better behaved than her students | Yes |
 | Professor Rowan Ashwick | Teaches alchemy, potions and wand crafting. Charming, slightly chaotic and often responsible for unexpected explosions | Yes |
 | The dragon reader and the comfort reader | Regulars in the bookshop | Yes, without names |
-| The last shopkeeper | Disappeared inside a book | Not yet |
+| Juniper Page, the last shopkeeper | Disappeared inside a book. Curious, gentle and never in a hurry | Planned in `SHOPKEEPER.md` |
 
 The professors introduce themselves before the first stage they ask for:
 
@@ -33,6 +33,7 @@ introduced the first time they ask for help.
 | The Midnight Conservatory | An abandoned enchanted greenhouse: magical flowers, carnivorous plants, small waterfalls, glowing mushrooms and botanical secrets | Mushrooms, enchanted flowers, magical vines, gardening tools, fairy lanterns, moonwing butterflies | In the game |
 | The Celestial Observatory | An ancient astronomy tower above the kingdom: telescopes, constellation maps and celestial instruments | Stardust, telescopes, meteorites, constellations, celestial jewellery, miniature planets | In the game |
 | The Forbidden Archives | A secret library beneath the academy: forgotten stories, enchanted manuscripts, locked books and ancient artefacts | Secret keys, cursed books, ancient seals, magical quills, lost manuscripts, enchanted artefacts | In the game |
+| The Unfinished Story | The world inside the locked book, made of paper and ink, where the last shopkeeper waits for the ending | Bookmarks, teatime, paper folding, the written word | Planned in `SHOPKEEPER.md` |
 
 Butterflies are already a chain in the magical garden, and crystals in the dragon yard and
 the academy. New chains need names and drawings of their own, as a piece can only merge
@@ -53,12 +54,14 @@ is that book.
    professors and both cats help. The book belongs in the one empty place in the great
    bookcase. There it opens a little, and light falls out.
 4. **After the archives: the shopkeeper.** Someone is turning the pages from the other side,
-   and the player finally meets them.
+   and the player finally meets them. The plan is in `SHOPKEEPER.md`.
 
 The three rooms, the locked book, who disappeared into it, Elara and Mons in the
 conservatory, Rowan and Odin in the observatory, and the missing star that points below the
 academy are decided. So is this: the shopkeeper only went in to find the ending, and then the
-book closed. They stay in the book through the archives, and the player meets them after that.
+book closed. They stay in the book through the archives, and the player meets them after that. The book is
+about the player, so it had no ending yet. The shopkeeper is Juniper Page, who comes home when
+the player has written the ending.
 
 These parts are suggestions:
 
