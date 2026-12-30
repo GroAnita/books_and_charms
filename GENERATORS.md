@@ -193,12 +193,11 @@ The glow stands still for players who ask their device for less motion.
 
 ## Drawings
 
-The twig tree has one drawing for each size: a young tree, one with a ladder, and one with a
-treehouse. The others use one drawing for all three sizes, with the stars to tell them apart.
+The three that are always on the board have one drawing for each size: the twig tree, the toolbox
+and the inkwell. The others use one drawing for all three sizes, with the stars to tell them apart.
 
-Any generator can get the same. The toolbox and the inkwell are always on the board, so they are
-the best to draw next. PNG, 1024 x 1024 px, with a transparent background. Then set `changes` for
-it in `src/data/items.ts`, and save `toolbox.webp`, `toolbox-medium.webp` and `toolbox-large.webp`.
+Any generator can get the same. PNG, 1024 x 1024 px, with a transparent background. Then set `changes` for
+it in `src/data/items.ts`, and save them as `star-bucket.webp`, `star-bucket-medium.webp` and `star-bucket-large.webp`.
 
 ## Where it is
 
