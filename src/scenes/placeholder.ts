@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { getItem } from "../data/items";
+import type { Quest } from "../data/quests";
 import { FONT } from "./buttons";
 
 /** The width of the tile. */
@@ -10,10 +11,16 @@ const LEVEL_COLOURS = [
 ];
 const GENERATOR_COLOUR = 0x8fb58a;
 
-/** A portrait, or a cat standing in until it is drawn. */
-export function findPortrait(scene: Phaser.Scene, key: string): string {
-  if (scene.textures.exists(key)) return key;
-  return key.endsWith("-thanks") ? "odin-thanks" : "odin";
+/** Who is asking, or a cat standing in until the portrait is drawn. */
+export function findPortrait(
+  scene: Phaser.Scene,
+  { asker, portrait = asker }: Quest,
+  mood: "" | "-thanks" = "",
+): string {
+  const drawn = [portrait, asker].find((name) =>
+    scene.textures.exists(name + mood),
+  );
+  return (drawn ?? "odin") + mood;
 }
 
 /** Shown for a room without any drawings yet. */

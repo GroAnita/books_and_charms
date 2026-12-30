@@ -73,6 +73,11 @@ function createSource(itemId: string, options: Options) {
   return element("div", {}, box, showMe);
 }
 
-function picture({ image }: MergeItem) {
-  return element("img", { src: image, alt: "" });
+/** The drawing, or the item's name until there is one. */
+function picture({ image, name }: MergeItem) {
+  const drawing = element("img", { src: image, alt: "" });
+  drawing.addEventListener("error", () => {
+    drawing.replaceWith(element("span", { className: "undrawn" }, name));
+  });
+  return drawing;
 }

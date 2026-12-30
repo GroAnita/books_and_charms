@@ -9,6 +9,7 @@ import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
 import { canPutAway, putAway, takeBack } from "../systems/putAwaySystem";
 import {
   bringGenerators,
+  cluesFound,
   completeTask,
   isShelfFull,
   startNextProject,
@@ -19,6 +20,7 @@ import { Parchment } from "../ui/Parchment";
 import { BingoAlbum } from "../ui/BingoAlbum";
 import { ReadingBingo } from "../ui/ReadingBingo";
 import { StoryGarden } from "../ui/StoryGarden";
+import { showClues } from "../ui/clueNotes";
 import { showGiftClosed } from "../ui/dailyGift";
 import { showItemGuide } from "../ui/itemGuide";
 import { showMagicResting } from "../ui/magicResting";
@@ -120,6 +122,7 @@ export class MergeScene extends Phaser.Scene {
     this.roomView = new RoomView(this, this.state, {
       onShelfFull: () => this.readingBingo.showChallenge(),
       onLeaveRoom: () => this.leaveRoom(),
+      onShowClues: () => showClues(this.parchment, cluesFound(this.state)),
     });
     this.drawButtons();
     this.putAwayBasket = new PutAwayBasket(this, () => this.takeBack());

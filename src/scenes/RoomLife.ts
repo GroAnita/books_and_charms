@@ -1,36 +1,39 @@
 import * as Phaser from "phaser";
 import {
   PICTURE,
-  academyPictures,
-  books,
-  cauldron,
-  crystalBall,
-  curtains,
-  familiars,
-  flames,
-  nightSky,
-  runeCircle,
-  type Familiar,
-} from "../data/academyLife";
+  livingRooms,
+  type Flyers,
+  type Glow,
+  type Guest,
+  type LivingRoom,
+  type Sparks,
+} from "../data/livingRooms";
+import { FONT } from "./buttons";
 
 const LIGHT = "soft-light";
 const STAR = "shooting-star";
 const SWIRL = "crystal-swirl";
 const SWIRL_SIZE = 128;
-const CURTAIN_STRIPS = 26;
+const DROP = "falling-water";
+const RING = "water-ring";
+/** Smaller than the merge piece, so it stays smooth. */
+const MOONWING = "moonwing-flying";
+const STRIPS = 26;
 /** How far a curtain billows, in pixels on the room picture. */
 const CURTAIN_SWAY = 9;
+const PLANT_SWAY = 7;
 const ADD = Phaser.BlendModes.ADD;
 
 /**
- * Slow, quiet movement on top of a drawing of the academy: steam, candlelight,
- * curtains, shooting stars and the familiars. Players who ask their device for
- * less motion see the familiars sitting still.
+ * Slow, quiet movement on top of a room picture, such as steam, candlelight,
+ * shooting stars and animals. Players who ask their device for less motion see
+ * the animals and plants standing still.
  */
 export class RoomLife {
   /** Has the same middle as the drawing, so the two can be turned together. */
   readonly view: Phaser.GameObjects.Container;
   private scene: Phaser.Scene;
+  private room: LivingRoom;
   private stage: number;
   private tweens: Phaser.Tweens.Tween[] = [];
   private timers = new Set<Phaser.Time.TimerEvent>();
@@ -38,17 +41,20 @@ export class RoomLife {
 
   /** Returns null for a drawing that has nothing to bring to life. */
   static create(scene: Phaser.Scene, drawing: Phaser.GameObjects.Image) {
-    const stage = academyPictures.indexOf(drawing.texture.key);
-    return stage === -1 ? null : new RoomLife(scene, drawing, stage);
+    const { key } = drawing.texture;
+    const room = livingRooms.find(({ pictures }) => pictures.includes(key));
+    return room ? new RoomLife(scene, drawing, room) : null;
   }
 
   private constructor(
     scene: Phaser.Scene,
     drawing: Phaser.GameObjects.Image,
-    stage: number,
+    room: LivingRoom,
   ) {
+    const { key } = drawing.texture;
     this.scene = scene;
-    this.stage = stage;
+    this.room = room;
+    this.stage = room.pictures.indexOf(key);
     this.view = scene.add
       .container(drawing.x, drawing.y)
       .setScale(drawing.displayWidth / PICTURE.width);
@@ -57,17 +63,28 @@ export class RoomLife {
     ).matches;
     if (!isStill) {
       this.createTextures();
-      this.addShootingStars(drawing.texture.key);
-      this.addCurtains(drawing.texture.key);
+      this.addShootingStars(key);
+      this.addCurtains(key);
       this.addFlames();
-      if (stage >= books.from) this.addBookSparks();
-      if (stage >= cauldron.from) this.addSteam();
-      if (stage >= runeCircle.from) this.addRuneLight();
-      if (stage >= crystalBall.from) this.addCrystalSwirl();
+      this.here(room.glows).forEach((glow) => this.addGlow(glow));
+      this.here(room.sparks).forEach((sparks) => this.addSparks(sparks));
+      this.addSteam();
+      this.addCrystalSwirl();
+      this.addWater();
     }
-    for (const familiar of familiars) {
-      if (stage >= familiar.from) this.addFamiliar(familiar, isStill);
+    this.addPlants(isStill);
+    for (const guest of this.here(room.guests)) this.addGuest(guest, isStill);
+    if (!isStill) {
+      this.here(room.moonwings).forEach((area) => this.addMoonwings(area));
+      this.here(room.fireflies).forEach((area) => this.addFireflies(area));
     }
+  }
+
+  /** The things in a list that are in the room at this stage. */
+  private here<T extends { from: number; until?: number }>(list: T[] = []) {
+    return list.filter(
+      ({ from, until = Infinity }) => this.stage >= from && this.stage < until,
+    );
   }
 
   destroy() {
@@ -79,10 +96,10 @@ export class RoomLife {
     for (const key of this.ownTextures) this.scene.textures.remove(key);
   }
 
-  private addFamiliar(familiar: Familiar, isStill: boolean) {
-    const { id, width, blinks, hops, flip = false } = familiar;
+  private addGuest(guest: Guest, isStill: boolean) {
+    const { id, width, blinks, hops, asleep, flip = false } = guest;
     if (!this.scene.textures.exists(id)) return;
-    const [x, y] = place(familiar.x, familiar.y);
+    const [x, y] = place(guest.x, guest.y);
     const body = this.scene.add.image(x, y, id).setOrigin(0.5, 1);
     const scale = width / body.width;
     body.setScale(scale).setFlipX(flip).setTint(this.roomLight());
@@ -91,11 +108,15 @@ export class RoomLife {
     this.tween({
       targets: body,
       scaleY: scale * 1.03,
-      duration: Phaser.Math.Between(1900, 2600),
+      duration: asleep ? 2800 : Phaser.Math.Between(1900, 2600),
       yoyo: true,
       repeat: -1,
       ease: "Sine.easeInOut",
     });
+    if (asleep) {
+      this.addSnores(x + width * 0.32, y - body.displayHeight * 0.8);
+      return;
+    }
     const shut = `${id}-blink`;
     if (blinks && this.scene.textures.exists(shut)) {
       this.nowAndThen(2500, 7000, () => {
@@ -125,12 +146,39 @@ export class RoomLife {
     });
   }
 
+  /** Sends a small z up from someone who sleeps. */
+  private addSnores(x: number, y: number) {
+    this.nowAndThen(2200, 3200, () => {
+      const snore = this.scene.add
+        .text(x, y, "z", {
+          fontFamily: FONT,
+          fontSize: 34,
+          fontStyle: "italic",
+          color: "#fff3d6",
+        })
+        .setOrigin(0.5)
+        .setAlpha(0)
+        .setScale(0.6);
+      this.view.add(snore);
+      this.tween({
+        targets: snore,
+        x: x + 26,
+        y: y - 62,
+        scale: 1.1,
+        duration: 2600,
+        onComplete: () => snore.destroy(),
+      });
+      this.tween({ targets: snore, alpha: 0.9, duration: 1200, yoyo: true });
+    });
+  }
+
   /** The room is darker and bluer in the first stages, so its guests are too. */
   private roomLight() {
-    const progress = this.stage / (academyPictures.length - 1);
+    const progress = this.stage / (this.room.pictures.length - 1);
     const blue = 0.36 * (1 - progress);
     const channel = (value: number) => {
-      const light = 0.84 + 0.18 * progress;
+      const { dimmest } = this.room;
+      const light = dimmest + (1.03 - dimmest) * progress;
       const share = light * (1 - blue + (blue * value) / 255);
       return Math.round(255 * Math.min(1, share));
     };
@@ -142,8 +190,7 @@ export class RoomLife {
   }
 
   private addFlames() {
-    for (const flame of flames) {
-      if (this.stage < flame.from) continue;
+    for (const flame of this.here(this.room.flames)) {
       const light = this.addLight(flame.x, flame.y, flame.size, flame.size);
       light.setTint(0xffb050).setAlpha(0.3);
       const { scale } = light;
@@ -161,6 +208,8 @@ export class RoomLife {
   }
 
   private addSteam() {
+    const { steam: cauldron } = this.room;
+    if (!cauldron || this.stage < cauldron.from) return;
     const [x, y] = place(cauldron.x, cauldron.y);
     const steam = this.scene.add.particles(x, y, LIGHT, {
       x: { min: -cauldron.halfWidth, max: cauldron.halfWidth },
@@ -176,16 +225,16 @@ export class RoomLife {
     this.view.add(steam);
   }
 
-  private addBookSparks() {
-    const [x, y] = place(books.x, books.y);
+  private addSparks({ halfWidth, height, tint, ...middle }: Sparks) {
+    const [x, y] = place(middle.x, middle.y);
     const sparks = this.scene.add.particles(x, y, LIGHT, {
-      x: { min: -books.halfWidth, max: books.halfWidth },
-      y: { min: -books.height / 2, max: books.height / 2 },
+      x: { min: -halfWidth, max: halfWidth },
+      y: { min: -height / 2, max: height / 2 },
       speedX: { min: -6, max: 6 },
       speedY: { min: -16, max: -6 },
       scale: { min: 0.08, max: 0.17 },
       alpha: { values: [0, 1, 0] },
-      tint: [0xffe08a, 0xd6a5ff],
+      tint,
       blendMode: ADD,
       lifespan: 3600,
       frequency: 420,
@@ -194,21 +243,154 @@ export class RoomLife {
     this.view.add(sparks);
   }
 
-  private addRuneLight() {
-    const { x, y, width, height } = runeCircle;
+  private addGlow(glow: Glow) {
+    const { x, y, width, height, tint, brightest, duration, delay } = glow;
     const light = this.addLight(x, y, width, height);
-    light.setTint(0xa855ff).setAlpha(0.12);
+    light.setTint(tint).setAlpha(brightest / 5);
     this.tween({
       targets: light,
-      alpha: 0.6,
-      duration: 2600,
+      alpha: brightest,
+      duration,
+      delay,
       yoyo: true,
       repeat: -1,
       ease: "Sine.easeInOut",
     });
   }
 
+  private addWater() {
+    for (const fall of this.here(this.room.waterfalls)) {
+      const [x, y] = place(fall.x, fall.y);
+      const speed = 62;
+      const lifespan = (fall.height / speed) * 1000;
+      const water = this.scene.add.particles(x, y, DROP, {
+        x: { min: -fall.halfWidth, max: fall.halfWidth },
+        speedY: speed,
+        alpha: { values: [0, 0.75, 0.75, 0] },
+        scaleY: { min: 0.6, max: 1.2 },
+        blendMode: ADD,
+        lifespan,
+        frequency: 1100 / fall.halfWidth,
+        advance: lifespan,
+      });
+      this.view.add(water);
+    }
+    for (const ripple of this.here(this.room.ripples)) {
+      const [x, y] = place(ripple.x, ripple.y);
+      for (const delay of [0, 1300, 2600]) {
+        const ring = this.scene.add.image(x, y, RING).setBlendMode(ADD);
+        const scale = ripple.width / ring.width;
+        ring.setScale(scale * 0.2, scale * 0.08).setAlpha(0.6);
+        this.view.add(ring);
+        this.tween({
+          targets: ring,
+          scaleX: scale,
+          scaleY: scale * 0.36,
+          alpha: 0,
+          duration: 3900,
+          delay,
+          repeat: -1,
+        });
+      }
+    }
+  }
+
+  private addFireflies({ count, ...area }: Flyers) {
+    for (let i = 0; i < count; i++) {
+      const fly = this.addLight(area.x, area.y, 20, 20).setTint(0xffd873);
+      const twinkles = Phaser.Math.Between(3, 6);
+      this.wander(fly, area, Phaser.Math.Between(18000, 28000), (phase) => {
+        fly.setAlpha(0.15 + 0.85 * Math.sin(phase * twinkles) ** 2);
+      });
+    }
+  }
+
+  private addMoonwings({ count, ...area }: Flyers) {
+    if (!this.scene.textures.exists(MOONWING)) return;
+    for (let i = 0; i < count; i++) {
+      const wings = this.scene.add.image(0, 0, MOONWING);
+      const scale = 58 / wings.width;
+      this.view.add(wings);
+      this.wander(wings, area, Phaser.Math.Between(16000, 22000), (phase) => {
+        // Folds and opens its wings 60 times on its way around.
+        const open = 0.3 + 0.7 * Math.abs(Math.cos(phase * 30));
+        wings.setScale(scale * open, scale);
+        wings.setAngle(18 * Math.sin(phase * 2));
+      });
+    }
+  }
+
+  /** Lets something fly in loops of its own, back to where it started. */
+  private wander(
+    flyer: Phaser.GameObjects.Image,
+    area: Omit<Flyers, "count">,
+    duration: number,
+    onMove: (phase: number) => void,
+  ) {
+    const [x, y] = place(area.x, area.y);
+    const start = Phaser.Math.FloatBetween(0, Math.PI * 2);
+    const tilt = Phaser.Math.FloatBetween(0, Math.PI * 2);
+    const [across, up] = Phaser.Math.RND.pick([
+      [1, 2],
+      [2, 1],
+      [2, 3],
+    ]);
+    const route = { phase: 0 };
+    const move = () => {
+      const phase = route.phase + start;
+      flyer.setPosition(
+        x + (Math.sin(phase * across) * area.width) / 2,
+        y + (Math.sin(phase * up + tilt) * area.height) / 2,
+      );
+      onMove(phase);
+    };
+    move();
+    this.tween({
+      targets: route,
+      phase: Math.PI * 2,
+      duration,
+      repeat: -1,
+      onUpdate: move,
+    });
+  }
+
+  /** Plants whose pots stand still while the flowers sway and giggle. */
+  private addPlants(isStill: boolean) {
+    for (const { id, width, roots, ...spot } of this.here(this.room.plants)) {
+      if (!this.scene.textures.exists(id)) continue;
+      const { width: w, height: h } = this.scene.textures
+        .get(id)
+        .getSourceImage();
+      const height = (width * h) / w;
+      const area = {
+        x: spot.x - width / 2,
+        y: spot.y - height,
+        width,
+        height,
+      };
+      const giggle = { size: 0 };
+      const strips = this.wave(id, area, isStill ? 0 : 6000, (share, phase) => {
+        const reach = Math.max(0, 1 - share / roots) ** 1.4 * PLANT_SWAY;
+        const shake = giggle.size * Math.sin(phase * 40);
+        return reach * (Math.sin(phase - share * 2) + shake);
+      });
+      for (const strip of strips) strip.setTint(this.roomLight());
+      if (isStill) continue;
+      this.nowAndThen(7000, 15000, () => {
+        this.tween({
+          targets: giggle,
+          size: 0.5,
+          duration: 500,
+          yoyo: true,
+          ease: "Sine.easeInOut",
+        });
+      });
+    }
+  }
+
   private addCrystalSwirl() {
+    const { crystalBall } = this.room;
+    if (!crystalBall || this.stage < crystalBall.from) return;
     const [x, y] = place(crystalBall.x, crystalBall.y);
     const size = crystalBall.radius * 2;
     const swirls = [
@@ -229,18 +411,19 @@ export class RoomLife {
 
   /** A star that passes behind the window frame every now and then. */
   private addShootingStars(key: string) {
+    const { area, starsFrom } = this.room.sky;
     const sky = this.scene.add.container(0, 0);
     this.view.add(sky);
     const frame = this.copyWindowFrame(key);
     if (!frame) return;
-    const [left, top] = place(nightSky.x, nightSky.y);
+    const [left, top] = place(area.x, area.y);
     const cover = this.scene.add.image(left, top, frame).setOrigin(0);
-    cover.setDisplaySize(nightSky.width, nightSky.height);
+    cover.setDisplaySize(area.width, area.height);
     this.view.add(cover);
     this.nowAndThen(6000, 18000, () => {
       const [x, y] = place(
-        Phaser.Math.Between(1020, 1120),
-        Phaser.Math.Between(90, 170),
+        Phaser.Math.Between(...starsFrom.x),
+        Phaser.Math.Between(...starsFrom.y),
       );
       const star = this.scene.add
         .image(x, y, STAR)
@@ -261,7 +444,8 @@ export class RoomLife {
 
   /** Copies the window without its blue panes. */
   private copyWindowFrame(key: string) {
-    return this.copyFromPicture(`${key}-window`, key, nightSky, (context) => {
+    const { area } = this.room.sky;
+    return this.copyFromPicture(`${key}-window`, key, area, (context) => {
       const { width, height } = context.canvas;
       const image = context.getImageData(0, 0, width, height);
       const { data } = image;
@@ -274,7 +458,7 @@ export class RoomLife {
   }
 
   private addCurtains(key: string) {
-    curtains.forEach(({ outline, billow }, index) => {
+    this.room.curtains?.forEach(({ outline, billow }, index) => {
       const xs = outline.map(([x]) => x);
       const ys = outline.map(([, y]) => y);
       const area = {
@@ -299,43 +483,53 @@ export class RoomLife {
           context.fill();
         },
       );
-      if (copy) this.billow(copy, area, billow);
+      if (!copy) return;
+      this.wave(copy, area, 8000, (share, phase) => {
+        const push = 0.5 + 0.5 * Math.sin(phase - share * 3);
+        return billow * push * Math.sin(share * Math.PI) * CURTAIN_SWAY;
+      });
     });
   }
 
-  /** Moves thin strips of a curtain in a slow wave. Its ends stay in place. */
-  private billow(
+  /**
+   * Draws a texture in thin strips that move sideways in a slow wave. `shift`
+   * tells how far, for a strip's share of the way down. 0 ms stands still.
+   */
+  private wave(
     key: string,
     area: { x: number; y: number; width: number; height: number },
-    direction: number,
+    duration: number,
+    shift: (share: number, phase: number) => number,
   ) {
     const texture = this.scene.textures.get(key);
     const { width, height } = texture.getSourceImage();
     const [left, top] = place(area.x, area.y);
-    const strips = Array.from({ length: CURTAIN_STRIPS }, (_, index) => {
-      const start = Math.round((index * height) / CURTAIN_STRIPS);
-      const end = Math.round(((index + 1) * height) / CURTAIN_STRIPS);
-      texture.add(index, 0, 0, start, width, end - start);
+    const strips = Array.from({ length: STRIPS }, (_, index) => {
+      const start = Math.round((index * height) / STRIPS);
+      const end = Math.round(((index + 1) * height) / STRIPS);
+      const frame = `strip-${index}`;
+      if (!texture.has(frame)) {
+        texture.add(frame, 0, 0, start, width, end - start);
+      }
       return this.scene.add
-        .image(left, top + (start * area.height) / height, key, index)
+        .image(left, top + (start * area.height) / height, key, frame)
         .setOrigin(0)
         .setScale(area.width / width, area.height / height);
     });
     this.view.add(strips);
+    if (duration === 0) return strips;
     const wave = { phase: 0 };
     this.tween({
       targets: wave,
       phase: Math.PI * 2,
-      duration: 8000,
+      duration,
       repeat: -1,
       onUpdate: () =>
         strips.forEach((strip, index) => {
-          const share = index / (CURTAIN_STRIPS - 1);
-          const push = 0.5 + 0.5 * Math.sin(wave.phase - share * 3);
-          const reach = Math.sin(share * Math.PI) * CURTAIN_SWAY;
-          strip.x = left + direction * push * reach;
+          strip.x = left + shift(index / (STRIPS - 1), wave.phase);
         }),
     });
+    return strips;
   }
 
   /** Copies a part of the room picture to a texture and edits it there. */
@@ -392,6 +586,21 @@ export class RoomLife {
       context.arc(88, 2, 2, -Math.PI / 2, Math.PI / 2);
       context.closePath();
       context.fill();
+    });
+    this.createTexture(DROP, 4, 22, (context) => {
+      const streak = context.createLinearGradient(0, 0, 0, 22);
+      streak.addColorStop(0, "rgba(170, 230, 255, 0)");
+      streak.addColorStop(0.6, "rgba(215, 245, 255, 0.8)");
+      streak.addColorStop(1, "rgba(170, 230, 255, 0)");
+      context.fillStyle = streak;
+      context.fillRect(1, 0, 2, 22);
+    });
+    this.createTexture(RING, 160, 160, (context) => {
+      context.strokeStyle = "rgba(180, 235, 255, 0.8)";
+      context.lineWidth = 4;
+      context.beginPath();
+      context.arc(80, 80, 76, 0, Math.PI * 2);
+      context.stroke();
     });
     this.createTexture(SWIRL, SWIRL_SIZE, SWIRL_SIZE, (context) => {
       const middle = SWIRL_SIZE / 2;

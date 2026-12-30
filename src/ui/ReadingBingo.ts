@@ -40,6 +40,7 @@ const NEXT_PROJECT: Record<ProjectId, string> = {
   garden: "the overgrown garden",
   yard: "the baby dragon training yard",
   academy: "the abandoned Moonveil Academy",
+  conservatory: "the forgotten Midnight Conservatory",
 };
 
 interface Options {

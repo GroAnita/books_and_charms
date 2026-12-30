@@ -1,6 +1,6 @@
 import { characters } from "../data/characters";
 import { roomItemIds } from "../data/items";
-import { projects, rooms, type Quest, type Task } from "../data/quests";
+import { projects, quests, rooms, type Quest, type Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { addEnergy } from "./energySystem";
 import type { Board } from "./mergeSystem";
@@ -41,11 +41,20 @@ export function isProjectDone({ project, completedQuests }: Progress): boolean {
 export function newAcquaintance(state: Progress): Quest | null {
   if (isProjectDone(state)) return null;
   const quest = currentQuest(state);
-  const isKnown = projects[state.project].some(
+  const isKnown = quests.some(
     ({ id, asker }) =>
       asker === quest.asker && state.completedQuests.includes(id),
   );
   return characters[quest.asker]?.greeting && !isKnown ? quest : null;
+}
+
+/** The clues found so far, oldest first. */
+export function cluesFound({
+  completedQuests,
+}: Pick<GameState, "completedQuests">): string[] {
+  return quests.flatMap(({ id, clue }) =>
+    clue && completedQuests.includes(id) ? [clue] : [],
+  );
 }
 
 /** True when it is time for a reading challenge. */
