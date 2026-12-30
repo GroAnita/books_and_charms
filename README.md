@@ -10,6 +10,9 @@ A cosy merge game set in a bookshop. Built with Phaser 4, TypeScript and Vite.
 | `npm run dev`   | Run the game locally                 |
 | `npm test`      | Test the game rules                  |
 | `npm run build` | Type-check and build into `dist/`    |
+| `npm run iphone` | Open the game in Xcode, see `IPHONE.md` |
+
+What comes next is in `TODO.md`.
 
 ## Saving
 

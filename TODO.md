@@ -1,0 +1,22 @@
+# To do
+
+What comes next, in order. Each line links to its plan.
+
+## Now
+
+- [ ] **Try the game on an iPhone.** Run it from Xcode, first in the simulator and then on a real
+      phone. See `IPHONE.md`.
+
+## Next
+
+- [ ] **Build The Unfinished Story with plain tiles.** All ten stages, the first meeting with
+      Juniper Page and the walk home to the courtyard, with a `?story` test game. See
+      `SHOPKEEPER.md`.
+- [ ] **Draw The Unfinished Story.** 56 drawings, listed in `SHOPKEEPER.md`. Juniper’s four
+      portraits first.
+
+## Later
+
+- [ ] Letters from the Academy, Odin’s Lost Treasures and the other ideas in `COURTYARD.md`.
+- [ ] Energy for real money in the potion stall, when the game is more ready. See `COURTYARD.md`.
+- [ ] Clue pictures for the observatory and the archives, `clue-11` to `clue-30`, if wanted.

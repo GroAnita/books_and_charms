@@ -30,7 +30,12 @@ export class Parchment {
       element(
         "div",
         { className: "sheet" },
-        element("div", { className: "content" }, ...content),
+        // Safari would focus the first button, and scroll down to it.
+        element(
+          "div",
+          { className: "content", tabIndex: -1, autofocus: true },
+          ...content,
+        ),
       ),
       close,
     );
