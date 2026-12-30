@@ -7,9 +7,10 @@ import {
   isTaskReady,
   taskNeeds,
 } from "../systems/questSystem";
+import type { Artwork } from "../services/artwork";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
-import { PLACEHOLDER, createPlaceholder, findPortrait } from "./placeholder";
+import { createItemDrawing, createPortrait } from "./drawings";
 
 const GAP = 12;
 const PORTRAIT = { x: 24, width: 130 };
@@ -29,10 +30,17 @@ interface Options {
 export class TaskCards {
   private scene: Phaser.Scene;
   private options: Options;
+  private artwork: Artwork;
   private cards: Phaser.GameObjects.Container | null = null;
 
-  constructor(scene: Phaser.Scene, state: GameState, options: Options) {
+  constructor(
+    scene: Phaser.Scene,
+    state: GameState,
+    artwork: Artwork,
+    options: Options,
+  ) {
     this.scene = scene;
+    this.artwork = artwork;
     this.options = options;
     this.refresh(state);
   }
@@ -58,10 +66,10 @@ export class TaskCards {
     frame.fillStyle(0x2c655c);
     frame.fillRoundedRect(x, AREA.y, width, AREA.height, corners);
     this.cards?.add(frame);
-    const portrait = findPortrait(this.scene, quest);
-    const face = this.scene.add.image(middle, bottom - 2, portrait);
-    face.setOrigin(0.5, 1).setDisplaySize(width - 8, width - 8);
-    this.cards?.add(face);
+    const face = createPortrait(this.scene, this.artwork, quest, "", (image) =>
+      image.setDisplaySize(width - 8, width - 8),
+    );
+    this.cards?.add(face.setPosition(middle, bottom - 2));
     const border = this.scene.add.graphics();
     border.lineStyle(3, GOLD);
     border.strokeRoundedRect(x, AREA.y, width, AREA.height, corners);
@@ -80,15 +88,8 @@ export class TaskCards {
     const size = Math.min(ICON, column - 8);
     needs.forEach(({ itemId, have, count }, index) => {
       const x = left + column * (index + 0.5);
-      if (this.scene.textures.exists(itemId)) {
-        const icon = this.scene.add.image(x, AREA.y + 44, itemId);
-        icon.setScale(size / Math.max(icon.width, icon.height));
-        this.cards?.add(icon);
-      } else {
-        const tile = createPlaceholder(this.scene, itemId);
-        const icon = this.scene.add.container(x, AREA.y + 44, tile);
-        this.cards?.add(icon.setScale(size / PLACEHOLDER));
-      }
+      const icon = createItemDrawing(this.scene, this.artwork, itemId, size);
+      this.cards?.add(icon.setPosition(x, AREA.y + 44));
       this.addInfo(itemId, x, column, size);
       const colour = have === count ? "#2f6b3a" : "#8a3b4a";
       this.text(x, AREA.y + 114, `${have}/${count}`, 22).setColor(colour);

@@ -1,6 +1,13 @@
 import * as Phaser from "phaser";
 import { characters } from "../data/characters";
 import { projects, type Quest } from "../data/quests";
+import type { Artwork } from "../services/artwork";
+import {
+  currentRoomPicture,
+  picturesUpTo,
+  revealPictures,
+  roomPictures,
+} from "../systems/pictureSystem";
 import {
   cluesFound,
   currentQuest,
@@ -12,7 +19,7 @@ import {
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
 import { RoomLife } from "./RoomLife";
-import { createEmptyRoom, findPortrait } from "./placeholder";
+import { createEmptyRoom, createPortrait } from "./drawings";
 
 const FRAME = { x: 24, y: 156, width: 672, height: 500 };
 const DRAWING = { x: 360, y: 406, width: 640, height: 470 };
@@ -37,9 +44,8 @@ const THANKS_DELAY = 700;
 
 /** What one of the characters says on the room screen. */
 interface Speech {
-  asker: Quest["asker"];
-  /** The key of the drawing. */
-  portrait: string;
+  quest: Quest;
+  mood: "" | "-thanks";
   heading: string;
   words: string;
   gift?: string;
@@ -60,6 +66,7 @@ interface Options {
 export class RoomView {
   private scene: Phaser.Scene;
   private options: Options;
+  private artwork: Artwork;
   private state: GameState;
   private screen: Phaser.GameObjects.Container;
   private drawing: Phaser.GameObjects.Image;
@@ -77,8 +84,14 @@ export class RoomView {
   /** Everything that moves in the drawing. Only there while the room is open. */
   private life: RoomLife | null = null;
 
-  constructor(scene: Phaser.Scene, state: GameState, options: Options) {
+  constructor(
+    scene: Phaser.Scene,
+    state: GameState,
+    artwork: Artwork,
+    options: Options,
+  ) {
     this.scene = scene;
+    this.artwork = artwork;
     this.state = state;
     this.options = options;
     // Covers the board, so nothing behind the room can be pressed.
@@ -90,7 +103,7 @@ export class RoomView {
     const frame = scene.add.graphics();
     const { x, y, width, height } = FRAME;
     frame.lineStyle(2, GOLD).strokeRoundedRect(x, y, width, height, 20);
-    this.drawing = this.createDrawing(this.currentDrawing());
+    this.drawing = this.createDrawing(currentRoomPicture(state));
     this.details = scene.add.container(0, 0);
     this.screen = scene.add
       .container(0, 0, [
@@ -149,6 +162,13 @@ export class RoomView {
     this.celebrating = quest;
     this.swapDrawing(quest.before, 0);
     this.open();
+    const pictures = revealPictures(quest);
+    if (this.artwork.isSettled(pictures)) this.shake(quest);
+    else void this.artwork.ready(pictures).then(() => this.shake(quest));
+  }
+
+  /** Shakes the old drawing until it turns into the new one. */
+  private shake(quest: Quest) {
     this.scene.tweens.add({
       targets: this.life ? [this.drawing, this.life.view] : this.drawing,
       angle: { from: -1.2, to: 1.2 },
@@ -167,7 +187,7 @@ export class RoomView {
   /** Swaps the finished drawing for the next thing to restore. */
   startProject(state: GameState) {
     this.state = state;
-    this.swapDrawing(this.currentDrawing());
+    this.swapDrawing(currentRoomPicture(state));
     this.refresh(state);
   }
 
@@ -187,17 +207,12 @@ export class RoomView {
     if (isShelfFull(this.state)) this.options.onShelfFull();
   }
 
-  private currentDrawing() {
-    const { before, after } = currentQuest(this.state);
-    return isProjectDone(this.state) ? after : before;
-  }
-
   /** Stays until the player answers. */
   private addThanks(quest: Quest) {
-    const { asker, doneText, thanks = doneText, energy } = quest;
+    const { doneText, thanks = doneText, energy } = quest;
     this.addSpeech({
-      asker,
-      portrait: findPortrait(this.scene, quest, "-thanks"),
+      quest,
+      mood: "-thanks",
       heading: "Thank you!",
       words: thanks,
       gift: energy ? `+${energy} energy` : undefined,
@@ -208,12 +223,11 @@ export class RoomView {
 
   /** Someone new says hello before asking for help. */
   private addMeeting(quest: Quest) {
-    const { asker } = quest;
     this.addSpeech({
-      asker,
-      portrait: findPortrait(this.scene, quest),
+      quest,
+      mood: "",
       heading: "Hello!",
-      words: characters[asker]?.greeting ?? "",
+      words: characters[quest.asker]?.greeting ?? "",
       answer: "Nice to meet you!",
       onAnswer: () => {
         this.meeting = null;
@@ -269,9 +283,11 @@ export class RoomView {
     const corners = { tl: 20, tr: 20, bl: 6, br: 6 };
     const paper = this.scene.add.graphics();
     paper.fillStyle(0x2c655c).fillRoundedRect(x, y, width, height, corners);
-    const face = this.scene.add.image(x + 168, y + height, speech.portrait);
-    face.setOrigin(0.5, 1);
-    face.setScale(Math.min(300 / face.width, (height - 24) / face.height));
+    const { quest, mood } = speech;
+    const face = createPortrait(this.scene, this.artwork, quest, mood, (image) =>
+      image.setScale(Math.min(300 / image.width, (height - 24) / image.height)),
+    );
+    face.setPosition(x + 168, y + height);
     const border = this.scene.add.graphics();
     border.lineStyle(3, GOLD).strokeRoundedRect(x, y, width, height, corners);
 
@@ -309,7 +325,7 @@ export class RoomView {
         this.text(middle, BUBBLE.y + 200, speech.gift, 26, "#4b2a5c"),
       );
     }
-    const character = characters[speech.asker];
+    const character = characters[quest.asker];
     if (character) {
       const name = this.text(NAME.x, NAME.y, character.name, 27, "#ffe08a");
       const role = this.text(NAME.x, NAME.y, character.role, 22);
@@ -457,22 +473,40 @@ export class RoomView {
     else old?.destroy();
   }
 
-  /** This drawing, or the last one before it that has been drawn. */
-  private newestDrawing(key: string) {
-    const quests = Object.values(projects).find((list) =>
-      list.some(({ before, after }) => before === key || after === key),
-    );
-    if (!quests) return createEmptyRoom(this.scene);
-    const keys = [quests[0].before, ...quests.map(({ after }) => after)];
-    const drawn = keys
-      .slice(0, keys.indexOf(key) + 1)
-      .filter((name) => this.scene.textures.exists(name));
-    return drawn[drawn.length - 1] ?? createEmptyRoom(this.scene);
+  /**
+   * The picture to show, or the last one before it that has been drawn. Null
+   * while one of them is on its way.
+   */
+  private newestPicture(key: string): string | null {
+    for (const name of picturesUpTo(key).reverse()) {
+      if (!this.artwork.isSettled(roomPictures(name))) return null;
+      if (this.scene.textures.exists(name)) return name;
+    }
+    return createEmptyRoom(this.scene, "This room is still being drawn");
+  }
+
+  /** Waits for everything that a picture, or the one standing in, consists of. */
+  private async fetchPicture(key: string) {
+    for (const name of picturesUpTo(key).reverse()) {
+      await this.artwork.ready(roomPictures(name));
+      if (this.scene.textures.exists(name)) return;
+    }
   }
 
   private createDrawing(key: string) {
     const { x, y, width, height } = DRAWING;
-    const drawing = this.scene.add.image(x, y, this.newestDrawing(key));
+    const picture = this.newestPicture(key);
+    const drawing = this.scene.add.image(
+      x,
+      y,
+      picture ?? createEmptyRoom(this.scene, "Lighting the lamps…"),
+    );
+    if (!picture) {
+      void this.fetchPicture(key).then(() => {
+        // Another drawing could have taken its place while it was fetched.
+        if (this.drawing === drawing) this.swapDrawing(key);
+      });
+    }
     return drawing.setScale(
       Math.min(width / drawing.width, height / drawing.height),
     );

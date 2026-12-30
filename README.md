@@ -53,11 +53,18 @@ The people, the rooms to come and the story that connects them are in `WORLD.md`
 Pressing an item on a card shows its whole chain and which generator it comes from. This
 is worked out from `src/data/items.ts`, so new chains need nothing extra.
 
-A room drawing that is missing is replaced by the newest one before it. A cat stands in
-for a missing portrait.
+A room drawing that is missing is replaced by the newest one before it. Someone whose
+portrait for a stage is missing is shown as they usually look.
 
 A generator can have a surprise, like the sewing basket's buttons. It appears now
 and then, only while a task needs it.
+
+## Loading pictures
+
+The game starts with only the pictures its board and cards need. The rest of the merge
+chains, the room and the next stage follow in the background, and anything the player opens
+goes first. What is needed when is worked out in `src/systems/pictureSystem.ts` from the
+quests and items, so new rooms need nothing extra. `src/services/artwork.ts` fetches them.
 
 ## Reading bingo
 

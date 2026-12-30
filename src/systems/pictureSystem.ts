@@ -1,0 +1,151 @@
+import { getItem, items } from "../data/items";
+import { livingRooms } from "../data/livingRooms";
+import { projects, quests, type Quest } from "../data/quests";
+import type { GameState } from "../types/GameState";
+import { chainOf } from "./chainSystem";
+import { GIFTS } from "./giftSystem";
+import {
+  currentQuest,
+  currentTasks,
+  isProjectDone,
+  startNextProject,
+} from "./questSystem";
+
+export const MOONWING = "moonwing-flying";
+
+/** Where each picture is, by the name it is used by in the game. */
+const files = new Map<string, string>([
+  ...items.map(({ id, image }): [string, string] => [id, image]),
+  ["gift-chest", "assets/ui/gift-chest.webp"],
+  ["story-seed", "assets/plants/story-seed.webp"],
+  ...inFolder("furniture", quests.flatMap(({ before, after }) => [before, after])),
+  ...inFolder("portraits", quests.flatMap((quest) => portraits(quest))),
+  ...inFolder("clues", quests.flatMap(({ cluePicture = [] }) => cluePicture)),
+  ...inFolder(
+    "familiars",
+    livingRooms.flatMap(({ pictures }) => pictures.flatMap(livingPictures)),
+  ),
+]);
+
+function inFolder(folder: string, keys: string[]): [string, string][] {
+  return keys.map((key) => [key, `assets/${folder}/${key}.webp`]);
+}
+
+export function pictureFile(key: string): string {
+  const file = files.get(key);
+  if (!file) throw new Error(`Unknown picture: ${key}`);
+  return file;
+}
+
+/** The asker as they look in this stage, and as they usually look. */
+function portraits({ asker, portrait = asker }: Quest): string[] {
+  return [portrait, `${portrait}-thanks`, asker, `${asker}-thanks`];
+}
+
+/** What moves on top of a room picture. */
+function livingPictures(picture: string): string[] {
+  const room = livingRooms.find(({ pictures }) => pictures.includes(picture));
+  if (!room) return [];
+  const stage = room.pictures.indexOf(picture);
+  const isHere = ({ from, until = Infinity }: { from: number; until?: number }) =>
+    stage >= from && stage < until;
+  const { guests, plants = [], moonwings = [], orbit } = room;
+  return [
+    ...guests
+      .filter(isHere)
+      .flatMap(({ id, blinks }) => (blinks ? [id, `${id}-blink`] : [id])),
+    ...plants.filter(isHere).map(({ id }) => id),
+    ...(moonwings.some(isHere) ? [MOONWING] : []),
+    ...(orbit && isHere(orbit) ? orbit.planets.map(({ id }) => id) : []),
+  ];
+}
+
+/** A room picture and everything on top of it. */
+export function roomPictures(picture: string): string[] {
+  const seed = picture === "garden-seed" ? ["story-seed"] : [];
+  return [picture, ...seed, ...livingPictures(picture)];
+}
+
+/** The pictures of a project in order: before, then one for each stage. */
+export function picturesUpTo(picture: string): string[] {
+  const list: Quest[] =
+    Object.values(projects).find((stages: Quest[]) =>
+      stages.some(({ before, after }) => [before, after].includes(picture)),
+    ) ?? [];
+  const keys = [list[0]?.before, ...list.map(({ after }) => after)];
+  return keys.slice(0, keys.indexOf(picture) + 1);
+}
+
+/** The room picture that belongs to the game as it is now. */
+export function currentRoomPicture(state: GameState): string {
+  const { before, after } = currentQuest(state);
+  return isProjectDone(state) ? after : before;
+}
+
+/** What the player sees when a stage is finished. */
+export function revealPictures(quest: Quest): string[] {
+  return [
+    ...roomPictures(quest.before),
+    ...roomPictures(quest.after),
+    ...portraits(quest).slice(0, 2),
+    ...(quest.cluePicture ? [quest.cluePicture] : []),
+  ];
+}
+
+/** What the board needs before it can be shown. */
+export function picturesNow(state: GameState): string[] {
+  const quest = currentQuest(state);
+  const cards = currentTasks(state).slice(0, 3);
+  return unique([
+    "gift-chest",
+    portraits(quest)[0],
+    ...state.board.filter((id) => id !== null),
+    ...(quest.brings ?? []),
+    ...cards.flatMap(({ needs }) => needs.map(({ itemId }) => itemId)),
+  ]);
+}
+
+/** What the player could need soon, with the most likely first. */
+export function picturesSoon(state: GameState): string[] {
+  const quest = currentQuest(state);
+  const next = nextStage(state);
+  return unique([
+    ...picturesNow(state),
+    ...roomPictures(currentRoomPicture(state)),
+    ...GIFTS.flat(),
+    ...piecesFor(state),
+    ...(isProjectDone(state) ? [] : revealPictures(quest)),
+    ...picturesNow(next),
+    ...roomPictures(currentRoomPicture(next)),
+  ]);
+}
+
+/** Every piece that can be made from what is here, with small ones first. */
+function piecesFor(state: GameState): string[] {
+  const { brings = [], tasks } = currentQuest(state);
+  const here = [...state.board.filter((id) => id !== null), ...brings];
+  const made = here.flatMap((id) => {
+    const { produces, surprise } = getItem(id);
+    return [id, produces ?? [], surprise ?? []].flat();
+  });
+  const needed = tasks.flatMap(({ needs }) => needs.map(({ itemId }) => itemId));
+  return unique([...made, ...needed])
+    .flatMap((id) => chainOf(id))
+    .sort((a, b) => a.level - b.level)
+    .map(({ id }) => id);
+}
+
+/** The game as it will be when this stage is finished. */
+function nextStage(state: GameState): GameState {
+  const { id } = currentQuest(state);
+  const after = {
+    ...state,
+    completedQuests: unique([...state.completedQuests, id]),
+    completedTasks: [],
+  };
+  return startNextProject(after);
+}
+
+function unique(keys: string[]): string[] {
+  return [...new Set(keys)];
+}
