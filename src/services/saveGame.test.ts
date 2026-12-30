@@ -25,6 +25,7 @@ describe("parseGameState", () => {
       cardThemes: ["autumn", "cat"],
       energy: { amount: 7, since: 1000 },
       lastGiftDay: "2026-12-27",
+      request: { day: "2026-12-27", itemId: "booklet", done: true },
     };
     expect(parseGameState(state)).toEqual(state);
   });
@@ -33,6 +34,15 @@ describe("parseGameState", () => {
     expect(parseGameState({ board: startingBoard }, 5000)).toEqual(
       newGame(startingBoard, 5000),
     );
+  });
+
+  it.each([
+    ["a piece that no longer exists", { day: "2026-12-27", itemId: "renamed" }],
+    ["a day it cannot read", { day: "today", itemId: "booklet" }],
+    ["something else", "booklet"],
+  ])("forgets a request with %s", (_label, request) => {
+    const saved = { board: startingBoard, request };
+    expect(parseGameState(saved)?.request).toBeNull();
   });
 
   it("locks a square again when its challenge no longer exists", () => {

@@ -37,6 +37,18 @@ export function addEnergy(energy: Energy, gained: number): Energy {
   return { ...energy, amount: energy.amount + gained };
 }
 
+/** Time until the energy is full as "2 h 5 min", or null when it is. */
+export function fullIn(energy: Energy, now: number): string | null {
+  const { amount, since } = refillEnergy(energy, now);
+  if (amount >= ENERGY_CAP) return null;
+  const wait = since + (ENERGY_CAP - amount) * REFILL_MS - now;
+  const minutes = Math.ceil(wait / 60_000);
+  const hours = Math.floor(minutes / 60);
+  return [hours && `${hours} h`, minutes % 60 && `${minutes % 60} min`]
+    .filter(Boolean)
+    .join(" ");
+}
+
 /** Time until the next energy as "2:41", or null when it is not refilling. */
 export function refillCountdown(energy: Energy, now: number): string | null {
   const { amount, since } = refillEnergy(energy, now);

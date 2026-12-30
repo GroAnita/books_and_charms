@@ -1,8 +1,15 @@
+import {
+  COURTYARD,
+  LANTERN,
+  courtyardLife,
+  places,
+} from "../data/courtyard";
 import { getItem, items } from "../data/items";
-import { livingRooms } from "../data/livingRooms";
-import { projects, quests, type Quest } from "../data/quests";
+import { livingRooms, type LivingRoom } from "../data/livingRooms";
+import { projects, quests, rooms, type Quest } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { chainOf } from "./chainSystem";
+import { courtyardPlaces, restoredRooms } from "./courtyardSystem";
 import { GIFTS } from "./giftSystem";
 import {
   currentQuest,
@@ -25,6 +32,14 @@ const files = new Map<string, string>([
     "familiars",
     livingRooms.flatMap(({ pictures }) => pictures.flatMap(livingPictures)),
   ),
+  ...inFolder("familiars", lifeAt(courtyardLife, rooms.length)),
+  ...inFolder("courtyard", [
+    COURTYARD,
+    LANTERN,
+    "courtyard-odin",
+    "courtyard-mons-asleep",
+    ...places.map(({ picture }) => picture),
+  ]),
 ]);
 
 function inFolder(folder: string, keys: string[]): [string, string][] {
@@ -45,8 +60,11 @@ function portraits({ asker, portrait = asker }: Quest): string[] {
 /** What moves on top of a room picture. */
 function livingPictures(picture: string): string[] {
   const room = livingRooms.find(({ pictures }) => pictures.includes(picture));
-  if (!room) return [];
-  const stage = room.pictures.indexOf(picture);
+  return room ? lifeAt(room, room.pictures.indexOf(picture)) : [];
+}
+
+/** What moves in a room after this many stages. */
+function lifeAt(room: LivingRoom, stage: number): string[] {
   const isHere = ({ from, until = Infinity }: { from: number; until?: number }) =>
     stage >= from && stage < until;
   const { guests, plants = [], moonwings = [], orbit } = room;
@@ -92,6 +110,17 @@ export function revealPictures(quest: Quest): string[] {
   ];
 }
 
+/** The courtyard, with what the player has found there so far. */
+export function courtyardPictures(state: GameState): string[] {
+  const found = courtyardPlaces(state);
+  return [
+    COURTYARD,
+    LANTERN,
+    ...lifeAt(courtyardLife, restoredRooms(state).length),
+    ...places.filter(({ id }) => found.includes(id)).map((place) => place.picture),
+  ];
+}
+
 /** What the board needs before it can be shown. */
 export function picturesNow(state: GameState): string[] {
   const quest = currentQuest(state);
@@ -117,6 +146,7 @@ export function picturesSoon(state: GameState): string[] {
     ...(isProjectDone(state) ? [] : revealPictures(quest)),
     ...picturesNow(next),
     ...roomPictures(currentRoomPicture(next)),
+    ...courtyardPictures(next),
   ]);
 }
 

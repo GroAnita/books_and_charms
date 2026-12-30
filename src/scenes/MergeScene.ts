@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import { LANTERN, type PlaceId } from "../data/courtyard";
 import { getItem } from "../data/items";
 import type { Artwork } from "../services/artwork";
 import { saveGame } from "../services/saveGame";
@@ -9,6 +10,11 @@ import { chooseProduct, produceItem } from "../systems/generatorSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
 import { picturesSoon } from "../systems/pictureSystem";
 import { canPutAway, putAway, takeBack } from "../systems/putAwaySystem";
+import {
+  canGive,
+  giveToMons,
+  newRequest,
+} from "../systems/requestSystem";
 import {
   bringGenerators,
   cluesFound,
@@ -23,15 +29,20 @@ import { BingoAlbum } from "../ui/BingoAlbum";
 import { ReadingBingo } from "../ui/ReadingBingo";
 import { StoryGarden } from "../ui/StoryGarden";
 import { showClues } from "../ui/clueNotes";
-import { showGiftClosed } from "../ui/dailyGift";
+import { showGiftClosed, showGiftOpened } from "../ui/dailyGift";
 import { showItemGuide } from "../ui/itemGuide";
+import { showNoticeboard } from "../ui/noticeboard";
 import { showMagicResting } from "../ui/magicResting";
+import { showPotionStall } from "../ui/potionStall";
+import { showStorySoFar } from "../ui/storySoFar";
+import { CourtyardView } from "./CourtyardView";
 import { EnergyBar } from "./EnergyBar";
 import { GiftChest } from "./GiftChest";
 import { PutAwayBasket } from "./PutAwayBasket";
 import { RoomView } from "./RoomView";
+import { RoomVisit } from "./RoomVisit";
 import { TaskCards } from "./TaskCards";
-import { FONT, GOLD, createButton } from "./buttons";
+import { FONT, GOLD, createBadge, createButton } from "./buttons";
 import { createItemDrawing } from "./drawings";
 
 const CELL = 96;
@@ -40,6 +51,8 @@ const BOARD_X = (720 - COLUMNS * CELL) / 2;
 const BOARD_Y = 316;
 
 const ROOM_BUTTON = { x: 104, y: 1234, width: 160, height: 60 };
+/** The lantern in the corner, which leads out to the courtyard. */
+const WAY_OUT = { x: 650, y: 44, height: 66, words: 90 };
 const BINGO_BUTTON = { x: 358, y: 1234, width: 324, height: 60 };
 
 const CREAM = 0xfffaef;
@@ -62,12 +75,17 @@ export class MergeScene extends Phaser.Scene {
   private artwork!: Artwork;
   private roomView!: RoomView;
   private taskCards!: TaskCards;
+  private courtyard!: CourtyardView;
+  private roomVisit!: RoomVisit;
   private readingBingo!: ReadingBingo;
+  private album!: BingoAlbum;
   private storyGarden!: StoryGarden;
   private parchment!: Parchment;
   private energyBar!: EnergyBar;
   private giftChest!: GiftChest;
   private putAwayBasket!: PutAwayBasket;
+  /** Shows that a piece on the board is what Mons is waiting for. */
+  private monsBadge!: Phaser.GameObjects.Container;
   private bingoLabel!: Phaser.GameObjects.Text;
   /** The piece drawn in each cell, kept in step with the board. */
   private pieces: (Piece | null)[] = [];
@@ -100,15 +118,16 @@ export class MergeScene extends Phaser.Scene {
       setState: (state) => this.updateState(state),
       onShowCard: () => this.readingBingo.showCard(),
     });
+    this.album = new BingoAlbum({
+      parchment: this.parchment,
+      getState: () => this.state,
+      setState: (state) => this.updateState(state),
+      onShowCard: () => this.readingBingo.showCard(),
+    });
     this.readingBingo = new ReadingBingo({
       parchment: this.parchment,
       storyGarden: this.storyGarden,
-      album: new BingoAlbum({
-        parchment: this.parchment,
-        getState: () => this.state,
-        setState: (state) => this.updateState(state),
-        onShowCard: () => this.readingBingo.showCard(),
-      }),
+      album: this.album,
       getState: () => this.state,
       setState: (state) => this.updateState(state),
       onNextProject: () => this.roomView.startProject(this.state),
@@ -126,8 +145,13 @@ export class MergeScene extends Phaser.Scene {
     this.roomView = new RoomView(this, this.state, this.artwork, {
       onShelfFull: () => this.readingBingo.showChallenge(),
       onLeaveRoom: () => this.leaveRoom(),
-      onShowClues: () => showClues(this.parchment, cluesFound(this.state)),
+      onShowClues: () => this.showClues(),
     });
+    this.courtyard = new CourtyardView(this, this.state, this.artwork, {
+      onEnter: () => this.enterShop(),
+      onOpenPlace: (id) => this.openPlace(id),
+    });
+    this.roomVisit = new RoomVisit(this, this.artwork);
     this.drawButtons();
     this.putAwayBasket = new PutAwayBasket(this, () => this.takeBack());
     this.drawBoard();
@@ -136,21 +160,83 @@ export class MergeScene extends Phaser.Scene {
     );
     this.refreshGenerators();
     this.artwork.prepare(picturesSoon(this.state));
+    this.courtyard.open(this.state);
     this.refill();
     this.time.addEvent({
       delay: 1000,
       loop: true,
       callback: () => this.refill(),
     });
-    if (isShelfFull(this.state)) {
-      this.roomView.open();
-      this.time.delayedCall(600, () => this.readingBingo.showChallenge());
-    }
     // Phaser's own dragDistanceThreshold makes pieces trail behind a quick drag,
     // so every press starts a drag and onDragEnd decides whether it was a tap.
     this.input.on("dragstart", this.onDragStart, this);
     this.input.on("drag", this.onDrag, this);
     this.input.on("dragend", this.onDragEnd, this);
+  }
+
+  /** The player walks in from the courtyard. */
+  private enterShop() {
+    this.bringGenerators();
+    if (!isShelfFull(this.state)) return;
+    this.roomView.open();
+    this.time.delayedCall(600, () => this.readingBingo.showChallenge());
+  }
+
+  private openPlace(id: PlaceId) {
+    const { parchment, state } = this;
+    if (id === "chest") this.openGiftOutside();
+    if (id === "noticeboard") this.showNoticeboard();
+    if (id === "stall") {
+      showPotionStall({
+        parchment,
+        getEnergy: () => this.state.energy,
+        onOpenGift: isGiftReady(state, Date.now())
+          ? () => this.openGiftOutside()
+          : null,
+      });
+    }
+    if (id === "journal") {
+      showStorySoFar({
+        parchment,
+        state,
+        onVisit: (room) => this.roomVisit.open(room),
+        onShowClues: () => this.showClues(),
+        onShowAlbum: () => this.album.show(),
+      });
+    }
+  }
+
+  private showNoticeboard() {
+    const { parchment } = this;
+    showNoticeboard({
+      parchment,
+      state: this.state,
+      onGive: () => this.giveToMons(),
+      onShowItem: (itemId) =>
+        showItemGuide(itemId, {
+          parchment,
+          board: this.state.board,
+          onShowCell: (cell) => {
+            this.courtyard.enter();
+            this.time.delayedCall(700, () => this.pointOut(cell));
+          },
+        }),
+      onShowBingo: () => this.readingBingo.showCard(),
+    });
+  }
+
+  private giveToMons() {
+    const state = giveToMons(this.state);
+    if (state) {
+      this.updateState(state);
+      this.tidyPieces();
+    }
+    this.showNoticeboard();
+    if (state) this.parchment.sparkle();
+  }
+
+  private showClues() {
+    showClues(this.parchment, cluesFound(this.state));
   }
 
   private updateBoard(board: Board) {
@@ -166,6 +252,8 @@ export class MergeScene extends Phaser.Scene {
     this.refreshGenerators();
     this.refreshBingoButton();
     this.energyBar.refresh(state.energy);
+    this.courtyard.refresh(state);
+    this.monsBadge.setVisible(canGive(state));
   }
 
   /** Runs every second. The clock decides what has arrived. */
@@ -174,10 +262,14 @@ export class MergeScene extends Phaser.Scene {
     const energy = refillEnergy(this.state.energy, Date.now());
     if (energy.amount === this.state.energy.amount) {
       this.energyBar.refresh(energy);
+      this.courtyard.refresh(this.state);
     } else {
       this.updateState({ ...this.state, energy });
     }
-    this.bringGenerators();
+    const asked = newRequest(this.state, Date.now());
+    if (asked) this.updateState(asked);
+    // They wait until the player is there to see them arrive.
+    if (!this.courtyard.isOpen) this.bringGenerators();
   }
 
   /** Lets the generators for a new quest pop up on the board. */
@@ -224,15 +316,38 @@ export class MergeScene extends Phaser.Scene {
     });
   }
 
-  private openGift() {
+  /** Takes today's gift, or explains why there is none. */
+  private takeGift() {
     const now = Date.now();
     const result = openGift(this.state, now);
     if (!result) {
       showGiftClosed(this.parchment, isGiftReady(this.state, now));
-      return;
+      return null;
     }
     this.updateState(result.state);
     this.giftChest.refresh(false);
+    return result;
+  }
+
+  /** The gift from the courtyard is already on the board when they go in. */
+  private openGiftOutside() {
+    const result = this.takeGift();
+    if (!result) return;
+    const pieces = result.cells.flatMap((cell) => {
+      const id = result.state.board[cell];
+      if (!id) return [];
+      this.pieces[cell] = this.createPiece(id, cell);
+      return id;
+    });
+    showGiftOpened(this.parchment, pieces, () => {
+      this.parchment.close();
+      this.courtyard.enter();
+    });
+  }
+
+  private openGift() {
+    const result = this.takeGift();
+    if (!result) return;
     this.burst(this.giftChest);
     result.cells.forEach((cell, index) => {
       const id = result.state.board[cell];
@@ -645,6 +760,28 @@ export class MergeScene extends Phaser.Scene {
       onPress: () => this.readingBingo.showCard(),
     }).label;
     this.refreshBingoButton();
+    this.drawWayOut();
+  }
+
+  private drawWayOut() {
+    const { x, y, height, words } = WAY_OUT;
+    if (this.textures.exists(LANTERN)) {
+      const lantern = this.add.image(x, y, LANTERN);
+      lantern.setScale(height / lantern.height);
+    }
+    this.add
+      .text(x, words, "Courtyard", {
+        fontFamily: FONT,
+        fontSize: 20,
+        color: "#ffe08a",
+      })
+      .setOrigin(0.5);
+    this.monsBadge = createBadge(this, x + 32, y - 14);
+    this.monsBadge.setVisible(canGive(this.state));
+    this.add
+      .zone(x, 54, 110, 104)
+      .setInteractive({ useHandCursor: true })
+      .on("pointerdown", () => this.courtyard.open(this.state));
   }
 
   private refreshBingoButton() {

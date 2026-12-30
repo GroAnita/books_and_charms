@@ -3,6 +3,7 @@ import type { ProjectId } from "../data/quests";
 import type { Card } from "../systems/bingoSystem";
 import type { Energy } from "../systems/energySystem";
 import type { Board } from "../systems/mergeSystem";
+import type { DailyRequest } from "../systems/requestSystem";
 
 /** Everything that is saved between visits. */
 export interface GameState {
@@ -24,4 +25,6 @@ export interface GameState {
   energy: Energy;
   /** The day the last gift was opened, or null before the first one. */
   lastGiftDay: string | null;
+  /** What Mons asked for last, or null before the first time. */
+  request: DailyRequest | null;
 }

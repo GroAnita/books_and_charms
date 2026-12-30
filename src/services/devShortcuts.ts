@@ -18,6 +18,8 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?bingo plays one where a bingo card was just finished.
  * - ?yard plays one where the dragon yard begins. ?yard=5 starts at stage 5.
  * - ?academy, ?conservatory and ?observatory do the same for those rooms.
+ * - ?courtyard has all rooms restored. ?courtyard=2 has the first two, and
+ *   ?courtyard=0 is a new game.
  * - ?reset starts the game over, or a test game with ?garden&reset.
  *
  * Each test game has its own save, so the real game is still there when the
@@ -31,19 +33,23 @@ export async function useShortcuts(): Promise<GameState | null> {
   const stage = room ? url.searchParams.get(room) : null;
   const isBingo = url.searchParams.has("bingo");
   const isGarden = url.searchParams.has("garden");
+  const courtyard = url.searchParams.get("courtyard");
   if (room) useSaveSlot(`${room}-test-${stage}`);
   else if (isBingo) useSaveSlot("bingo-test");
   else if (isGarden) useSaveSlot("garden-test");
+  else if (courtyard !== null) useSaveSlot(`courtyard-test-${courtyard}`);
   if (url.searchParams.has("reset")) {
     await clearGame();
     // Drop ?reset from the address so the next refresh keeps the new game.
     url.searchParams.delete("reset");
     window.history.replaceState(null, "", url);
   }
-  const isTest = room || isBingo || isGarden;
+  const isTest = room || isBingo || isGarden || courtyard !== null;
   if (!isTest || (await loadGame())) return null;
   if (room) return roomGame(room, Number(stage) || 1);
-  return isBingo ? finishedCardGame() : restoredGame();
+  if (isBingo) return finishedCardGame();
+  if (isGarden) return restoredGame();
+  return courtyardGame(courtyard ? Number(courtyard) : rooms.length);
 }
 
 /** Books for the finished card. One has no title, as titles are optional. */
@@ -116,6 +122,16 @@ export function roomGame(room: ProjectId, stage: number): GameState {
     ]),
     energy: { ...state.energy, amount: 3800 },
   };
+}
+
+/** A game where this many rooms are restored. */
+export function courtyardGame(restored: number): GameState {
+  if (!(restored > 0)) return newGame(startingBoard);
+  const next = rooms[restored];
+  const state = roomGame(next ?? rooms[rooms.length - 1], 1);
+  if (next) return state;
+  const completedQuests = idsOf(rooms.flatMap((id) => projects[id]));
+  return { ...state, project: "shelf", completedQuests };
 }
 
 function idsOf(quests: Quest[]): string[] {
