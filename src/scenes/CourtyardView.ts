@@ -15,6 +15,7 @@ import {
   restoredRooms,
 } from "../systems/courtyardSystem";
 import { isGiftReady } from "../systems/giftSystem";
+import { LOGO } from "../systems/pictureSystem";
 import { isRequestOpen } from "../systems/requestSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createBadge } from "./buttons";
@@ -28,6 +29,8 @@ const LABEL_GAP = 24;
 /** On the top corner of the noticeboard, while Mons waits for something. */
 const BADGE = { x: 680, y: 790 };
 /** Above the board and the room. */
+/** Fits between the dragon and the cloud. */
+const LOGO_WIDTH = 300;
 const DEPTH = 2000;
 /** How long it takes to walk through the door, in ms. */
 const WALK = 480;
@@ -96,15 +99,7 @@ export class CourtyardView {
     // Without its picture there is still a night sky, a door and the names.
     this.drawing.setVisible(scene.textures.exists(COURTYARD));
     this.ground = scene.add.container(0, 0);
-    const title = scene.add
-      .text(360, 78, "Chapters & Charms", {
-        fontFamily: FONT,
-        fontSize: 50,
-        fontStyle: "bold",
-        color: "#ffe9b8",
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 3, "#1a0d33", 12, true, true);
+    const title = this.createTitle();
     this.screen = scene.add
       .container(0, 0, [back, this.drawing, this.ground, title])
       .setDepth(DEPTH)
@@ -115,6 +110,23 @@ export class CourtyardView {
     for (const cat of cats) {
       this.addTapArea(cat, () => this.speak(cat));
     }
+  }
+
+  /** The logo, or the name in plain letters if it could not be fetched. */
+  private createTitle() {
+    if (this.scene.textures.exists(LOGO)) {
+      const logo = this.scene.add.image(360, 122, LOGO);
+      return logo.setScale(LOGO_WIDTH / logo.width);
+    }
+    return this.scene.add
+      .text(360, 78, "Chapters & Charms", {
+        fontFamily: FONT,
+        fontSize: 50,
+        fontStyle: "bold",
+        color: "#ffe9b8",
+      })
+      .setOrigin(0.5)
+      .setShadow(0, 3, "#1a0d33", 12, true, true);
   }
 
   get isOpen() {

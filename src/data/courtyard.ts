@@ -117,7 +117,7 @@ export const courtyardLife: LivingRoom = {
     // From the dragon yard, the academy and the observatory.
     { id: "baby-dragon-blue", x: 356, y: 366, width: 112, from: 3 },
     { id: "familiar-owl", x: 800, y: 634, width: 76, from: 4, blinks: true },
-    { id: "creature-cloud", x: 640, y: 262, width: 112, from: 6, blinks: true, floats: true },
+    { id: "creature-cloud", x: 750, y: 200, width: 112, from: 6, blinks: true, floats: true },
   ],
   // The lantern, which comes from the reading corner.
   flames: [{ x: 394, y: 1382, size: 190, from: 1 }],
