@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import { familiars } from "../data/academyLife";
 import { items } from "../data/items";
 import { askers, quests } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
@@ -24,6 +25,11 @@ export class BootScene extends Phaser.Scene {
     const drawings = quests.flatMap(({ before, after }) => [before, after]);
     for (const key of new Set(drawings)) {
       this.load.image(key, `assets/furniture/${key}.webp`);
+    }
+    for (const { id, blinks } of familiars) {
+      for (const key of blinks ? [id, `${id}-blink`] : [id]) {
+        this.load.image(key, `assets/familiars/${key}.webp`);
+      }
     }
   }
 

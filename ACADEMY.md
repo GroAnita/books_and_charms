@@ -9,8 +9,8 @@ beams, deep plum velvet, enchanted candles, green and purple potions, floating b
 warm golden light.
 
 It opens after the first full shelf that follows the yard, and is restored once. It takes
-the place of the witch’s attic, chapter 7 in the game plan. The academy can grow later with
-an enchanted greenhouse, an astronomy tower or a forbidden library.
+the place of the witch’s attic, chapter 7 in the game plan. The rooms that follow
+it, and the story that connects them, are in `WORLD.md`.
 
 ## Stages
 
@@ -20,12 +20,12 @@ Each stage restores one station. Five of them also bring familiars to the room.
 | ----- | ------- | -------- | ----------- | ------ | -------- |
 | 1. Hang up the brooms | Broom parking | Mons | 12 | 260 | - |
 | 2. Mend the spellbook library | Spellbook library | Dragon reader | 12 | 274 | Owl |
-| 3. Replant the herb garden | Herbology | The witch | 12 | 272 | Toad |
-| 4. Mend the cauldron | Potion brewing | The warlock | 12 | 262 | - |
-| 5. Open the wand workshop | Wand workshop | The warlock | 12 | 264 | Raven |
-| 6. Light the rune circle | Spellcasting | The witch | 10 | 164 | - |
+| 3. Replant the herb garden | Herbology | Professor Elara | 12 | 272 | Toad |
+| 4. Mend the cauldron | Potion brewing | Professor Rowan | 12 | 262 | - |
+| 5. Open the wand workshop | Wand workshop | Professor Rowan | 12 | 264 | Raven |
+| 6. Light the rune circle | Spellcasting | Professor Elara | 10 | 164 | - |
 | 7. Clear the crystal ball | Divination | Comfort reader | 12 | 260 | Spirit fox |
-| 8. Restore the alchemy desk | Alchemy | The warlock | 10 | 212 | - |
+| 8. Restore the alchemy desk | Alchemy | Professor Rowan | 10 | 212 | - |
 | 9. Welcome the familiars | Familiar corner | Odin | 12 | 232 | Black kitten and ginger kitten |
 
 That is 104 small tasks and 2200 energy, against 56 tasks and 500 energy in the yard. The
@@ -243,6 +243,26 @@ Some stages also bring a decoration from `art/academy-decor`:
 
 The moon tapestry is not used yet.
 
+The pictures in `public/assets/furniture` leave out the familiars, which are drawn on top
+so that they can move.
+
+## What moves
+
+| What | How | From stage |
+| ---- | --- | ---------- |
+| Window | A shooting star passes now and then, behind the frame | Start |
+| Curtains | Billow slowly | Start |
+| Candles, fire and lantern | Soft golden flicker | Start, 4, 6 and 8 |
+| Bookshelf | Tiny floating sparks | 2 |
+| Cauldron | Purple steam rises | 4 |
+| Rune circle | Its light comes and goes | 6 |
+| Crystal ball | A glow swirls inside | 7 |
+| Familiars | Breathe, blink, tilt or hop | When they arrive |
+
+Places and sizes are in `src/data/academyLife.ts`, and the movement in
+`src/scenes/RoomLife.ts`. It only runs while the room is open. Players who ask their device
+for less motion see a still room.
+
 ## Drawing list
 
 All 83 are drawn and in the game. PNG with a transparent background, 1024 x 1024 px, except the classroom.
@@ -285,7 +305,8 @@ Whole animals, sitting, like the baby dragons.
 
 ### Who asks: 4 portraits
 
-Head and shoulders, like the other readers. The witch and the warlock teach at the academy.
+Head and shoulders, like the other readers. The witch is Professor Elara
+Nightbloom and the warlock is Professor Rowan Ashwick.
 
 | File name | Looks like |
 | --------- | ---------- |

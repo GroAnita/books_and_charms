@@ -1,0 +1,65 @@
+# The world of Chapters & Charms
+
+The rooms share one story, with the same people and cats coming back. This is the plan for
+that story. Each room also has a plan of its own, such as `ACADEMY.md`.
+
+## Who lives here
+
+| Who | What they do | In the game |
+| --- | ------------ | ----------- |
+| Mons | Keeper of secrets. Finds hidden objects and sleeps on the thing you need | Yes |
+| Odin | Collector. Brings home odd treasures and befriends magical creatures | Yes |
+| Professor Elara Nightbloom | Teaches herbology, enchantments and spellcasting. Warm, clever and quietly mischievous. Her plants are better behaved than her students | Yes |
+| Professor Rowan Ashwick | Teaches alchemy, potions and wand crafting. Charming, slightly chaotic and often responsible for unexpected explosions | Yes |
+| The dragon reader and the comfort reader | Regulars in the bookshop | Yes, without names |
+| The last shopkeeper | Disappeared inside a book | Not yet |
+
+The professors introduce themselves before the first stage they ask for:
+
+- Elara: “Every great spell begins with a little curiosity.”
+- Rowan: “That was supposed to happen. Probably.”
+
+Names, roles and greetings are in `src/data/characters.ts`. Someone with a greeting is
+introduced the first time they ask for help in a room.
+
+## The rooms
+
+| Room | What it is | Merge chains | State |
+| ---- | ---------- | ------------ | ----- |
+| Reading corner | A quiet place to read | | In the game |
+| Magical garden | Where Story Seeds grow | | In the game |
+| Baby Dragon Training Yard | A home for young dragons | | In the game |
+| Moonveil Academy | A classroom for witches and warlocks | | In the game |
+| The Midnight Conservatory | An abandoned enchanted greenhouse: magical flowers, carnivorous plants, small waterfalls, glowing mushrooms and botanical secrets | Mushrooms, enchanted flowers, magical vines, gardening tools, fairy lanterns, butterflies | Next |
+| The Celestial Observatory | An ancient astronomy tower above the kingdom: telescopes, constellation maps and celestial instruments | Stardust, telescopes, meteorites, constellations, celestial jewellery, miniature planets | Later |
+| The Forbidden Archives | A secret library beneath the academy: forgotten stories, enchanted manuscripts, locked books and ancient artefacts | Secret keys, cursed books, ancient seals, magical quills, lost manuscripts, enchanted artefacts | Later |
+
+Butterflies are already a chain in the magical garden, and crystals in the dragon yard and
+the academy. New chains need names and drawings of their own, as a piece can only merge
+into one thing.
+
+## The story
+
+In the first game plan, the last shopkeeper disappeared inside a book. The locked book that
+connects the new rooms can be that book.
+
+1. **The conservatory: a locked book.** The player finds it under the roots of an old
+   plant. It has no title and no keyhole.
+2. **The observatory: the clues.** The marks on its cover turn out to be stars. The tower
+   shows when, and where, the book will open.
+3. **The archives: the door.** The clues unlock the library beneath the academy. The book
+   belongs on its one empty shelf.
+4. **After the archives: the shopkeeper.** The book opens, and someone is turning the pages
+   from the other side.
+
+The three rooms and the locked book are decided. These parts are suggestions:
+
+- The locked book is the one the shopkeeper disappeared into.
+- Where the book is found, the stars on its cover and the empty shelf.
+- One small clue for each stage, in the words of whoever asked for help. A page in the
+  album could keep the clues that were found.
+- A hint in the academy, so the story starts before the conservatory. The dragon reader
+  already says: “The books whisper. I whispered back.”
+
+The story must never depend on reading real books, as reading stays optional. It is
+mysterious but never frightening.

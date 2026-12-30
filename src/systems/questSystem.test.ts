@@ -22,6 +22,7 @@ import {
   completeTask,
   currentQuest,
   currentTasks,
+  newAcquaintance,
   startNextProject,
   taskNeeds,
 } from "./questSystem";
@@ -324,4 +325,24 @@ it("only has quests that ask for known items", () => {
       expect(() => getItem(id)).not.toThrow();
     }
   }
+});
+
+describe("newAcquaintance", () => {
+  const academy = projects.academy;
+  const after = (stages: number) =>
+    newAcquaintance({
+      project: "academy",
+      completedQuests: academy.slice(0, stages).map(({ id }) => id),
+    });
+
+  it("introduces each teacher before the first stage they ask for", () => {
+    expect(after(2)?.asker).toBe("witch");
+    expect(after(3)?.asker).toBe("warlock");
+  });
+
+  it("does not introduce anyone twice, or the cats", () => {
+    for (const stages of [0, 1, 4, 5, 6, 7, 8, 9]) {
+      expect(after(stages)).toBeNull();
+    }
+  });
 });
