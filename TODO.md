@@ -13,6 +13,8 @@ What comes next, in order. Each line links to its plan.
       Juniper Page and the walk home to the courtyard, with a `?story` test game. See
       `SHOPKEEPER.md`.
 - [x] **Draw The Unfinished Story.** All 56 drawings are in the game.
+- [ ] **Build the Zodiac Sanctuary.** The ninth room, with twelve guardians to wake. All the drawings
+      are ready. See `ZODIAC.md`.
 
 ## Later
 
