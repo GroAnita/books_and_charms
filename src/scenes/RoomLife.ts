@@ -8,6 +8,7 @@ import {
   type LivingRoom,
   type Sparks,
 } from "../data/livingRooms";
+import { courtyardLife } from "../data/courtyard";
 import { MOONWING } from "../systems/pictureSystem";
 import { FONT } from "./buttons";
 
@@ -36,30 +37,45 @@ export class RoomLife {
   private scene: Phaser.Scene;
   private room: LivingRoom;
   private stage: number;
+  private size: { width: number; height: number };
   private tweens: Phaser.Tweens.Tween[] = [];
   private timers = new Set<Phaser.Time.TimerEvent>();
   private ownTextures: string[] = [];
   private stargazers: (() => void)[] = [];
+  /** Sends a shooting star across the sky, if there is one that moves. */
+  shootStar = () => {};
 
-  /** Returns null for a drawing that has nothing to bring to life. */
-  static create(scene: Phaser.Scene, drawing: Phaser.GameObjects.Image) {
+  /**
+   * Returns null for a drawing that has nothing to bring to life. A room with
+   * the same drawing all the time is told how far the player has come.
+   */
+  static create(
+    scene: Phaser.Scene,
+    drawing: Phaser.GameObjects.Image,
+    stage?: number,
+  ) {
     const { key } = drawing.texture;
-    const room = livingRooms.find(({ pictures }) => pictures.includes(key));
-    return room ? new RoomLife(scene, drawing, room) : null;
+    const room = [courtyardLife, ...livingRooms].find(({ pictures }) =>
+      pictures.includes(key),
+    );
+    if (!room) return null;
+    return new RoomLife(scene, drawing, room, stage ?? room.pictures.indexOf(key));
   }
 
   private constructor(
     scene: Phaser.Scene,
     drawing: Phaser.GameObjects.Image,
     room: LivingRoom,
+    stage: number,
   ) {
     const { key } = drawing.texture;
     this.scene = scene;
     this.room = room;
-    this.stage = room.pictures.indexOf(key);
+    this.stage = stage;
+    this.size = room.size ?? PICTURE;
     this.view = scene.add
       .container(drawing.x, drawing.y)
-      .setScale(drawing.displayWidth / PICTURE.width);
+      .setScale(drawing.displayWidth / this.size.width);
     const isStill = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -104,7 +120,7 @@ export class RoomLife {
     const { id, width, blinks, hops, asleep, floats, stargazes } = guest;
     const { flip = false } = guest;
     if (!this.scene.textures.exists(id)) return;
-    const [x, y] = place(guest.x, guest.y);
+    const [x, y] = this.place(guest.x, guest.y);
     const body = this.scene.add.image(x, y, id).setOrigin(0.5, 1);
     const scale = width / body.width;
     body.setScale(scale).setFlipX(flip).setTint(this.roomLight());
@@ -193,7 +209,8 @@ export class RoomLife {
 
   /** The room is darker and bluer in the first stages, so its guests are too. */
   private roomLight() {
-    const progress = this.stage / (this.room.pictures.length - 1);
+    const last = this.room.pictures.length - 1;
+    const progress = last > 0 ? this.stage / last : 1;
     const blue = 0.36 * (1 - progress);
     const channel = (value: number) => {
       const { dimmest } = this.room;
@@ -229,7 +246,7 @@ export class RoomLife {
   private addSteam() {
     const { steam: cauldron } = this.room;
     if (!cauldron || this.stage < cauldron.from) return;
-    const [x, y] = place(cauldron.x, cauldron.y);
+    const [x, y] = this.place(cauldron.x, cauldron.y);
     const steam = this.scene.add.particles(x, y, LIGHT, {
       x: { min: -cauldron.halfWidth, max: cauldron.halfWidth },
       speedX: { min: -5, max: 5 },
@@ -245,7 +262,7 @@ export class RoomLife {
   }
 
   private addSparks({ halfWidth, height, tint, ...middle }: Sparks) {
-    const [x, y] = place(middle.x, middle.y);
+    const [x, y] = this.place(middle.x, middle.y);
     const sparks = this.scene.add.particles(x, y, LIGHT, {
       x: { min: -halfWidth, max: halfWidth },
       y: { min: -height / 2, max: height / 2 },
@@ -279,7 +296,7 @@ export class RoomLife {
 
   private addWater() {
     for (const fall of this.here(this.room.waterfalls)) {
-      const [x, y] = place(fall.x, fall.y);
+      const [x, y] = this.place(fall.x, fall.y);
       const speed = 62;
       const lifespan = (fall.height / speed) * 1000;
       const water = this.scene.add.particles(x, y, DROP, {
@@ -296,7 +313,7 @@ export class RoomLife {
       this.view.add(water);
     }
     for (const ripple of this.here(this.room.ripples)) {
-      const [x, y] = place(ripple.x, ripple.y);
+      const [x, y] = this.place(ripple.x, ripple.y);
       for (const delay of [0, 1300, 2600]) {
         const ring = this.scene.add.image(x, y, RING).setBlendMode(ADD);
         const scale = ripple.width / ring.width;
@@ -347,7 +364,7 @@ export class RoomLife {
     duration: number,
     onMove: (phase: number) => void,
   ) {
-    const [x, y] = place(area.x, area.y);
+    const [x, y] = this.place(area.x, area.y);
     const start = Phaser.Math.FloatBetween(0, Math.PI * 2);
     const tilt = Phaser.Math.FloatBetween(0, Math.PI * 2);
     const [across, up] = Phaser.Math.RND.pick([
@@ -411,7 +428,7 @@ export class RoomLife {
   private addCrystalSwirl() {
     const { crystalBall } = this.room;
     if (!crystalBall || this.stage < crystalBall.from) return;
-    const [x, y] = place(crystalBall.x, crystalBall.y);
+    const [x, y] = this.place(crystalBall.x, crystalBall.y);
     const size = crystalBall.radius * 2;
     const swirls = [
       { angle: 360, duration: 14000 },
@@ -436,12 +453,12 @@ export class RoomLife {
     this.view.add(sky);
     const frame = this.copyWindowFrame(key);
     if (!frame) return;
-    const [left, top] = place(area.x, area.y);
+    const [left, top] = this.place(area.x, area.y);
     const cover = this.scene.add.image(left, top, frame).setOrigin(0);
     cover.setDisplaySize(area.width, area.height);
     this.view.add(cover);
-    this.nowAndThen(6000, 18000, () => {
-      const [x, y] = place(
+    this.shootStar = () => {
+      const [x, y] = this.place(
         Phaser.Math.Between(...starsFrom.x),
         Phaser.Math.Between(...starsFrom.y),
       );
@@ -460,7 +477,8 @@ export class RoomLife {
       });
       this.tween({ targets: star, alpha: 1, duration: 600, yoyo: true });
       for (const lookUp of this.stargazers) lookUp();
-    });
+    };
+    this.nowAndThen(6000, 18000, () => this.shootStar());
   }
 
   /** Stars that light one by one, until they are joined by lines. */
@@ -473,7 +491,7 @@ export class RoomLife {
       const drawing = this.scene.add.graphics().setBlendMode(ADD);
       drawing.lineStyle(3, STARLIGHT);
       for (const [from, to] of lines) {
-        drawing.lineBetween(...place(...stars[from]), ...place(...stars[to]));
+        drawing.lineBetween(...this.place(...stars[from]), ...this.place(...stars[to]));
       }
       drawing.setAlpha(0.6);
       this.view.add(drawing);
@@ -494,7 +512,7 @@ export class RoomLife {
       const isNewest = index === lit.length - 1;
       const size = isNewest ? 0.95 : 0.7;
       const star = this.scene.add
-        .image(...place(...spot), BRIGHT_STAR)
+        .image(...this.place(...spot), BRIGHT_STAR)
         .setBlendMode(ADD)
         .setTint(STARLIGHT)
         .setScale(spot === lastStar ? 0.5 : size);
@@ -554,10 +572,10 @@ export class RoomLife {
     const behind = this.scene.add.container(0, 0);
     const front = this.scene.add.container(0, 0);
     const cover = this.scene.add
-      .image(...place(middle.x, middle.y), copy)
+      .image(...this.place(middle.x, middle.y), copy)
       .setDisplaySize(area.width, area.height);
     this.view.add([behind, cover, front]);
-    const [x, y] = place(orbit.x, orbit.y);
+    const [x, y] = this.place(orbit.x, orbit.y);
     const drawn = planets
       .filter(({ id }) => this.scene.textures.exists(id))
       .map(({ id, width }, index) => {
@@ -653,7 +671,7 @@ export class RoomLife {
   ) {
     const texture = this.scene.textures.get(key);
     const { width, height } = texture.getSourceImage();
-    const [left, top] = place(area.x, area.y);
+    const [left, top] = this.place(area.x, area.y);
     const strips = Array.from({ length: STRIPS }, (_, index) => {
       const start = Math.round((index * height) / STRIPS);
       const end = Math.round(((index + 1) * height) / STRIPS);
@@ -691,7 +709,7 @@ export class RoomLife {
   ) {
     const { textures } = this.scene;
     const picture = textures.get(key).getSourceImage() as HTMLImageElement;
-    const scale = picture.width / PICTURE.width;
+    const scale = picture.width / this.size.width;
     if (textures.exists(copy)) textures.remove(copy);
     const canvas = textures.createCanvas(
       copy,
@@ -707,7 +725,7 @@ export class RoomLife {
   }
 
   private addLight(x: number, y: number, width: number, height: number) {
-    const [left, top] = place(x, y);
+    const [left, top] = this.place(x, y);
     const light = this.scene.add
       .image(left, top, LIGHT)
       .setDisplaySize(width, height)
@@ -829,9 +847,9 @@ export class RoomLife {
       this.nowAndThen(shortest, longest, run);
     });
   }
-}
 
-/** From pixels on the room picture to a place in the view. */
-function place(x: number, y: number): [number, number] {
-  return [x - PICTURE.width / 2, y - PICTURE.height / 2];
+  /** From pixels on the room picture to a place in the view. */
+  private place(x: number, y: number): [number, number] {
+    return [x - this.size.width / 2, y - this.size.height / 2];
+  }
 }

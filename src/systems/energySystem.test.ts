@@ -4,12 +4,22 @@ import {
   REFILL_MS,
   addEnergy,
   fullEnergy,
+  fullIn,
   refillCountdown,
   refillEnergy,
   spendEnergy,
 } from "./energySystem";
 
 const NOW = 1_000_000_000;
+
+it("tells how long it takes until the energy is full", () => {
+  const minutes = (count: number) => NOW + count * 60_000;
+  expect(fullIn({ amount: 0, since: NOW }, NOW)).toBe("5 h");
+  expect(fullIn({ amount: 40, since: NOW }, minutes(55))).toBe("2 h 5 min");
+  expect(fullIn({ amount: 99, since: NOW }, minutes(2))).toBe("1 min");
+  expect(fullIn({ amount: 100, since: NOW }, NOW)).toBeNull();
+  expect(fullIn({ amount: 250, since: NOW }, NOW)).toBeNull();
+});
 
 describe("refillEnergy", () => {
   it("gives one energy every three minutes and keeps the time left over", () => {
