@@ -4,18 +4,23 @@ import {
   LANTERN,
   cats,
   places,
+  shopkeeper,
   type Place,
   type PlaceId,
 } from "../data/courtyard";
 import type { Artwork } from "../services/artwork";
-import { courtyardPlaces, restoredRooms } from "../systems/courtyardSystem";
+import {
+  courtyardPlaces,
+  isShopkeeperHome,
+  restoredRooms,
+} from "../systems/courtyardSystem";
 import { isGiftReady } from "../systems/giftSystem";
 import { isRequestOpen } from "../systems/requestSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createBadge } from "./buttons";
 import { RoomLife } from "./RoomLife";
 
-const DOOR = { x: 360, y: 740, width: 170, height: 310, label: 876 };
+const DOOR = { x: 360, y: 740, width: 170, height: 310, label: 876, besideShopkeeper: 312 };
 /** The foot of the lantern that comes with the first restored room. */
 const LAMP = { x: 262, y: 1190, height: 88 };
 /** How far below its foot the name of a place is written. */
@@ -27,6 +32,11 @@ const DEPTH = 2000;
 /** How long it takes to walk through the door, in ms. */
 const WALK = 480;
 const BUBBLE_TIME = 2600;
+/** Longer lines are written on two lines, and stay for longer. */
+const BUBBLE_WIDTH = 400;
+/** How long the book takes to close, and the first steps home, in ms. */
+const MONS_WELCOME = "Prrr… you took your time.";
+const HOMECOMING = { light: 1100, steps: 2600, words: 5200 };
 
 interface Options {
   /** Called when the player goes in to the merge board. */
@@ -49,13 +59,16 @@ export class CourtyardView {
   private screen: Phaser.GameObjects.Container;
   private drawing: Phaser.GameObjects.Image;
   private ground: Phaser.GameObjects.Container;
+  private doorSign: Phaser.GameObjects.Container;
   private stands = new Map<PlaceId, Stand>();
   private life: RoomLife | null = null;
   private lamp: Phaser.GameObjects.Image | null = null;
   /** The number of restored rooms that the courtyard is drawn for. */
   private stage = -1;
   private bubble: Phaser.GameObjects.Container | null = null;
-  private spoken = { mons: 0, odin: 0 };
+  private spoken = { mons: 0, odin: 0, shopkeeper: 0 };
+  /** The last shopkeeper, once home. */
+  private keeper: Phaser.GameObjects.Container | null = null;
   private giftIsReady = false;
   private badge: Phaser.GameObjects.Container | null = null;
   private energyLabel: Phaser.GameObjects.Text | null = null;
@@ -97,7 +110,8 @@ export class CourtyardView {
       .setDepth(DEPTH)
       .setVisible(false);
     this.addTapArea(DOOR, () => this.enter());
-    this.screen.add(this.createLabel(DOOR.x, DOOR.label, "Open the bookshop"));
+    this.doorSign = this.createLabel(DOOR.x, DOOR.label, "Open the bookshop");
+    this.screen.add(this.doorSign);
     for (const cat of cats) {
       this.addTapArea(cat, () => this.speak(cat));
     }
@@ -125,9 +139,114 @@ export class CourtyardView {
       this.addStand(place, this.hasLooked);
     }
     this.hasLooked = true;
+    if (isShopkeeperHome(state)) this.addShopkeeper();
     this.energyLabel?.setText(`Energy  ${state.energy.amount}`);
     this.refreshGift();
     this.badge?.setVisible(isRequestOpen(state));
+  }
+
+  /** The book closes softly, and the last shopkeeper steps out of the door. */
+  comeHome(state: GameState) {
+    const { scene } = this;
+    if (this.isStill.matches) {
+      this.open(state);
+      this.welcome();
+      return;
+    }
+    const light = scene.add
+      .rectangle(360, 640, 720, 1280, 0xfff3d6)
+      .setInteractive()
+      .setDepth(DEPTH + 1)
+      .setAlpha(0);
+    scene.tweens.add({
+      targets: light,
+      alpha: 1,
+      duration: HOMECOMING.light,
+      ease: "Sine.easeIn",
+      onComplete: () => {
+        this.open(state);
+        this.stepOut();
+        scene.tweens.add({
+          targets: light,
+          alpha: 0,
+          duration: HOMECOMING.light,
+          onComplete: () => light.destroy(),
+        });
+      },
+    });
+  }
+
+  private stepOut() {
+    const { keeper, scene } = this;
+    if (!keeper) return;
+    const { from, x, y } = shopkeeper;
+    keeper.setPosition(from.x, from.y).setScale(0.82).setAlpha(0);
+    scene.tweens.add({
+      targets: keeper,
+      alpha: 1,
+      delay: HOMECOMING.light,
+      duration: 900,
+    });
+    scene.tweens.add({
+      targets: keeper,
+      x,
+      y,
+      scale: 1,
+      delay: HOMECOMING.light + 500,
+      duration: HOMECOMING.steps,
+      ease: "Sine.easeInOut",
+      onComplete: () => this.welcome(),
+    });
+  }
+
+  /** The first words at home. The player could have gone inside already. */
+  private welcome() {
+    if (!this.isOpen || this.isLeaving) return;
+    this.spoken.shopkeeper = 0;
+    this.speakShopkeeper(HOMECOMING.words);
+    const mons = cats.find(({ id }) => id === "mons");
+    this.scene.time.delayedCall(HOMECOMING.words + 900, () => {
+      // Only when nobody has said anything else in the meantime.
+      if (!mons || !this.isOpen || this.isLeaving || this.bubble) return;
+      this.say(MONS_WELCOME, mons.x, mons.y - mons.height / 2);
+    });
+  }
+
+  private addShopkeeper() {
+    if (this.keeper) return;
+    const { artwork, scene } = this;
+    const { picture, x, y, height } = shopkeeper;
+    const image = scene.add.image(0, 0, "__DEFAULT").setOrigin(0.5, 1);
+    image.setVisible(false);
+    const keeper = scene.add.container(x, y, [
+      this.createShadow(0, 0, 90),
+      image,
+    ]);
+    this.keeper = keeper;
+    // Behind everything that stands closer.
+    this.ground.addAt(keeper, 0);
+    this.doorSign.setX(DOOR.besideShopkeeper);
+    const middle = { x, y: y - height / 2 + 10, width: 116, height: height + 20 };
+    this.addTapArea(middle, () => this.speakShopkeeper());
+    void artwork.ready([picture]).then(() => {
+      if (!scene.textures.exists(picture)) return;
+      image.setTexture(picture).setVisible(true).setScale(height / image.height);
+      if (this.isStill.matches) return;
+      // Breathes, like the cats.
+      scene.tweens.add({
+        targets: image,
+        scaleY: image.scaleY * 1.012,
+        duration: 2100,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+    });
+  }
+
+  private speakShopkeeper(time?: number) {
+    const { id, says, x, y, height } = shopkeeper;
+    this.say(this.nextLine(id, says), x, y - height, time);
   }
 
   private bringToLife(stage: number) {
@@ -255,20 +374,37 @@ export class CourtyardView {
 
   /** Each tap gives the next thing that the cat likes to say. */
   private speak(cat: (typeof cats)[number]) {
-    const line = cat.says[this.spoken[cat.id]++ % cat.says.length];
-    this.hush();
     if (cat.id === "odin") this.life?.shootStar();
+    const top = cat.y - cat.height / 2;
+    this.say(this.nextLine(cat.id, cat.says), cat.x, top);
+  }
+
+  private nextLine(id: keyof typeof this.spoken, says: readonly string[]) {
+    return says[this.spoken[id]++ % says.length];
+  }
+
+  /** Words in a bubble, with its point just above this place. */
+  private say(line: string, x: number, top: number, time = 0) {
+    this.hush();
     const { scene } = this;
     const words = scene.add
-      .text(0, 0, line, { fontFamily: FONT, fontSize: 25, color: "#3b2145" })
+      .text(0, 0, line, {
+        fontFamily: FONT,
+        fontSize: 25,
+        color: "#3b2145",
+        align: "center",
+        wordWrap: { width: BUBBLE_WIDTH },
+      })
       .setOrigin(0.5);
     const width = words.width + 44;
+    const half = words.height / 2 + 12;
     const paper = scene.add.graphics().fillStyle(0xfffaef);
-    paper.fillRoundedRect(-width / 2, -27, width, 54, 24);
-    paper.fillTriangle(-12, 24, 12, 24, 0, 42);
-    paper.lineStyle(2, GOLD).strokeRoundedRect(-width / 2, -27, width, 54, 24);
-    const y = cat.y - cat.height / 2 - 46;
-    const bubble = scene.add.container(cat.x, y, [paper, words]);
+    paper.fillRoundedRect(-width / 2, -half, width, half * 2, 24);
+    paper.fillTriangle(-12, half - 3, 12, half - 3, 0, half + 15);
+    paper.lineStyle(2, GOLD);
+    paper.strokeRoundedRect(-width / 2, -half, width, half * 2, 24);
+    const y = top - half - 19;
+    const bubble = scene.add.container(x, y, [paper, words]);
     this.bubble = bubble;
     this.screen.add(bubble);
     bubble.setScale(0.6);
@@ -281,7 +417,7 @@ export class CourtyardView {
     scene.tweens.add({
       targets: bubble,
       alpha: 0,
-      delay: BUBBLE_TIME,
+      delay: Math.max(time, BUBBLE_TIME, line.length * 75),
       duration: 400,
       onComplete: () => {
         if (this.bubble === bubble) this.hush();

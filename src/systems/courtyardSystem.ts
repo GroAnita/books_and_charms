@@ -12,6 +12,13 @@ export function restoredRooms({
   return rooms.filter((project) => isProjectDone({ project, completedQuests }));
 }
 
+/** True once the last shopkeeper has come home. */
+export function isShopkeeperHome(
+  state: Pick<GameState, "completedQuests">,
+): boolean {
+  return restoredRooms(state).includes("story");
+}
+
 /**
  * What stands in the courtyard. A new player only finds the door and the cats,
  * and the rest arrives one by one. Nothing ever leaves again, although a new

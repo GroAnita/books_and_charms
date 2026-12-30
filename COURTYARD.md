@@ -35,13 +35,14 @@ Every restored room leaves something here:
 | Midnight Conservatory | Moonwings around the wisteria |
 | Celestial Observatory | A sleepy cloud |
 | Forbidden Archives | A flying book |
+| The Unfinished Story | Juniper Page, who stands by the door and says a few words when tapped |
 
 Places, names and what the cats say are in `src/data/courtyard.ts`. What arrives when is in
 `src/systems/courtyardSystem.ts`, and the screen is `src/scenes/CourtyardView.ts`. Everything
 that moves uses `src/scenes/RoomLife.ts`, like the rooms.
 
 To see it at any point in the story, open http://localhost:5173/?courtyard=3 with the number of
-restored rooms, from 0 to 7.
+restored rooms, from 0 to 8.
 
 ## Later
 
@@ -63,5 +64,5 @@ more ready, and nothing in the game takes payments yet. The stall’s popup in
 
 ## Drawings
 
-All nine are in the game, with the originals in `art/courtyard`. The background is 1024 x 1536
+All ten are in the game, with the originals in `art/courtyard`. The background is 1024 x 1536
 px. A phone shows the middle 864 px of it, so keep anything important away from the sides.

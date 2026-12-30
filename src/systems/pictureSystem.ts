@@ -3,13 +3,18 @@ import {
   LANTERN,
   courtyardLife,
   places,
+  shopkeeper,
 } from "../data/courtyard";
 import { getItem, items } from "../data/items";
 import { livingRooms, type LivingRoom } from "../data/livingRooms";
 import { projects, quests, rooms, type Quest } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { chainOf } from "./chainSystem";
-import { courtyardPlaces, restoredRooms } from "./courtyardSystem";
+import {
+  courtyardPlaces,
+  isShopkeeperHome,
+  restoredRooms,
+} from "./courtyardSystem";
 import { GIFTS } from "./giftSystem";
 import {
   currentQuest,
@@ -39,6 +44,7 @@ const files = new Map<string, string>([
     "courtyard-odin",
     "courtyard-mons-asleep",
     ...places.map(({ picture }) => picture),
+    shopkeeper.picture,
   ]),
 ]);
 
@@ -67,17 +73,25 @@ function livingPictures(picture: string): string[] {
 function lifeAt(room: LivingRoom, stage: number): string[] {
   const isHere = ({ from, until = Infinity }: { from: number; until?: number }) =>
     stage >= from && stage < until;
-  const { guests, plants = [], moonwings = [], books = [], orbit, opening } = room;
+  const { guests, plants = [], moonwings = [], books = [], hanging = [] } = room;
+  const { orbit, opening, writing } = room;
   return [
     ...guests
       .filter(isHere)
       .flatMap(({ id, blinks }) => (blinks ? [id, `${id}-blink`] : [id])),
     ...plants.filter(isHere).map(({ id }) => id),
     ...(moonwings.some(isHere) ? [MOONWING] : []),
-    ...unique(books.filter(isHere).map(({ id }) => id)),
+    ...unique([...books, ...hanging].filter(isHere).map(({ id }) => id)),
+    ...(writing ? [writing.id] : []),
     ...(opening && isHere(opening) ? [opening.id] : []),
     ...(orbit && isHere(orbit) ? orbit.planets.map(({ id }) => id) : []),
   ];
+}
+
+/** Where the colour runs out from in a new room picture, if it does. */
+export function spreadsFrom(picture: string): [number, number] | null {
+  const room = livingRooms.find(({ pictures }) => pictures.includes(picture));
+  return room?.spreadsFrom?.[room.pictures.indexOf(picture) - 1] ?? null;
 }
 
 /** A room picture and everything on top of it. */
@@ -120,6 +134,7 @@ export function courtyardPictures(state: GameState): string[] {
     LANTERN,
     ...lifeAt(courtyardLife, restoredRooms(state).length),
     ...places.filter(({ id }) => found.includes(id)).map((place) => place.picture),
+    ...(isShopkeeperHome(state) ? [shopkeeper.picture] : []),
   ];
 }
 

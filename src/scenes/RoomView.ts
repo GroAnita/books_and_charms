@@ -1,20 +1,24 @@
 import * as Phaser from "phaser";
-import { characters } from "../data/characters";
-import { projects, type Quest } from "../data/quests";
+import { characters, firstMeeting } from "../data/characters";
+import { projects, writeEnding, type Quest } from "../data/quests";
+import { PICTURE } from "../data/livingRooms";
 import type { Artwork } from "../services/artwork";
 import {
   currentRoomPicture,
   picturesUpTo,
   revealPictures,
   roomPictures,
+  spreadsFrom,
 } from "../systems/pictureSystem";
 import {
   cluesFound,
   currentQuest,
   currentTasks,
+  isMeetingDue,
   isProjectDone,
   isShelfFull,
   newAcquaintance,
+  pagesFound,
 } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
@@ -38,13 +42,20 @@ const DEPTH = 1000;
 const REVEAL_DELAY = 500;
 /** How long the new drawing is shown before the thank-you, in ms. */
 const THANKS_DELAY = 700;
+/** How long the light from the open book takes to come, and to go, in ms. */
+const LIGHT = { in: 900, out: 2200 };
+/** How long the colour takes to run out over the paper, in ms. */
+const SPREAD = 3000;
+const SPREADING = "spreading-colour";
 
 /** What one of the characters says on the room screen. */
 interface Speech {
   quest: Quest;
   mood: "" | "-thanks";
-  heading: string;
+  heading?: string;
   words: string;
+  /** Nobody has said who they are yet. */
+  isStranger?: boolean;
   gift?: string;
   answer: string;
   onAnswer: () => void;
@@ -57,6 +68,12 @@ interface Options {
   onLeaveRoom: () => void;
   /** Called when the player wants to read the clues again. */
   onShowClues: () => void;
+  /** Called when the player wants to read the pages about them again. */
+  onShowPages: () => void;
+  /** Called when the first meeting with the last shopkeeper is over. */
+  onMet: () => void;
+  /** Called when the last page is read, and it is time to go home. */
+  onStoryEnd: () => void;
 }
 
 /** A screen of its own for what the player is restoring. */
@@ -74,10 +91,12 @@ export class RoomView {
   private celebrating: Quest | null = null;
   /** True while the asker is saying thank you for that stage. */
   private thanking = false;
-  /** The stage whose clue was just found. */
-  private clue: Quest | null = null;
+  /** The stage whose clue or page was just found. */
+  private found: Quest | null = null;
   /** The stage whose asker is introducing themselves. */
   private meeting: Quest | null = null;
+  /** What the last shopkeeper is saying at the first meeting. */
+  private line: number | null = null;
   /** Everything that moves in the drawing. Only there while the room is open. */
   private life: RoomLife | null = null;
 
@@ -142,8 +161,12 @@ export class RoomView {
       this.addThanks(this.celebrating);
       return;
     }
-    if (this.clue) {
-      this.addClue(this.clue);
+    if (this.found) {
+      this.addFound(this.found);
+      return;
+    }
+    if (this.line !== null) {
+      this.addFirstMeeting(this.line);
       return;
     }
     if (this.meeting) {
@@ -174,9 +197,14 @@ export class RoomView {
       yoyo: true,
       repeat: 4,
       onComplete: () => {
-        this.swapDrawing(quest.after);
+        const from = spreadsFrom(quest.after);
+        const spreads =
+          from && !isStill() && this.scene.textures.exists(quest.after);
+        if (spreads) this.spreadColour(quest.after, from);
+        else this.swapDrawing(quest.after);
         this.sparkle();
-        this.scene.time.delayedCall(THANKS_DELAY, () => this.sayThanks());
+        const wait = THANKS_DELAY + (spreads ? SPREAD : 0);
+        this.scene.time.delayedCall(wait, () => this.sayThanks());
       },
     });
   }
@@ -188,6 +216,59 @@ export class RoomView {
     this.refresh(state);
   }
 
+  /**
+   * The open book fills the screen with light, and the last shopkeeper looks
+   * up from a page. Only happens once.
+   */
+  meetShopkeeper() {
+    if (!isMeetingDue(this.state) || this.line !== null) return;
+    this.line = 0;
+    if (!this.screen.visible) this.open();
+    if (isStill()) {
+      this.refresh(this.state);
+      return;
+    }
+    // Also keeps the buttons behind it from being pressed.
+    const light = this.scene.add
+      .rectangle(360, 640, 720, 1280, 0xfff3d6)
+      .setInteractive()
+      .setDepth(DEPTH + 2)
+      .setAlpha(0);
+    this.scene.tweens.chain({
+      targets: light,
+      tweens: [
+        {
+          alpha: 1,
+          duration: LIGHT.in,
+          ease: "Sine.easeIn",
+          onComplete: () => this.refresh(this.state),
+        },
+        { alpha: 0, duration: LIGHT.out, ease: "Sine.easeInOut" },
+      ],
+      onComplete: () => light.destroy(),
+    });
+  }
+
+  private addFirstMeeting(line: number) {
+    const { says, answer } = firstMeeting[line];
+    this.addSpeech({
+      quest: currentQuest(this.state),
+      mood: "",
+      words: says,
+      isStranger: line === 0,
+      answer,
+      onAnswer: () => {
+        if (line < firstMeeting.length - 1) {
+          this.line = line + 1;
+          this.refresh(this.state);
+        } else {
+          this.line = null;
+          this.options.onMet();
+        }
+      },
+    });
+  }
+
   private sayThanks() {
     this.thanking = true;
     this.refresh(this.state);
@@ -196,7 +277,8 @@ export class RoomView {
   }
 
   private finishReveal() {
-    this.clue = this.celebrating?.clue ? this.celebrating : null;
+    const { clue, page } = this.celebrating ?? {};
+    this.found = clue || page ? this.celebrating : null;
     this.celebrating = null;
     this.thanking = false;
     this.meeting = newAcquaintance(this.state);
@@ -233,8 +315,9 @@ export class RoomView {
     });
   }
 
-  /** A note about the mystery, which can be read again later. */
-  private addClue({ clue = "", cluePicture = "" }: Quest) {
+  /** A clue or a page of the player's story, which can be read again later. */
+  private addFound(quest: Quest) {
+    const { page, clue = "", cluePicture = "" } = quest;
     const { x, y, width, height } = THANKS;
     const paper = this.scene.add.graphics();
     paper.fillStyle(0xf6e6bd).fillRoundedRect(x, y, width, height, 20);
@@ -249,8 +332,9 @@ export class RoomView {
     const middle = drawn ? x + 502 : 360;
     const room = drawn ? 300 : width - 110;
     const size = drawn ? 34 : 38;
-    const heading = this.text(middle, y + 84, "You found a clue!", size, "#4b2a5c");
-    const words = this.text(middle, y + 232, clue, drawn ? 29 : 32, "#3b2145")
+    const title = page ? "A new page" : "You found a clue!";
+    const heading = this.text(middle, y + 84, title, size, "#4b2a5c");
+    const words = this.text(middle, y + 232, page ?? clue, drawn ? 29 : 32, "#3b2145")
       .setAlign("center")
       .setFontStyle("italic")
       .setLineSpacing(8)
@@ -263,8 +347,9 @@ export class RoomView {
       fontSize: 28,
       label: "Keep it",
       onPress: () => {
-        this.clue = null;
+        this.found = null;
         this.refresh(this.state);
+        if (quest === writeEnding) this.options.onStoryEnd();
       },
     };
     this.details.add([
@@ -306,24 +391,26 @@ export class RoomView {
       BUBBLE.x - 24,
       tail + 8,
     );
-    const heading = this.text(
-      middle,
-      BUBBLE.y + 44,
-      speech.heading,
-      34,
-      "#8c3447",
-    );
-    const words = this.text(middle, BUBBLE.y + 122, speech.words, 28, "#083c39")
+    const wordsY = BUBBLE.y + (speech.heading ? 122 : BUBBLE.height / 2);
+    const words = this.text(middle, wordsY, speech.words, 28, "#083c39")
       .setAlign("center")
       .setWordWrapWidth(BUBBLE.width - 36);
-    this.details.add([paper, face, border, heading, words]);
+    this.details.add([paper, face, border, words]);
+    if (speech.heading) {
+      // Four lines have to stay clear of the heading and the gift.
+      if (words.height > 110) words.setFontSize(24);
+      const { heading } = speech;
+      this.details.add(
+        this.text(middle, BUBBLE.y + 44, heading, 34, "#8c3447"),
+      );
+    }
     if (speech.gift) {
       this.details.add(
         this.text(middle, BUBBLE.y + 200, speech.gift, 26, "#4b2a5c"),
       );
     }
     const character = characters[quest.asker];
-    if (character) {
+    if (character && !speech.isStranger) {
       const name = this.text(NAME.x, NAME.y, character.name, 27, "#ffe08a");
       const role = this.text(NAME.x, NAME.y, character.role, 22);
       for (const line of [name, role]) {
@@ -394,7 +481,7 @@ export class RoomView {
   }
 
   private addButtons(done: boolean) {
-    const { onShelfFull, onLeaveRoom, onShowClues } = this.options;
+    const { onShelfFull, onLeaveRoom, onShowClues, onShowPages } = this.options;
     const buttons = [
       {
         label: "Back to the board",
@@ -402,7 +489,13 @@ export class RoomView {
         onPress: () => this.close(),
       },
     ];
-    if (cluesFound(this.state).length > 0) {
+    if (this.state.project === "story" && pagesFound(this.state).length > 0) {
+      buttons.unshift({
+        label: "Pages",
+        colour: 0x7a4a1c,
+        onPress: onShowPages,
+      });
+    } else if (cluesFound(this.state).length > 0) {
       buttons.unshift({
         label: "Clues",
         colour: 0x7a4a1c,
@@ -427,6 +520,73 @@ export class RoomView {
         ...options,
       });
       this.details.add(button.parts);
+    });
+  }
+
+  /**
+   * Lets the colour of the new drawing run out from one place, like ink in
+   * wet paper, until it covers the old one.
+   */
+  private spreadColour(key: string, from: [number, number]) {
+    const old = this.drawing;
+    old.setAngle(0);
+    this.drawing = this.createDrawing(key).setAlpha(0);
+    const { displayWidth: width, displayHeight: height } = old;
+    const paper = this.scene.textures.createCanvas(SPREADING, width, height);
+    const picture = this.scene.textures.get(key).getSourceImage();
+    const stain = this.scene.add.image(old.x, old.y, SPREADING);
+    const place = this.screen.getIndex(old) + 1;
+    this.screen.addAt(this.drawing, place).addAt(stain, place);
+    this.bringToLife(SPREAD);
+    const x = (from[0] / PICTURE.width) * width;
+    const y = (from[1] / PICTURE.height) * height;
+    // Uneven, so the edge looks like water and not like a circle.
+    const drops = Array.from({ length: 9 }, (_, index) => ({
+      angle: (index / 9) * Math.PI * 2,
+      reach: Phaser.Math.FloatBetween(0.25, 0.42),
+      size: Phaser.Math.FloatBetween(0.6, 0.85),
+    }));
+    const ink = { share: 0 };
+    const draw = () => {
+      if (!paper) return;
+      const { context } = paper;
+      context.globalCompositeOperation = "source-over";
+      context.clearRect(0, 0, width, height);
+      const radius = ink.share * width * 1.5;
+      for (const { angle, reach, size } of drops) {
+        const dropX = x + Math.cos(angle) * radius * reach;
+        const dropY = y + Math.sin(angle) * radius * reach;
+        const edge = Math.max(1, radius * size);
+        const soft = context.createRadialGradient(
+          dropX,
+          dropY,
+          edge * 0.72,
+          dropX,
+          dropY,
+          edge,
+        );
+        soft.addColorStop(0, "rgba(0,0,0,1)");
+        soft.addColorStop(1, "rgba(0,0,0,0)");
+        context.fillStyle = soft;
+        context.fillRect(0, 0, width, height);
+      }
+      context.globalCompositeOperation = "source-in";
+      context.drawImage(picture as CanvasImageSource, 0, 0, width, height);
+      paper.refresh();
+    };
+    draw();
+    this.scene.tweens.add({
+      targets: ink,
+      share: 1,
+      duration: SPREAD,
+      ease: "Sine.easeIn",
+      onUpdate: draw,
+      onComplete: () => {
+        this.drawing.setAlpha(1);
+        stain.destroy();
+        old.destroy();
+        this.scene.textures.remove(SPREADING);
+      },
     });
   }
 
@@ -549,4 +709,9 @@ export class RoomView {
       .text(x, y, value, { fontFamily: FONT, fontSize, color })
       .setOrigin(0.5);
   }
+}
+
+/** True for players who ask their device for less motion. */
+function isStill() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

@@ -6,6 +6,7 @@ import {
   type FlyingBook,
   type Glow,
   type Guest,
+  type Hanging,
   type LivingRoom,
   type Sparks,
   type Area,
@@ -26,6 +27,8 @@ const STRIPS = 26;
 /** How far a curtain billows, in pixels on the room picture. */
 const CURTAIN_SWAY = 9;
 const PLANT_SWAY = 7;
+/** The threads that paper clouds and stars hang from. */
+const THREAD = 0xb99a6a;
 /** How long the locked book stays closed, and how long it takes to open, in ms. */
 const OPENING = { wait: 1600, time: 2600 };
 const ADD = Phaser.BlendModes.ADD;
@@ -96,8 +99,10 @@ export class RoomLife {
       this.addCrystalSwirl();
       this.addWater();
     }
+    for (const thing of this.here(room.hanging)) this.addHanging(thing, isStill);
     this.addPlants(isStill);
     if (!isStill) {
+      this.addWriting();
       this.addOpening();
       this.addCurl();
       for (const { x, y } of this.here(room.snores)) {
@@ -130,7 +135,7 @@ export class RoomLife {
 
   private addGuest(guest: Guest, isStill: boolean) {
     const { id, width, blinks, hops, asleep, floats, stargazes } = guest;
-    const { flip = false } = guest;
+    const { flip = false, rocks, sits } = guest;
     if (!this.scene.textures.exists(id)) return;
     const [x, y] = this.place(guest.x, guest.y);
     const body = this.scene.add.image(x, y, id).setOrigin(0.5, 1);
@@ -138,9 +143,20 @@ export class RoomLife {
     body.setScale(scale).setFlipX(flip).setTint(this.roomLight());
     this.view.add(body);
     if (isStill) return;
+    if (rocks) {
+      this.tween({
+        targets: body,
+        angle: { from: -1.1, to: 1.1 },
+        duration: 3200,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+      return;
+    }
     this.tween({
       targets: body,
-      ...(floats ? { y: y - 12 } : { scaleY: scale * 1.03 }),
+      ...(floats ? { y: y - 12 } : { scaleY: scale * (sits ? 1.012 : 1.03) }),
       duration: asleep || floats ? 2800 : Phaser.Math.Between(1900, 2600),
       yoyo: true,
       repeat: -1,
@@ -171,6 +187,7 @@ export class RoomLife {
       );
       return;
     }
+    if (sits) return;
     this.nowAndThen(7000, 16000, () => {
       if (hops) {
         this.tween({
@@ -221,6 +238,7 @@ export class RoomLife {
 
   /** The room is darker and bluer in the first stages, so its guests are too. */
   private roomLight() {
+    if (this.room.isPaper) return 0xffffff;
     const last = this.room.pictures.length - 1;
     const progress = last > 0 ? this.stage / last : 1;
     const blue = 0.36 * (1 - progress);
@@ -421,6 +439,77 @@ export class RoomLife {
           repeat: -1,
           ease: "Sine.easeInOut",
         }),
+    });
+  }
+
+  /** Paper on a thread, which drifts like a cloud or turns like a star. */
+  private addHanging(thing: Hanging, isStill: boolean) {
+    const { id, width, drifts } = thing;
+    if (!this.scene.textures.exists(id)) return;
+    const [x, y] = this.place(thing.x, thing.y);
+    const [, top] = this.place(thing.x, 0);
+    const paper = this.scene.add.image(0, y - top, id);
+    const scale = width / paper.width;
+    paper.setScale(scale);
+    const thread = this.scene.add.graphics().lineStyle(2, THREAD, 0.55);
+    thread.lineBetween(0, 0, 0, y - top - paper.displayHeight * 0.4);
+    // Hangs from the top of the picture, so it swings from there.
+    const hung = this.scene.add.container(x, top, [thread, paper]);
+    this.view.add(hung);
+    if (isStill) return;
+    const sway = {
+      targets: hung,
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    };
+    if (drifts) {
+      const duration = Phaser.Math.Between(9000, 13000);
+      this.tween({ ...sway, x: { from: x - 16, to: x + 16 }, duration });
+      return;
+    }
+    const duration = Phaser.Math.Between(3400, 4800);
+    this.tween({ ...sway, angle: { from: -2, to: 2 }, duration });
+    this.tween({
+      targets: paper,
+      scaleX: { from: scale, to: scale * 0.6 },
+      duration: duration * 1.3,
+      delay: Phaser.Math.Between(0, 3000),
+      yoyo: true,
+      repeat: -1,
+      ease: "Sine.easeInOut",
+    });
+  }
+
+  /** Writes a few faint words on the empty paper, and lets them fade. */
+  private addWriting() {
+    const { writing } = this.room;
+    if (!writing || !this.scene.textures.exists(writing.id)) return;
+    const { id, places, width, eveningFrom } = writing;
+    const colour = this.stage >= eveningFrom ? 0xffe2a0 : 0x8a5a3a;
+    let turn = Phaser.Math.Between(0, places.length - 1);
+    this.nowAndThen(5200, 8200, () => {
+      const [x, y] = this.place(...places[turn++ % places.length]);
+      const words = this.scene.add.image(x, y, id).setTint(colour).setAlpha(0.6);
+      words.setScale(width / words.width).setAngle(-3).setCrop(0, 0, 0, 0);
+      this.view.addAt(words, 0);
+      const pen = { share: 0 };
+      this.tween({
+        targets: pen,
+        share: 1,
+        duration: 2800,
+        ease: "Sine.easeInOut",
+        onUpdate: () => {
+          words.setCrop(0, 0, words.width * pen.share, words.height);
+        },
+      });
+      this.tween({
+        targets: words,
+        alpha: 0,
+        delay: 3900,
+        duration: 2200,
+        onComplete: () => words.destroy(),
+      });
     });
   }
 

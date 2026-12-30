@@ -46,6 +46,12 @@ export class Parchment {
     this.dialog.close();
   }
 
+  /** Waits until the player has closed the popup, if there is one. */
+  whenClosed(action: () => void) {
+    if (!this.dialog.open) action();
+    else this.dialog.addEventListener("close", action, { once: true });
+  }
+
   /** True while the popup is open and still shows this element. */
   isShowing(node: Node): boolean {
     return this.dialog.open && this.dialog.contains(node);

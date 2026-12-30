@@ -9,4 +9,5 @@ export const roomNames: Record<ProjectId, string> = {
   conservatory: "The Midnight Conservatory",
   observatory: "The Celestial Observatory",
   archives: "The Forbidden Archives",
+  story: "The Unfinished Story",
 };

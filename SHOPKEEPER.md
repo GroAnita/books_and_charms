@@ -3,9 +3,13 @@
 The eighth room, after the Forbidden Archives. The locked book is open, and someone inside just
 turned a page. Now the player steps in, and finally meets the last shopkeeper.
 
-This is a plan. Nothing here is built or drawn yet.
+The room is drawn and can be played from the first meeting to the walk home. To try it, open
+http://localhost:5173/?story, or ?story=5 for the fifth stage. What moves is in
+`src/data/storyLife.ts`. Two things in this plan are not in the game: the scenes do not fold up
+from the page, as the colour that spreads does that job, and Mons stays on his cushion when the
+shopkeeper comes home, as there is no drawing of him walking. He says a few words instead.
 
-## The secret
+## The secrets
 
 **The book is about the player.** It has listened all along, and has written down everything the
 player has done since the first broken shelf. The shopkeeper borrowed it from the star

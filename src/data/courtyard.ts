@@ -83,6 +83,26 @@ export const cats = [
   },
 ] as const;
 
+/** Comes home when the unfinished story has an ending, and stays by the door. */
+export const shopkeeper = {
+  id: "shopkeeper" as const,
+  /** Named after a file in public/assets/courtyard/. */
+  picture: "courtyard-shopkeeper",
+  /** The middle of the feet, and how tall, on the 720 x 1280 screen. */
+  x: 480,
+  y: 962,
+  height: 212,
+  /** The doorstep, where the first steps home begin. */
+  from: { x: 372, y: 872 },
+  says: [
+    "You kept it so beautifully. It is as much yours as mine now.",
+    "The kettle is on. It usually is.",
+    "Every book is a door, you know.",
+    "I read slowly. The books last longer that way.",
+    "Mons says I was gone for five minutes. How kind.",
+  ],
+};
+
 /**
  * What moves in the courtyard, placed on its 1024 x 1536 drawing. `from` is the
  * number of restored rooms, as each room leaves something here.

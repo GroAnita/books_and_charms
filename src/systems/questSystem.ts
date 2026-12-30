@@ -55,6 +55,21 @@ export function cluesFound({
   return quests.filter(({ id, clue }) => clue && completedQuests.includes(id));
 }
 
+/** The stages whose pages of the player's own story were found so far. */
+export function pagesFound({
+  completedQuests,
+}: Pick<GameState, "completedQuests">): Quest[] {
+  return quests.filter(({ id, page }) => page && completedQuests.includes(id));
+}
+
+/** True when the last shopkeeper looks up from the book for the first time. */
+export function isMeetingDue({
+  project,
+  metShopkeeper,
+}: Pick<GameState, "project" | "metShopkeeper">): boolean {
+  return project === "story" && !metShopkeeper;
+}
+
 /** True when it is time for a reading challenge. */
 export function isShelfFull(state: Progress): boolean {
   return state.project === "shelf" && isProjectDone(state);

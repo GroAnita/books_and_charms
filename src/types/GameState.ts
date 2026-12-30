@@ -27,4 +27,6 @@ export interface GameState {
   lastGiftDay: string | null;
   /** What Mons asked for last, or null before the first time. */
   request: DailyRequest | null;
+  /** True once the player has met the last shopkeeper. */
+  metShopkeeper: boolean;
 }
