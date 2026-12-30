@@ -58,6 +58,7 @@ export function newGame(
     lastGiftDay: null,
     request: null,
     metShopkeeper: false,
+    generators: {},
   };
 }
 

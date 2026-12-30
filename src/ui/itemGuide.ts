@@ -9,6 +9,8 @@ interface Options {
   board: Board;
   /** Points out the piece in this cell once the popup is closed. */
   onShowCell: (cell: number) => void;
+  /** Opens the card with the size of a generator. */
+  onShowGenerator: (generatorId: string) => void;
 }
 
 /** Shows how to make an item: its whole chain, and what to tap for it. */
@@ -70,7 +72,12 @@ function createSource(itemId: string, options: Options) {
     options.parchment.close();
     options.onShowCell(cell);
   });
-  return element("div", {}, box, showMe);
+  const grow = button(
+    `About the ${source.name[0].toLowerCase()}${source.name.slice(1)}`,
+    () => options.onShowGenerator(source.id),
+    "quiet",
+  );
+  return element("div", {}, box, showMe, grow);
 }
 
 /** The drawing, or the item's name until there is one. */

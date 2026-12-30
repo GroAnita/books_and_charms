@@ -25,7 +25,8 @@ game is safe: take `?garden` away to go back to it. `?yard` does the same for th
 dragon yard, with plenty of energy, and `?yard=5` starts at its fifth stage.
 `?academy`, `?conservatory`, `?observatory`, `?archives` and `?story` do the same for those
 rooms.
-`?courtyard=3` shows the start screen with three rooms restored.
+`?courtyard=3` shows the start screen with three rooms restored. `?generators` has
+generators of every size, and pieces to build with.
 `?bingo` has a bingo card that was just finished, to try the themes. Add `&reset`
 to start a test game over. The shortcuts do nothing in the finished build.
 
@@ -73,6 +74,12 @@ portrait for a stage is missing is shown as they usually look.
 
 A generator can have a surprise, like the sewing basket's buttons. It appears now
 and then, only while a task needs it.
+
+## Generators that grow
+
+A generator holds 25 pieces to begin with. An empty one rests, and gets one piece back
+every minute. Dragging the right pieces onto it makes it medium (40) and then large (100).
+Hold a finger on it to see what it needs. See `GENERATORS.md`.
 
 ## Loading pictures
 

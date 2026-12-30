@@ -3,7 +3,14 @@ import { isGardenOpen, waitingSeeds } from "../systems/storyGarden";
 import { currentQuest } from "../systems/questSystem";
 import { projects } from "../data/quests";
 import { canChangeTheme, isCardDone } from "../systems/bingoSystem";
-import { finishedCardGame, restoredGame, roomGame } from "./devShortcuts";
+import { getItem } from "../data/items";
+import { growthOf } from "../systems/growSystem";
+import {
+  finishedCardGame,
+  growingGame,
+  restoredGame,
+  roomGame,
+} from "./devShortcuts";
 import { parseGameState } from "./saveGame";
 
 test("the test game has an open garden and one waiting seed", () => {
@@ -73,4 +80,20 @@ test("the academy test game comes after every other room", () => {
   expect(state.completedQuests).toContain("yard-dragons");
   expect(state.board).toContain("velvet-pouch");
   expect(parseGameState(state)).toEqual(state);
+});
+
+test("the generators test game has every size, and one that rests", () => {
+  const state = growingGame();
+  const found = state.board
+    .filter((id) => id !== null && getItem(id).produces)
+    .map((id) => growthOf(state, id!, Date.now()));
+  expect(new Set(found.map(({ size }) => size))).toEqual(new Set([1, 2, 3]));
+  expect(found.some(({ left }) => left === 0)).toBe(true);
+  expect(parseGameState(state)).toEqual(state);
+});
+
+test("generators in the room test games are as large as they get", () => {
+  const state = roomGame("academy", 1);
+  expect(growthOf(state, "vial-crate", Date.now()).size).toBe(3);
+  expect(growthOf(state, "rope-crate", Date.now()).size).toBe(2);
 });

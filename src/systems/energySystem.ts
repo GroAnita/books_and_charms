@@ -53,6 +53,11 @@ export function fullIn(energy: Energy, now: number): string | null {
 export function refillCountdown(energy: Energy, now: number): string | null {
   const { amount, since } = refillEnergy(energy, now);
   if (amount >= ENERGY_CAP) return null;
-  const seconds = Math.ceil((since + REFILL_MS - now) / 1000);
+  return countdown(since + REFILL_MS - now);
+}
+
+/** A time in ms, written as "2:41". */
+export function countdown(ms: number): string {
+  const seconds = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }

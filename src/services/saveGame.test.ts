@@ -27,6 +27,9 @@ describe("parseGameState", () => {
       lastGiftDay: "2026-12-27",
       request: { day: "2026-12-27", itemId: "booklet", done: true },
       metShopkeeper: true,
+      generators: {
+        toolbox: { size: 2, parts: ["tool-kit"], left: 9, since: 1000 },
+      },
     };
     expect(parseGameState(state)).toEqual(state);
   });

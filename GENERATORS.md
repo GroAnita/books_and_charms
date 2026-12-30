@@ -1,16 +1,16 @@
-# Plan: Generators that grow
+# Generators that grow
 
-Generators are the pieces a player taps to get new pieces. There are 44 of them. Today they never
-run out. In this plan each one starts small, holds a few pieces, and can be built into a larger
-one that lasts longer.
+Generators are the pieces a player taps to get new pieces. There are 44 of them. Each one starts
+small, holds a few pieces, and can be built into a larger one that lasts longer.
 
-This is a plan. Nothing here is built yet, and all numbers can change after a try.
+All of this is in the game. The numbers can still change after a try. Open the game with
+`?generators` to see all three sizes at once.
 
 ## Three sizes
 
 | Size | Holds | How it feels |
 | ---- | ----- | ------------ |
-| Small | 15 pieces | How every generator arrives |
+| Small | 25 pieces | How every generator arrives |
 | Medium | 40 pieces | Enough for a short visit |
 | Large | 100 pieces | As much as a full energy bar, so it almost never runs out |
 
@@ -28,8 +28,9 @@ Drag the pieces onto the generator, in the same way as merging.
 2. Anything it does not need slides back to its place.
 3. With the last piece it grows, with golden sparkles.
 
-A tap on the small “i” of a generator, or on one that rests, opens a card with its size, what is
-left in it, and what it needs to grow. A piece that has been built in cannot be taken out again.
+Holding a finger on a generator opens a card with its size, what is left in it, and what it needs
+to grow. So does a tap on one that rests. The card is also linked from the guide of every piece
+that the generator makes. A piece that has been built in cannot be taken out again.
 
 Building is always the player’s own choice. No task asks for it, and every room can be finished
 with small generators.
@@ -176,19 +177,19 @@ mostly for the long rooms. This is one more reason why no task should ask for it
 
 ## New players
 
-The first shelf stays as easy as it is now. The game says nothing about building until a
-generator rests for the first time. Then its card opens once, and shows what would make it larger.
+The first shelf stays easy. The game says nothing about building until the player taps a
+generator that rests. Then its card opens, and shows what would make it larger.
 
 ## What the player sees
 
 | What | How |
 | ---- | --- |
-| The size | One, two or three small golden stars below the generator |
+| The size | One, two or three small golden stars at the bottom of the generator |
 | Nearly empty | A small number, when 5 pieces or fewer are left |
 | Resting | The golden sparkles stop, and it looks a little paler |
 | Something fits | The generator glows softly while a piece that it needs is being dragged |
 
-The stars and the glow stand still for players who ask their device for less motion.
+The glow stands still for players who ask their device for less motion.
 
 ## Drawings
 
@@ -200,16 +201,19 @@ the small size. The three that are always on the board are seen the most, so the
 start with: `toolbox-small`, `wood-basket-small` and `inkwell-small`. PNG, 1024 x 1024 px, with a
 transparent background.
 
-## Building it
+## Where it is
 
-1. **The rules**, with tests: sizes, resting, recipes and saving. Games that are already saved get
-   small, full generators.
-2. **The board**: drag to build, stars, the number and the glow.
-3. **The card** with the recipe, and the first explanation.
-4. **A test game**, `?generators`, with one of each size and pieces to build with.
+| What | File |
+| ---- | ---- |
+| The recipes | `src/data/recipes.ts` |
+| The rules: sizes, resting and building | `src/systems/growSystem.ts` |
+| The card | `src/ui/generatorCard.ts` |
+| Dragging, stars, number and glow | `src/scenes/MergeScene.ts` |
+
+Games that were saved before this get small, full generators.
 
 ## Decided
 
-- The sizes are 15, 40 and 100 pieces to begin with. They can change after a try: if several
-  small ones run empty while the player still has energy, 15 is too little.
+- The sizes are 25, 40 and 100 pieces. Small was 15 at first, but then too many ran empty while
+  the player still had energy.
 - Generators that only appear in the first three rooms stop at medium.
