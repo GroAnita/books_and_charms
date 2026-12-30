@@ -12,10 +12,17 @@ the menu, so there are no ordinary menu buttons.
 | Odin | A shooting star passes, and he looks up | Start |
 | Treasure chest | The daily gift | The first shelf is repaired |
 | Open book | Finished rooms to look around in, the clues and My Album | The first shelf is full |
-| Noticeboard | Reading Bingo | The first shelf is full |
+| Noticeboard | Mons’s daily request and Reading Bingo | The first shelf is full |
 | Potion stall | Energy, when it is full again and how to get more | The first stage of the reading corner |
 
-The lantern on the board leads back to the courtyard.
+The lantern on the board leads back to the courtyard. It has a golden mark while the board has
+what Mons is waiting for, and the noticeboard has one while his request is open.
+
+### Mons’s Daily Request
+
+One small request each day, for a piece of level 2 to 4 that the player’s generators can make.
+Mons gives what the piece costs and 6 energy more, so 8 to 14, against about 20 in the daily
+gift. A new request comes after midnight, and a missed day costs nothing.
 
 Every restored room leaves something here:
 
@@ -39,12 +46,11 @@ restored rooms, from 0 to 6.
 
 In the order they could be added:
 
-1. **Mons’s Daily Request.** A small task each day for a little energy, on the noticeboard.
-2. **Letters from the Academy.** Requests from Elara and Rowan. The letterbox is drawn, and
+1. **Letters from the Academy.** Requests from Elara and Rowan. The letterbox is drawn, and
    arrives with the first letter.
-3. **Odin’s Lost Treasures.** Things to find in the finished rooms.
-4. **The Book Club**, **the Dragon Nursery** and **Seasonal Stories.** Bigger, so after the others.
-5. **Seasonal decorations** in the courtyard, for Halloween, Christmas and other events.
+2. **Odin’s Lost Treasures.** Things to find in the finished rooms.
+3. **The Book Club**, **the Dragon Nursery** and **Seasonal Stories.** Bigger, so after the others.
+4. **Seasonal decorations** in the courtyard, for Halloween, Christmas and other events.
 
 Free energy stays small, as the rooms should not be finished too fast.
 

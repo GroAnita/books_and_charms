@@ -105,6 +105,13 @@ Players drag pieces they do not need to **Put away**, so the board never gets
 stuck. A tap brings the last one back. Generators and energy pieces stay. The
 rules are in `src/systems/putAwaySystem.ts`.
 
+## Mons's daily request
+
+The noticeboard has one small request from Mons each day, for a piece that the player's own
+generators can make. He gives what the piece costs and 6 energy more. A missed day costs
+nothing. The rules are in `src/systems/requestSystem.ts` and what he says in
+`src/data/monsNotes.ts`.
+
 ## Energy
 
 Each generator tap costs 1 energy. Merging is free. Energy starts at 100 and 1

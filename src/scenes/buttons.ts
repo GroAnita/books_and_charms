@@ -44,3 +44,19 @@ export function createButton(
   zone.on("pointerdown", options.onPress);
   return { parts: [shape, zone, label], label };
 }
+
+/** A small golden mark on something that waits for the player. */
+export function createBadge(scene: Phaser.Scene, x: number, y: number) {
+  const mark = scene.add.graphics();
+  mark.fillStyle(0xffd257).fillCircle(0, 0, 17);
+  mark.lineStyle(3, 0x6b3a5e).strokeCircle(0, 0, 17);
+  const sign = scene.add
+    .text(0, 0, "!", {
+      fontFamily: FONT,
+      fontSize: 25,
+      fontStyle: "bold",
+      color: "#4b2a5c",
+    })
+    .setOrigin(0.5);
+  return scene.add.container(x, y, [mark, sign]);
+}
