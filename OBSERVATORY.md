@@ -11,9 +11,6 @@ The conservatory is green and close to the ground. This room is open to the sky.
 It opens after the first full shelf that follows the conservatory, and is restored once. The
 story that connects it to the other rooms is in `WORLD.md`.
 
-The room can be played, with plain tiles until it is drawn. What moves, the book of stars and
-the circling planets come with the drawings.
-
 ## Rowan and Odin
 
 Elara has the conservatory and Mons. The tower belongs to Professor Rowan Ashwick, with a
@@ -68,6 +65,9 @@ The clues are kept with the ten from the conservatory, under the Clues button.
 The brass star in stage 6 is the bookmark the player found in the conservatory pond. The
 click, and the floor too many, lead to the Forbidden Archives. The empty spot in stage 8 is
 where the book gets its stand.
+
+The clues in the conservatory have drawings. These ten can have them too, but work without:
+`clue-11` to `clue-20`, 1024 x 1024 px with a transparent background.
 
 ### Tasks
 
@@ -274,15 +274,15 @@ reading corner, and the scrolls and crystals from the academy.
 
 | Generator | Makes | Arrives in stage | Drawing |
 | --------- | ----- | ---------------- | ------- |
-| Star bucket | Speck of stardust | 1 | To draw |
-| Map basket | Star pin | 2 | To draw |
-| Lens case | Glass lens | 3 | To draw |
-| Candlemaker box | Wax | 4 | Already drawn |
-| Meteorite crate | Sky pebble | 5 | To draw |
-| Jewel box | Silver bead | 6 | To draw |
-| School satchel | Parchment | 7 | Already drawn |
-| Planet chest | Cloud marble | 8 | To draw |
-| Velvet pouch | Cloudy crystal | 9 | Already drawn |
+| Star bucket | Speck of stardust | 1 | Drawn |
+| Map basket | Star pin | 2 | Drawn |
+| Lens case | Glass lens | 3 | Drawn |
+| Candlemaker box | Wax | 4 | Drawn |
+| Meteorite crate | Sky pebble | 5 | Drawn |
+| Jewel box | Silver bead | 6 | Drawn |
+| School satchel | Parchment | 7 | Drawn |
+| Planet chest | Cloud marble | 8 | Drawn |
+| Velvet pouch | Cloudy crystal | 9 | Drawn |
 
 With the wood basket, toolbox and inkwell that makes 12 generators in the last stages, which
 leaves 51 of the 63 cells for pieces.
@@ -304,24 +304,31 @@ Slow and quiet, like the other two living rooms.
 | The locked book | The stars on its cover shine | 10 |
 | Mouse, bat and cloud | Breathe, blink or float | When they arrive |
 
+Places and sizes are in `src/data/observatoryLife.ts`, and the movement in
+`src/scenes/RoomLife.ts`. Players who ask their device for less motion see a still room.
+
 ## New in the game
 
 - **A book of stars.** One star lights in the sky after each of the first nine stages. In the
   last stage thin lines join them into an open book with one corner missing, and the tenth
-  star shines on the cover of the locked book instead. Claude makes this in the game, so
-  there is nothing to draw.
-- **Planets that circle.** Claude uses the drawings of the small planets for this.
+  star shines on the cover of the locked book instead. Claude made this in the game, so
+  there was nothing to draw.
+- **Planets that circle.** They are the drawings of the small planets, and pass
+  behind the sun.
 - Rowan has another portrait here, with Odin.
 
 ## Room pictures
 
-Claude makes these from the drawings below. The first, `observatory-abandoned.png`, is the
+Claude made these from the drawings below; they are in `art/furniture`. The first, `observatory-abandoned.png`, is the
 empty tower with all nine broken stations, a little darker. Each stage swaps one station for
 the restored one and makes the light warmer. The last adds the locked book on its stand.
 
+The pictures in `public/assets/furniture` leave out Odin, the small guests, the circling
+planets and the book of stars, which are drawn on top so that they can move.
+
 ## Drawing list
 
-81 drawings. PNG with a transparent background, 1024 x 1024 px, except the tower. Pieces are
+All 81 are drawn and in the game. PNG with a transparent background, 1024 x 1024 px, except the tower. Pieces are
 shown small, so one clear shape with few details works best.
 
 ### The tower: 1 drawing, 1536 x 1024 px, no transparency
@@ -474,6 +481,3 @@ The locked book is already drawn.
 | `planet-mobile.png` | Four small planets hanging from a brass star |
 | `clockwork-planets.png` | A small brass machine with planets on arms |
 | `pocket-galaxy.png` | A glass globe with a glowing purple spiral inside |
-
-The merge pieces and generators are the most useful first. Until a drawing is ready, the
-game shows a plain tile or the room picture before it.

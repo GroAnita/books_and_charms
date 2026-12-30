@@ -31,10 +31,11 @@ export class BootScene extends Phaser.Scene {
     for (const key of new Set(drawings)) {
       this.load.image(key, `assets/furniture/${key}.webp`);
     }
-    for (const { guests, moonwings, plants = [] } of livingRooms) {
+    for (const { guests, moonwings, orbit, plants = [] } of livingRooms) {
       const names = [
         ...guests.flatMap(({ id, blinks }) => (blinks ? [id, `${id}-blink`] : id)),
         ...plants.map(({ id }) => id),
+        ...(orbit?.planets ?? []).map(({ id }) => id),
         ...(moonwings ? ["moonwing-flying"] : []),
       ];
       for (const key of names) {
