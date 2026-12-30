@@ -48,8 +48,9 @@ restored rooms, from 0 to 8.
 
 In the order they could be added:
 
-1. **Letters from the Academy.** Requests from Elara and Rowan. The letterbox is drawn, and
-   arrives with the first letter.
+1. **Letters from the Academy.** Elara and Rowan write about their new students, and ask for
+   pieces. The letterbox is drawn, and arrives with the first letter. The plan is in
+   `LETTERS.md`.
 2. **Odin’s Lost Treasures.** Things to find in the finished rooms.
 3. **The Book Club**, **the Dragon Nursery** and **Seasonal Stories.** Bigger, so after the others.
 4. **Seasonal decorations** in the courtyard, for Halloween, Christmas and other events.
@@ -65,5 +66,6 @@ more ready, and nothing in the game takes payments yet. The stall’s popup in
 ## Drawings
 
 All ten are in the game, with the originals in `art/courtyard`. Tall phones show more sky and
-cobblestones, from `courtyard-sky` and `courtyard-ground`, which continue the background. The background is 1024 x 1536
-px. A phone shows the middle 864 px of it, so keep anything important away from the sides.
+cobblestones, from `courtyard-sky` and `courtyard-ground`, which continue the background. The
+background is 1024 x 1536 px. A phone shows the middle 864 px of it, so keep anything important
+away from the sides.
