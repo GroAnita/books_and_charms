@@ -12,7 +12,7 @@ that story. Each room also has a plan of its own, such as `ACADEMY.md`.
 | Professor Elara Nightbloom | Teaches herbology, enchantments and spellcasting. Warm, clever and quietly mischievous. Her plants are better behaved than her students | Yes |
 | Professor Rowan Ashwick | Teaches alchemy, potions and wand crafting. Charming, slightly chaotic and often responsible for unexpected explosions | Yes |
 | The dragon reader and the comfort reader | Regulars in the bookshop | Yes, without names |
-| Juniper Page, the last shopkeeper | Disappeared inside a book. Curious, gentle and never in a hurry | Planned in `SHOPKEEPER.md` |
+| Juniper Page, the last shopkeeper | Disappeared inside a book. Curious, gentle and never in a hurry | Can be met, not drawn yet |
 
 The professors introduce themselves before the first stage they ask for:
 
@@ -33,7 +33,7 @@ introduced the first time they ask for help.
 | The Midnight Conservatory | An abandoned enchanted greenhouse: magical flowers, carnivorous plants, small waterfalls, glowing mushrooms and botanical secrets | Mushrooms, enchanted flowers, magical vines, gardening tools, fairy lanterns, moonwing butterflies | In the game |
 | The Celestial Observatory | An ancient astronomy tower above the kingdom: telescopes, constellation maps and celestial instruments | Stardust, telescopes, meteorites, constellations, celestial jewellery, miniature planets | In the game |
 | The Forbidden Archives | A secret library beneath the academy: forgotten stories, enchanted manuscripts, locked books and ancient artefacts | Secret keys, cursed books, ancient seals, magical quills, lost manuscripts, enchanted artefacts | In the game |
-| The Unfinished Story | The world inside the locked book, made of paper and ink, where the last shopkeeper waits for the ending | Bookmarks, teatime, paper folding, the written word | Planned in `SHOPKEEPER.md` |
+| The Unfinished Story | The world inside the locked book, made of paper and ink, where the last shopkeeper waits for the ending | Bookmarks, teatime, paper folding, the written word | Can be played, not drawn yet |
 
 Butterflies are already a chain in the magical garden, and crystals in the dragon yard and
 the academy. New chains need names and drawings of their own, as a piece can only merge

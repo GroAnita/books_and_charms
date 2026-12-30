@@ -23,7 +23,9 @@ import {
   completeTask,
   currentQuest,
   currentTasks,
+  isMeetingDue,
   newAcquaintance,
+  pagesFound,
   startNextProject,
   taskNeeds,
 } from "./questSystem";
@@ -155,9 +157,10 @@ describe("startNextProject", () => {
   });
 
   it.each([
-    ["conservatory", ["conservatory", "observatory", "archives"]],
-    ["observatory", ["observatory", "archives"]],
-    ["archives", ["archives"]],
+    ["conservatory", ["conservatory", "observatory", "archives", "story"]],
+    ["observatory", ["observatory", "archives", "story"]],
+    ["archives", ["archives", "story"]],
+    ["story", ["story"]],
   ] as const)("opens the %s after the room before it and a shelf", (room, left) => {
     const last = left.flatMap((name) => projects[name].map(({ id }) => id));
     const next = startNextProject({
@@ -276,6 +279,7 @@ describe("finishing a room's stages", () => {
     ["conservatory", 20, 60],
     ["observatory", 20, 60],
     ["archives", 20, 60],
+    ["story", 20, 60],
   ] as const)("gives the same energy for each %s stage, and more for the last", (room, energy, last) => {
     const gained = projects[room].map(
       (quest) =>
@@ -297,6 +301,7 @@ describe("finishing a room's stages", () => {
     ["conservatory", 3176],
     ["observatory", 3408],
     ["archives", 3614],
+    ["story", 3710],
   ] as const)("takes the right number of taps in the %s", (room, expected) => {
     const taps = projects[room]
       .flatMap(({ tasks }) => tasks.flatMap(({ needs }) => needs))
@@ -348,6 +353,50 @@ it("only has quests that ask for known items", () => {
       expect(() => getItem(id)).not.toThrow();
     }
   }
+});
+
+describe("the unfinished story", () => {
+  const { story } = projects;
+
+  it("gives a page in every stage, and no clues", () => {
+    const completedQuests = story.map(({ id }) => id);
+    expect(pagesFound({ completedQuests })).toEqual(story);
+    expect(cluesFound({ completedQuests })).toEqual([]);
+    expect(pagesFound({ completedQuests: [] })).toEqual([]);
+  });
+
+  it("begins with the first meeting, once", () => {
+    const due = (project: ProjectId, metShopkeeper: boolean) =>
+      isMeetingDue({ project, metShopkeeper });
+    expect(due("story", false)).toBe(true);
+    expect(due("story", true)).toBe(false);
+    expect(due("archives", false)).toBe(false);
+  });
+
+  it("sends each old friend home after its last stage, with its pieces", () => {
+    const visits = [
+      ["sewing-basket", "cushion", 2, 3],
+      ["flower-cart", "rose-arch", 3, 4],
+      ["hay-barrel", "nest", 4, 5],
+      ["wandmaker-box", "moonstone-wand", 5, 6],
+      ["bulb-basket", "moon-orchid", 6, 7],
+      ["star-bucket", "star-fountain", 7, 8],
+    ] as const;
+    for (const [generator, piece, from, to] of visits) {
+      expect(story[from - 1].brings).toContain(generator);
+      expect(story[to - 1].tidies).toContain(generator);
+      expect(story[to - 1].tidies).toContain(piece);
+    }
+    const gone = visits.map(([generator]) => generator as string);
+    const stays = story.flatMap(({ brings = [] }) => brings);
+    expect(stays.filter((id) => !gone.includes(id))).toEqual([
+      "ribbon-drawer",
+      "tea-cupboard",
+      "paper-stack",
+      "type-case",
+      "feather-basket",
+    ]);
+  });
 });
 
 describe("newAcquaintance", () => {

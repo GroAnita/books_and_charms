@@ -17,7 +17,8 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?garden plays a test game where the garden was just finished.
  * - ?bingo plays one where a bingo card was just finished.
  * - ?yard plays one where the dragon yard begins. ?yard=5 starts at stage 5.
- * - ?academy, ?conservatory, ?observatory and ?archives do the same.
+ * - ?academy, ?conservatory, ?observatory, ?archives and ?story do
+ *   the same.
  * - ?courtyard has all rooms restored. ?courtyard=2 has the first two, and
  *   ?courtyard=0 is a new game.
  * - ?reset starts the game over, or a test game with ?garden&reset.
@@ -28,7 +29,14 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
 export async function useShortcuts(): Promise<GameState | null> {
   const url = new URL(window.location.href);
   const room = (
-    ["yard", "academy", "conservatory", "observatory", "archives"] as const
+    [
+      "yard",
+      "academy",
+      "conservatory",
+      "observatory",
+      "archives",
+      "story",
+    ] as const
   ).find((name) => url.searchParams.has(name));
   const stage = room ? url.searchParams.get(room) : null;
   const isBingo = url.searchParams.has("bingo");
@@ -109,8 +117,9 @@ export function roomGame(room: ProjectId, stage: number): GameState {
   const before = rooms.slice(0, rooms.indexOf(room));
   const done = projects[room].slice(0, stage - 1);
   const board = [...state.board];
+  const left = new Set(done.flatMap(({ tidies = [] }) => tidies));
   for (const id of done.flatMap(({ brings = [] }) => brings)) {
-    board[board.lastIndexOf(null)] = id;
+    if (!left.has(id)) board[board.lastIndexOf(null)] = id;
   }
   return {
     ...state,
@@ -121,6 +130,7 @@ export function roomGame(room: ProjectId, stage: number): GameState {
       ...done,
     ]),
     energy: { ...state.energy, amount: 3800 },
+    metShopkeeper: room === "story" && stage > 1,
   };
 }
 
@@ -131,7 +141,7 @@ export function courtyardGame(restored: number): GameState {
   const state = roomGame(next ?? rooms[rooms.length - 1], 1);
   if (next) return state;
   const completedQuests = idsOf(rooms.flatMap((id) => projects[id]));
-  return { ...state, project: "shelf", completedQuests };
+  return { ...state, project: "shelf", completedQuests, metShopkeeper: true };
 }
 
 function idsOf(quests: Quest[]): string[] {

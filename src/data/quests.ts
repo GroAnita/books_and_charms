@@ -1,3 +1,5 @@
+import { everythingFrom } from "./items";
+
 /** One card above the board. */
 export interface Task {
   /** Saved while the stage is being played, so keep it unique. */
@@ -13,6 +15,7 @@ export const askers = [
   "dragon-reader",
   "witch",
   "warlock",
+  "shopkeeper",
 ] as const;
 
 /** One stage of a project. Its drawing changes when every task is done. */
@@ -31,6 +34,8 @@ export interface Quest {
   clue?: string;
   /** A drawing of the clue, in public/assets/clues/. */
   cluePicture?: string;
+  /** A page of the book about the player, found in the same way as a clue. */
+  page?: string;
   tasks: Task[];
   /** Energy the player gets for finishing the stage. */
   energy?: number;
@@ -1671,6 +1676,339 @@ export const bringBookHome: Quest = {
   after: "archives-book",
 };
 
+// The unfinished story, inside the locked book. The numbers are planned in SHOPKEEPER.md.
+// Generators from earlier rooms visit for two stages, and then leave with their pieces.
+
+export const mendFirstShelf: Quest = {
+  id: "story-shelf",
+  title: "Mend the first shelf",
+  asker: "shopkeeper",
+  doneText: "My slippers! And side by side, too. How thoughtful.",
+  page:
+    "Once upon a time a bookshop fell asleep. Then somebody picked up a plank.",
+  tasks: tasks(
+    "story-shelf",
+    { "paper-bookmark": 2 },
+    { "tassel-bookmark": 1 },
+    { plank: 1, hammer: 1 },
+    { "leather-bookmark": 1 },
+    { book: 1, "paper-bookmark": 1 },
+    { "plank-stack": 1 },
+    { "flower-bookmark": 1 },
+    { "tool-kit": 1 },
+    { "book-stack": 1 },
+    { "leather-bookmark": 1, plank: 1 },
+    { "silver-bookmark": 1 },
+    { bookshelf: 1 },
+    { "flower-bookmark": 1, book: 1 },
+    { "book-stack": 1, "tassel-bookmark": 1 },
+    { "star-bookmark": 1 },
+    { "endless-bookmark": 1 },
+  ),
+  energy: 20,
+  before: "story-blank",
+  after: "story-shelf",
+  brings: ["ribbon-drawer"],
+};
+
+export const warmCorner: Quest = {
+  id: "story-corner",
+  title: "Warm the reading corner",
+  asker: "comfort-reader",
+  doneText: "I kept the chair warm for you. For years, it turns out.",
+  page:
+    "They made a quiet corner. A cat moved in, and said that he had always lived there.",
+  tasks: tasks(
+    "story-corner",
+    { "tea-pouch": 2 },
+    { thread: 1, plank: 1 },
+    { "tea-tin": 1 },
+    { "needle-and-thread": 1 },
+    { "leather-bookmark": 1 },
+    { "round-teapot": 1 },
+    { fabric: 1, book: 1 },
+    { "tea-tray": 1 },
+    { "flower-bookmark": 1, hammer: 1 },
+    { cushion: 1 },
+    { "round-teapot": 1, "needle-and-thread": 1 },
+    { "cake-stand": 1 },
+    { "book-stack": 1, "tassel-bookmark": 1 },
+    { cushion: 1, "tea-tray": 1 },
+    { "tea-trolley": 1 },
+    { "midnight-tea-party": 1 },
+  ),
+  energy: 20,
+  before: "story-shelf",
+  after: "story-corner",
+  brings: ["tea-cupboard", "sewing-basket"],
+};
+
+export const waterPaperGarden: Quest = {
+  id: "story-garden",
+  title: "Water the paper garden",
+  asker: "shopkeeper",
+  doneText: "So that is where my seed went. It fell out at page nine.",
+  page:
+    "They planted a seed that was found between two pages, and it grew into the next one.",
+  tasks: tasks(
+    "story-garden",
+    { blossom: 2 },
+    { "needle-and-thread": 1, "tea-pouch": 1 },
+    { "rose-bunch": 1 },
+    { "leather-bookmark": 1, blossom: 1 },
+    { "rose-garland": 1 },
+    { "round-teapot": 1, plank: 1 },
+    { "rose-arch": 1 },
+    { fabric: 1, "tassel-bookmark": 1 },
+    { "flower-bookmark": 1 },
+    { "tea-tray": 1, "rose-bunch": 1 },
+    { "rose-arch": 1, "book-stack": 1 },
+    { bookshelf: 1 },
+    { "silver-bookmark": 1 },
+    { "cake-stand": 1 },
+    { "rose-arch": 1, cushion: 1 },
+    { "tea-trolley": 1 },
+  ),
+  energy: 20,
+  before: "story-corner",
+  after: "story-garden",
+  brings: ["flower-cart"],
+  tidies: everythingFrom("sewing-basket"),
+};
+
+export const foldDragons: Quest = {
+  id: "story-nest",
+  title: "Fold the little dragons",
+  asker: "dragon-reader",
+  doneText: "They are made of paper. They still want supper.",
+  page:
+    "Two eggs hatched, and nobody was afraid for long.",
+  tasks: tasks(
+    "story-nest",
+    { "paper-boat": 2 },
+    { nest: 1 },
+    { "rose-bunch": 1, "paper-boat": 1 },
+    { "paper-flower": 1 },
+    { "cushioned-nest": 1 },
+    { "round-teapot": 1, "straw-bundle": 1 },
+    { "paper-fox": 1 },
+    { "leather-bookmark": 1, "rose-garland": 1 },
+    { "royal-dragon-nest": 1 },
+    { "paper-lamp": 1 },
+    { "plank-stack": 1, "tea-tin": 1 },
+    { "rose-arch": 1, "paper-flower": 1 },
+    { "paper-ship": 1 },
+    { "royal-dragon-nest": 1, "flower-bookmark": 1 },
+    { "paper-theatre": 1 },
+    { "paper-kingdom": 1 },
+  ),
+  energy: 20,
+  before: "story-garden",
+  after: "story-nest",
+  brings: ["paper-stack", "hay-barrel"],
+  tidies: everythingFrom("flower-cart"),
+};
+
+export const waveAcademyAwake: Quest = {
+  id: "story-academy",
+  title: "Wave the academy awake",
+  asker: "warlock",
+  doneText: "The book gave me excellent eyebrows. I am keeping it.",
+  page:
+    "The books whispered. Somebody whispered back, and that was the right thing to do.",
+  tasks: tasks(
+    "story-academy",
+    { "carved-stick": 2 },
+    { nest: 1, "carved-stick": 1 },
+    { "wooden-wand": 1 },
+    { "paper-fox": 1 },
+    { "rune-wand": 1 },
+    { "round-teapot": 1, "cushioned-nest": 1 },
+    { "flower-bookmark": 1 },
+    { "crystal-wand": 1 },
+    { "paper-lamp": 1, "tool-kit": 1 },
+    { "royal-dragon-nest": 1, book: 1 },
+    { "rune-wand": 1, "tea-tin": 1 },
+    { "enchanted-wand": 1 },
+    { "silver-bookmark": 1 },
+    { "paper-lamp": 1, "crystal-wand": 1 },
+    { "cake-stand": 1, "leather-bookmark": 1 },
+    { "moonstone-wand": 1 },
+  ),
+  energy: 20,
+  before: "story-nest",
+  after: "story-academy",
+  brings: ["wandmaker-box"],
+  tidies: everythingFrom("hay-barrel"),
+};
+
+export const singToMoonTree: Quest = {
+  id: "story-moontree",
+  title: "Sing to the moon tree",
+  asker: "witch",
+  portrait: "elara-mons",
+  doneText: "It spelled my name correctly. What a well-mannered book.",
+  page:
+    "Under the old tree a cat slept on this very book, so that nobody would lose it.",
+  tasks: tasks(
+    "story-moontree",
+    { "first-letter": 2 },
+    { "enchanted-bud": 1 },
+    { "wooden-wand": 1, "first-letter": 1 },
+    { "small-word": 1 },
+    { "singing-bluebell": 1 },
+    { "half-sentence": 1 },
+    { "paper-fox": 1, "enchanted-bud": 1 },
+    { "crystal-wand": 1 },
+    { "whole-sentence": 1 },
+    { starlily: 1 },
+    { "tea-tray": 1, "rune-wand": 1 },
+    { "flower-bookmark": 1, "small-word": 1 },
+    { "written-page": 1 },
+    { "snapping-bloom": 1 },
+    { "last-chapter": 1 },
+    { "moon-orchid": 1 },
+  ),
+  energy: 20,
+  before: "story-academy",
+  after: "story-moontree",
+  brings: ["type-case", "bulb-basket"],
+  tidies: everythingFrom("wandmaker-box"),
+};
+
+export const hangLastStar: Quest = {
+  id: "story-tower",
+  title: "Hang the last star",
+  asker: "shopkeeper",
+  portrait: "shopkeeper-glasses",
+  doneText: "My reading glasses! Now I can see the stars, and also my tea.",
+  page:
+    "One star was missing from the sky. It had gone ahead to show the way.",
+  tasks: tasks(
+    "story-tower",
+    { "pinch-of-stardust": 2 },
+    { "enchanted-bud": 1, "pinch-of-stardust": 1 },
+    { "pouch-of-stardust": 1 },
+    { "half-sentence": 1 },
+    { "stardust-hourglass": 1 },
+    { "round-teapot": 1, "singing-bluebell": 1 },
+    { "paper-lamp": 1 },
+    { "falling-star": 1 },
+    { "flower-bookmark": 1, "small-word": 1 },
+    { starlily: 1, "pouch-of-stardust": 1 },
+    { "cake-stand": 1 },
+    { "star-in-a-jar": 1 },
+    { "whole-sentence": 1, "paper-fox": 1 },
+    { "snapping-bloom": 1, "leather-bookmark": 1 },
+    { "star-fountain": 1 },
+    { "written-page": 1, "stardust-hourglass": 1 },
+  ),
+  energy: 20,
+  before: "story-moontree",
+  after: "story-tower",
+  brings: ["star-bucket"],
+  tidies: everythingFrom("bulb-basket"),
+};
+
+export const whisperToLibrary: Quest = {
+  id: "story-library",
+  title: "Whisper to the library",
+  asker: "mons",
+  portrait: "mons-odin",
+  doneText: "We are in the book. We come off very well.",
+  page:
+    "The library woke, and the book came home to its place. It was nearly the end.",
+  tasks: tasks(
+    "story-library",
+    { "raven-feather": 2 },
+    { "pouch-of-stardust": 1, "raven-feather": 1 },
+    { "simple-quill": 1 },
+    { "half-sentence": 1, "tassel-bookmark": 1 },
+    { "silver-quill": 1 },
+    { "tea-tray": 1 },
+    { "paper-lamp": 1, "stardust-hourglass": 1 },
+    { "peacock-quill": 1 },
+    { "falling-star": 1 },
+    { "silver-bookmark": 1 },
+    { "whole-sentence": 1, "simple-quill": 1 },
+    { "book-stack": 1, "paper-fox": 1 },
+    { "quill-and-inkpot": 1 },
+    { "star-in-a-jar": 1, "round-teapot": 1 },
+    { "written-page": 1 },
+    { "self-writing-quill": 1 },
+  ),
+  energy: 20,
+  before: "story-tower",
+  after: "story-library",
+  brings: ["feather-basket"],
+  tidies: everythingFrom("star-bucket"),
+};
+
+export const lightWayHome: Quest = {
+  id: "story-door",
+  title: "Light the way home",
+  asker: "shopkeeper",
+  portrait: "shopkeeper-glasses",
+  doneText: "There is the door. I had forgotten how warm it looks.",
+  page:
+    "The door was open and the lamp was lit. Somebody was expected.",
+  tasks: tasks(
+    "story-door",
+    { "leather-bookmark": 1, "tea-tin": 1 },
+    { "simple-quill": 1, "first-letter": 1 },
+    { bookshelf: 1 },
+    { "paper-lamp": 1, "tool-kit": 1 },
+    { "tea-tray": 1, "silver-quill": 1 },
+    { "whole-sentence": 1 },
+    { "book-stack": 1, "leather-bookmark": 1 },
+    { "peacock-quill": 1, "paper-flower": 1 },
+    { "silver-bookmark": 1 },
+    { "plank-stack": 1, "half-sentence": 1 },
+    { "cake-stand": 1 },
+    { "whole-sentence": 1, "peacock-quill": 1 },
+    { "paper-ship": 1, book: 1 },
+    { "quill-and-inkpot": 1 },
+    { "flower-bookmark": 1, "tea-tray": 1 },
+    { "paper-theatre": 1 },
+  ),
+  energy: 20,
+  before: "story-library",
+  after: "story-door",
+};
+
+export const writeEnding: Quest = {
+  id: "story-ending",
+  title: "Write the ending",
+  asker: "shopkeeper",
+  portrait: "shopkeeper-glasses",
+  doneText: "The story has an ending!",
+  thanks: "I went in to find the ending. It was you.",
+  page:
+    "And then they closed the book together, and went home for tea. The end, for now.",
+  tasks: tasks(
+    "story-ending",
+    { "silver-quill": 1, "small-word": 1 },
+    { "round-teapot": 1, "leather-bookmark": 1 },
+    { "paper-lamp": 1 },
+    { "whole-sentence": 1, "simple-quill": 1 },
+    { bookshelf: 1, "tea-tin": 1 },
+    { "silver-bookmark": 1 },
+    { "book-stack": 1, "half-sentence": 1 },
+    { "peacock-quill": 1, "tea-tray": 1 },
+    { "paper-ship": 1, "tassel-bookmark": 1 },
+    { "written-page": 1 },
+    { "cake-stand": 1, "silver-quill": 1 },
+    { "peacock-quill": 1, "paper-fox": 1 },
+    { "tool-kit": 1, "flower-bookmark": 1 },
+    { "last-chapter": 1 },
+    { "paper-lamp": 1, "flower-bookmark": 1 },
+    { "the-ending": 1 },
+  ),
+  energy: 60,
+  before: "story-door",
+  after: "story-ending",
+};
+
 type QuestList = [Quest, ...Quest[]];
 
 /**
@@ -1751,6 +2089,18 @@ export const projects = {
     fillBookcase,
     bringBookHome,
   ] as QuestList,
+  story: [
+    mendFirstShelf,
+    warmCorner,
+    waterPaperGarden,
+    foldDragons,
+    waveAcademyAwake,
+    singToMoonTree,
+    hangLastStar,
+    whisperToLibrary,
+    lightWayHome,
+    writeEnding,
+  ] as QuestList,
 };
 
 export type ProjectId = keyof typeof projects;
@@ -1764,6 +2114,7 @@ export const rooms: ProjectId[] = [
   "conservatory",
   "observatory",
   "archives",
+  "story",
 ];
 
 export const quests: Quest[] = Object.values(projects).flat();

@@ -19,7 +19,9 @@ import {
   bringGenerators,
   cluesFound,
   completeTask,
+  isMeetingDue,
   isShelfFull,
+  pagesFound,
   startNextProject,
 } from "../systems/questSystem";
 import type { Task } from "../data/quests";
@@ -28,7 +30,7 @@ import { Parchment } from "../ui/Parchment";
 import { BingoAlbum } from "../ui/BingoAlbum";
 import { ReadingBingo } from "../ui/ReadingBingo";
 import { StoryGarden } from "../ui/StoryGarden";
-import { showClues } from "../ui/clueNotes";
+import { showClues, showPages } from "../ui/clueNotes";
 import { showGiftClosed, showGiftOpened } from "../ui/dailyGift";
 import { showItemGuide } from "../ui/itemGuide";
 import { showNoticeboard } from "../ui/noticeboard";
@@ -130,7 +132,10 @@ export class MergeScene extends Phaser.Scene {
       album: this.album,
       getState: () => this.state,
       setState: (state) => this.updateState(state),
-      onNextProject: () => this.roomView.startProject(this.state),
+      onNextProject: () => {
+        this.roomView.startProject(this.state);
+        this.parchment.whenClosed(() => this.roomView.meetShopkeeper());
+      },
     });
     this.taskCards = new TaskCards(this, this.state, this.artwork, {
       onDone: (task, spot) => this.finishTask(task, spot),
@@ -146,6 +151,9 @@ export class MergeScene extends Phaser.Scene {
       onShelfFull: () => this.readingBingo.showChallenge(),
       onLeaveRoom: () => this.leaveRoom(),
       onShowClues: () => this.showClues(),
+      onShowPages: () => this.showPages(),
+      onMet: () => this.updateState({ ...this.state, metShopkeeper: true }),
+      onStoryEnd: () => this.courtyard.comeHome(this.state),
     });
     this.courtyard = new CourtyardView(this, this.state, this.artwork, {
       onEnter: () => this.enterShop(),
@@ -177,6 +185,7 @@ export class MergeScene extends Phaser.Scene {
   /** The player walks in from the courtyard. */
   private enterShop() {
     this.bringGenerators();
+    if (isMeetingDue(this.state)) this.roomView.meetShopkeeper();
     if (!isShelfFull(this.state)) return;
     this.roomView.open();
     this.time.delayedCall(600, () => this.readingBingo.showChallenge());
@@ -201,6 +210,7 @@ export class MergeScene extends Phaser.Scene {
         state,
         onVisit: (room) => this.roomVisit.open(room),
         onShowClues: () => this.showClues(),
+        onShowPages: () => this.showPages(),
         onShowAlbum: () => this.album.show(),
       });
     }
@@ -236,7 +246,12 @@ export class MergeScene extends Phaser.Scene {
   }
 
   private showClues() {
-    showClues(this.parchment, cluesFound(this.state));
+    const { parchment, state } = this;
+    showClues(parchment, cluesFound(state), state.metShopkeeper);
+  }
+
+  private showPages() {
+    showPages(this.parchment, pagesFound(this.state));
   }
 
   private updateBoard(board: Board) {

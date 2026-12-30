@@ -3,6 +3,7 @@ import { getItem } from "../data/items";
 import type { Quest } from "../data/quests";
 import type { Artwork } from "../services/artwork";
 import { FONT } from "./buttons";
+import { createShopkeeperStandIn } from "./shopkeeperStandIn";
 
 /** The width of the tile. */
 const PLACEHOLDER = 82;
@@ -65,6 +66,9 @@ export function createPortrait(
       drawing.add(image);
     } else if (artwork.isSettled([key])) {
       if (key !== asker + mood) show(asker + mood);
+      else if (asker === "shopkeeper") {
+        show(createShopkeeperStandIn(scene, "portrait"));
+      }
     } else {
       void artwork.ready([key]).then(() => show(key));
     }

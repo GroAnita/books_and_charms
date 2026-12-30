@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
-import { characters } from "../data/characters";
-import { projects, type Quest } from "../data/quests";
+import { characters, firstMeeting } from "../data/characters";
+import { projects, writeEnding, type Quest } from "../data/quests";
 import type { Artwork } from "../services/artwork";
 import {
   currentRoomPicture,
@@ -12,9 +12,11 @@ import {
   cluesFound,
   currentQuest,
   currentTasks,
+  isMeetingDue,
   isProjectDone,
   isShelfFull,
   newAcquaintance,
+  pagesFound,
 } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createButton } from "./buttons";
@@ -38,13 +40,17 @@ const DEPTH = 1000;
 const REVEAL_DELAY = 500;
 /** How long the new drawing is shown before the thank-you, in ms. */
 const THANKS_DELAY = 700;
+/** How long the light from the open book takes to come, and to go, in ms. */
+const LIGHT = { in: 900, out: 2200 };
 
 /** What one of the characters says on the room screen. */
 interface Speech {
   quest: Quest;
   mood: "" | "-thanks";
-  heading: string;
+  heading?: string;
   words: string;
+  /** Nobody has said who they are yet. */
+  isStranger?: boolean;
   gift?: string;
   answer: string;
   onAnswer: () => void;
@@ -57,6 +63,12 @@ interface Options {
   onLeaveRoom: () => void;
   /** Called when the player wants to read the clues again. */
   onShowClues: () => void;
+  /** Called when the player wants to read the pages about them again. */
+  onShowPages: () => void;
+  /** Called when the first meeting with the last shopkeeper is over. */
+  onMet: () => void;
+  /** Called when the last page is read, and it is time to go home. */
+  onStoryEnd: () => void;
 }
 
 /** A screen of its own for what the player is restoring. */
@@ -74,10 +86,12 @@ export class RoomView {
   private celebrating: Quest | null = null;
   /** True while the asker is saying thank you for that stage. */
   private thanking = false;
-  /** The stage whose clue was just found. */
-  private clue: Quest | null = null;
+  /** The stage whose clue or page was just found. */
+  private found: Quest | null = null;
   /** The stage whose asker is introducing themselves. */
   private meeting: Quest | null = null;
+  /** What the last shopkeeper is saying at the first meeting. */
+  private line: number | null = null;
   /** Everything that moves in the drawing. Only there while the room is open. */
   private life: RoomLife | null = null;
 
@@ -142,8 +156,12 @@ export class RoomView {
       this.addThanks(this.celebrating);
       return;
     }
-    if (this.clue) {
-      this.addClue(this.clue);
+    if (this.found) {
+      this.addFound(this.found);
+      return;
+    }
+    if (this.line !== null) {
+      this.addFirstMeeting(this.line);
       return;
     }
     if (this.meeting) {
@@ -188,6 +206,60 @@ export class RoomView {
     this.refresh(state);
   }
 
+  /**
+   * The open book fills the screen with light, and the last shopkeeper looks
+   * up from a page. Only happens once.
+   */
+  meetShopkeeper() {
+    if (!isMeetingDue(this.state) || this.line !== null) return;
+    this.line = 0;
+    if (!this.screen.visible) this.open();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) {
+      this.refresh(this.state);
+      return;
+    }
+    // Also keeps the buttons behind it from being pressed.
+    const light = this.scene.add
+      .rectangle(360, 640, 720, 1280, 0xfff3d6)
+      .setInteractive()
+      .setDepth(DEPTH + 2)
+      .setAlpha(0);
+    this.scene.tweens.chain({
+      targets: light,
+      tweens: [
+        {
+          alpha: 1,
+          duration: LIGHT.in,
+          ease: "Sine.easeIn",
+          onComplete: () => this.refresh(this.state),
+        },
+        { alpha: 0, duration: LIGHT.out, ease: "Sine.easeInOut" },
+      ],
+      onComplete: () => light.destroy(),
+    });
+  }
+
+  private addFirstMeeting(line: number) {
+    const { says, answer } = firstMeeting[line];
+    this.addSpeech({
+      quest: currentQuest(this.state),
+      mood: "",
+      words: says,
+      isStranger: line === 0,
+      answer,
+      onAnswer: () => {
+        if (line < firstMeeting.length - 1) {
+          this.line = line + 1;
+          this.refresh(this.state);
+        } else {
+          this.line = null;
+          this.options.onMet();
+        }
+      },
+    });
+  }
+
   private sayThanks() {
     this.thanking = true;
     this.refresh(this.state);
@@ -196,7 +268,8 @@ export class RoomView {
   }
 
   private finishReveal() {
-    this.clue = this.celebrating?.clue ? this.celebrating : null;
+    const { clue, page } = this.celebrating ?? {};
+    this.found = clue || page ? this.celebrating : null;
     this.celebrating = null;
     this.thanking = false;
     this.meeting = newAcquaintance(this.state);
@@ -233,8 +306,9 @@ export class RoomView {
     });
   }
 
-  /** A note about the mystery, which can be read again later. */
-  private addClue({ clue = "", cluePicture = "" }: Quest) {
+  /** A clue or a page of the player's story, which can be read again later. */
+  private addFound(quest: Quest) {
+    const { page, clue = "", cluePicture = "" } = quest;
     const { x, y, width, height } = THANKS;
     const paper = this.scene.add.graphics();
     paper.fillStyle(0xf6e6bd).fillRoundedRect(x, y, width, height, 20);
@@ -249,8 +323,9 @@ export class RoomView {
     const middle = drawn ? x + 502 : 360;
     const room = drawn ? 300 : width - 110;
     const size = drawn ? 34 : 38;
-    const heading = this.text(middle, y + 84, "You found a clue!", size, "#4b2a5c");
-    const words = this.text(middle, y + 232, clue, drawn ? 29 : 32, "#3b2145")
+    const title = page ? "A new page" : "You found a clue!";
+    const heading = this.text(middle, y + 84, title, size, "#4b2a5c");
+    const words = this.text(middle, y + 232, page ?? clue, drawn ? 29 : 32, "#3b2145")
       .setAlign("center")
       .setFontStyle("italic")
       .setLineSpacing(8)
@@ -263,8 +338,9 @@ export class RoomView {
       fontSize: 28,
       label: "Keep it",
       onPress: () => {
-        this.clue = null;
+        this.found = null;
         this.refresh(this.state);
+        if (quest === writeEnding) this.options.onStoryEnd();
       },
     };
     this.details.add([
@@ -306,24 +382,26 @@ export class RoomView {
       BUBBLE.x - 24,
       tail + 8,
     );
-    const heading = this.text(
-      middle,
-      BUBBLE.y + 44,
-      speech.heading,
-      34,
-      "#8c3447",
-    );
-    const words = this.text(middle, BUBBLE.y + 122, speech.words, 28, "#083c39")
+    const wordsY = BUBBLE.y + (speech.heading ? 122 : BUBBLE.height / 2);
+    const words = this.text(middle, wordsY, speech.words, 28, "#083c39")
       .setAlign("center")
       .setWordWrapWidth(BUBBLE.width - 36);
-    this.details.add([paper, face, border, heading, words]);
+    this.details.add([paper, face, border, words]);
+    if (speech.heading) {
+      // Four lines have to stay clear of the heading and the gift.
+      if (words.height > 110) words.setFontSize(24);
+      const { heading } = speech;
+      this.details.add(
+        this.text(middle, BUBBLE.y + 44, heading, 34, "#8c3447"),
+      );
+    }
     if (speech.gift) {
       this.details.add(
         this.text(middle, BUBBLE.y + 200, speech.gift, 26, "#4b2a5c"),
       );
     }
     const character = characters[quest.asker];
-    if (character) {
+    if (character && !speech.isStranger) {
       const name = this.text(NAME.x, NAME.y, character.name, 27, "#ffe08a");
       const role = this.text(NAME.x, NAME.y, character.role, 22);
       for (const line of [name, role]) {
@@ -394,7 +472,7 @@ export class RoomView {
   }
 
   private addButtons(done: boolean) {
-    const { onShelfFull, onLeaveRoom, onShowClues } = this.options;
+    const { onShelfFull, onLeaveRoom, onShowClues, onShowPages } = this.options;
     const buttons = [
       {
         label: "Back to the board",
@@ -402,7 +480,13 @@ export class RoomView {
         onPress: () => this.close(),
       },
     ];
-    if (cluesFound(this.state).length > 0) {
+    if (this.state.project === "story" && pagesFound(this.state).length > 0) {
+      buttons.unshift({
+        label: "Pages",
+        colour: 0x7a4a1c,
+        onPress: onShowPages,
+      });
+    } else if (cluesFound(this.state).length > 0) {
       buttons.unshift({
         label: "Clues",
         colour: 0x7a4a1c,

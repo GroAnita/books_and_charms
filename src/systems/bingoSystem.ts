@@ -57,6 +57,7 @@ export function newGame(
     energy: fullEnergy(now),
     lastGiftDay: null,
     request: null,
+    metShopkeeper: false,
   };
 }
 

@@ -104,6 +104,7 @@ export function parseGameState(
     energy: energy ?? fullEnergy(now),
     lastGiftDay: typeof giftDay === "string" ? giftDay : null,
     request: "request" in saved ? parseRequest(saved.request) : null,
+    metShopkeeper: "metShopkeeper" in saved && saved.metShopkeeper === true,
   };
 }
 

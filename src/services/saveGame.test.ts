@@ -26,6 +26,7 @@ describe("parseGameState", () => {
       energy: { amount: 7, since: 1000 },
       lastGiftDay: "2026-12-27",
       request: { day: "2026-12-27", itemId: "booklet", done: true },
+      metShopkeeper: true,
     };
     expect(parseGameState(state)).toEqual(state);
   });

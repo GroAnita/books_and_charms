@@ -384,6 +384,46 @@ const roomChains: ChainItem[][] = [
     { id: "enchanted-music-box", name: "Enchanted music box" },
     { id: "pocket-door", name: "Pocket door" },
   ],
+  [
+    { id: "loose-ribbon", name: "Loose ribbon" },
+    { id: "paper-bookmark", name: "Paper bookmark" },
+    { id: "tassel-bookmark", name: "Bookmark with a tassel" },
+    { id: "leather-bookmark", name: "Leather bookmark" },
+    { id: "flower-bookmark", name: "Pressed flower bookmark" },
+    { id: "silver-bookmark", name: "Silver bookmark" },
+    { id: "star-bookmark", name: "Star bookmark" },
+    { id: "endless-bookmark", name: "Bookmark that remembers" },
+  ],
+  [
+    { id: "tea-leaf", name: "Tea leaf" },
+    { id: "tea-pouch", name: "Tea pouch" },
+    { id: "tea-tin", name: "Tea tin" },
+    { id: "round-teapot", name: "Round teapot" },
+    { id: "tea-tray", name: "Tea tray" },
+    { id: "cake-stand", name: "Cake stand" },
+    { id: "tea-trolley", name: "Tea trolley" },
+    { id: "midnight-tea-party", name: "Midnight tea party" },
+  ],
+  [
+    { id: "folded-corner", name: "Folded corner" },
+    { id: "paper-boat", name: "Paper boat" },
+    { id: "paper-flower", name: "Paper flower" },
+    { id: "paper-fox", name: "Paper fox" },
+    { id: "paper-lamp", name: "Paper lamp" },
+    { id: "paper-ship", name: "Paper ship" },
+    { id: "paper-theatre", name: "Paper theatre" },
+    { id: "paper-kingdom", name: "Paper kingdom" },
+  ],
+  [
+    { id: "ink-spot", name: "Ink spot" },
+    { id: "first-letter", name: "First letter" },
+    { id: "small-word", name: "Small word" },
+    { id: "half-sentence", name: "Half a sentence" },
+    { id: "whole-sentence", name: "Whole sentence" },
+    { id: "written-page", name: "Written page" },
+    { id: "last-chapter", name: "Last chapter" },
+    { id: "the-ending", name: "The ending" },
+  ],
 ];
 
 /** Pieces that stay on the board and make new items when tapped. */
@@ -442,6 +482,14 @@ const roomGenerators: Generator[] = [
   { id: "archive-box", name: "Archive box", produces: "paper-scrap" },
   { id: "sealing-set", name: "Sealing set", produces: "drop-of-sealing-wax" },
   { id: "relic-suitcase", name: "Relic suitcase", produces: "ancient-coin" },
+  { id: "ribbon-drawer", name: "Ribbon drawer", produces: "loose-ribbon" },
+  { id: "tea-cupboard", name: "Tea cupboard", produces: "tea-leaf" },
+  {
+    id: "paper-stack",
+    name: "Stack of coloured paper",
+    produces: "folded-corner",
+  },
+  { id: "type-case", name: "Type case", produces: "ink-spot" },
 ];
 
 const imagePath = (id: string) => `assets/merge-items/${id}.webp`;
@@ -485,4 +533,16 @@ export function getItem(id: string): MergeItem {
   const item = itemsById.get(id);
   if (!item) throw new Error(`Unknown item: ${id}`);
   return item;
+}
+
+/** A generator and everything it can lead to, for when it leaves the board. */
+export function everythingFrom(generatorId: string): string[] {
+  const { produces, surprise } = getItem(generatorId);
+  const found = [generatorId];
+  for (const first of [produces, surprise]) {
+    for (let id = first; id; id = getItem(id).mergesInto ?? undefined) {
+      found.push(id);
+    }
+  }
+  return found;
 }

@@ -56,6 +56,17 @@ test("the archives test game starts at the chosen stage", () => {
   expect(parseGameState(state)).toEqual(state);
 });
 
+test("the story test game starts at the chosen stage, without who has left", () => {
+  const state = roomGame("story", 10);
+  expect(currentQuest(state)).toBe(projects.story[9]);
+  expect(state.completedQuests).toContain("archives-book");
+  expect(state.board).toContain("feather-basket");
+  expect(state.board).not.toContain("star-bucket");
+  expect(state.metShopkeeper).toBe(true);
+  expect(roomGame("story", 1).metShopkeeper).toBe(false);
+  expect(parseGameState(state)).toEqual(state);
+});
+
 test("the academy test game comes after every other room", () => {
   const state = roomGame("academy", 9);
   expect(currentQuest(state)).toBe(projects.academy[8]);

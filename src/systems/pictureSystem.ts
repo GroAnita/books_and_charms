@@ -3,13 +3,18 @@ import {
   LANTERN,
   courtyardLife,
   places,
+  shopkeeper,
 } from "../data/courtyard";
 import { getItem, items } from "../data/items";
 import { livingRooms, type LivingRoom } from "../data/livingRooms";
 import { projects, quests, rooms, type Quest } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { chainOf } from "./chainSystem";
-import { courtyardPlaces, restoredRooms } from "./courtyardSystem";
+import {
+  courtyardPlaces,
+  isShopkeeperHome,
+  restoredRooms,
+} from "./courtyardSystem";
 import { GIFTS } from "./giftSystem";
 import {
   currentQuest,
@@ -39,6 +44,7 @@ const files = new Map<string, string>([
     "courtyard-odin",
     "courtyard-mons-asleep",
     ...places.map(({ picture }) => picture),
+    shopkeeper.picture,
   ]),
 ]);
 
@@ -120,6 +126,7 @@ export function courtyardPictures(state: GameState): string[] {
     LANTERN,
     ...lifeAt(courtyardLife, restoredRooms(state).length),
     ...places.filter(({ id }) => found.includes(id)).map((place) => place.picture),
+    ...(isShopkeeperHome(state) ? [shopkeeper.picture] : []),
   ];
 }
 

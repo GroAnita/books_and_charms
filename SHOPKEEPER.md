@@ -3,9 +3,13 @@
 The eighth room, after the Forbidden Archives. The locked book is open, and someone inside just
 turned a page. Now the player steps in, and finally meets the last shopkeeper.
 
-This is a plan. Nothing here is built or drawn yet.
+All ten stages can be played, with plain tiles until the room is drawn. The first meeting, the
+pages, the generators that leave and the walk home are built too, with a simple figure in place
+of Juniper. Still to come with the drawings: the room itself, the colour that spreads,
+everything under “What moves”, and Mons walking over to the slippers. To try it, open
+http://localhost:5173/?story, or ?story=5 for the fifth stage.
 
-## The secret
+## The secrets
 
 **The book is about the player.** It has listened all along, and has written down everything the
 player has done since the first broken shelf. The shopkeeper borrowed it from the star
