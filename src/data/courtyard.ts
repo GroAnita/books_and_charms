@@ -139,6 +139,17 @@ export const courtyardLife: LivingRoom = {
     area: { x: 0, y: 0, width: 1024, height: 340 },
     starsFrom: { x: [240, 640], y: [40, 190] },
   },
+  // From the archives.
+  books: [
+    {
+      id: "flying-book-red",
+      x: 700,
+      y: 450,
+      width: 84,
+      loop: { width: 320, height: 90 },
+      from: 7,
+    },
+  ],
   // From the garden and the conservatory.
   fireflies: [{ x: 512, y: 1130, width: 780, height: 420, count: 9, from: 2 }],
   moonwings: [{ x: 230, y: 640, width: 260, height: 150, count: 3, from: 5 }],

@@ -12,8 +12,7 @@ mysterious but never frightening, and the only curse on the books is a bad mood.
 It opens after the first full shelf that follows the observatory, and is restored once. The
 story that connects it to the other rooms is in `WORLD.md`.
 
-All ten stages can be played, with plain tiles and other portraits until the room is drawn.
-What moves and the parts under “New in the game” are added with the drawings. To try it, open
+All ten stages are in the game, with their drawings and everything that moves. To try it, open
 http://localhost:5173/?archives, or ?archives=5 for the fifth stage.
 
 ## Everyone together
@@ -345,11 +344,8 @@ station more for each stage, and warmer light each time.
 
 ## Drawing list
 
-83 drawings. PNG with a transparent background, 1024 x 1024 px, except the library. Pieces are shown
-small, so one clear shape with few details works best.
-
-Good to start with: the library, the key wall, the key box and the eight keys. That is
-enough to build and play the first stage.
+All 83 are drawn and in the game. PNG with a transparent background, 1024 x 1024 px, except the library.
+Pieces are shown small, so one clear shape with few details works best.
 
 ### The library: 1 drawing, 1536 x 1024 px, no transparency
 

@@ -67,13 +67,15 @@ function livingPictures(picture: string): string[] {
 function lifeAt(room: LivingRoom, stage: number): string[] {
   const isHere = ({ from, until = Infinity }: { from: number; until?: number }) =>
     stage >= from && stage < until;
-  const { guests, plants = [], moonwings = [], orbit } = room;
+  const { guests, plants = [], moonwings = [], books = [], orbit, opening } = room;
   return [
     ...guests
       .filter(isHere)
       .flatMap(({ id, blinks }) => (blinks ? [id, `${id}-blink`] : [id])),
     ...plants.filter(isHere).map(({ id }) => id),
     ...(moonwings.some(isHere) ? [MOONWING] : []),
+    ...unique(books.filter(isHere).map(({ id }) => id)),
+    ...(opening && isHere(opening) ? [opening.id] : []),
     ...(orbit && isHere(orbit) ? orbit.planets.map(({ id }) => id) : []),
   ];
 }

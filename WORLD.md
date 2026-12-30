@@ -32,7 +32,7 @@ introduced the first time they ask for help.
 | Moonveil Academy | A classroom for witches and warlocks | | In the game |
 | The Midnight Conservatory | An abandoned enchanted greenhouse: magical flowers, carnivorous plants, small waterfalls, glowing mushrooms and botanical secrets | Mushrooms, enchanted flowers, magical vines, gardening tools, fairy lanterns, moonwing butterflies | In the game |
 | The Celestial Observatory | An ancient astronomy tower above the kingdom: telescopes, constellation maps and celestial instruments | Stardust, telescopes, meteorites, constellations, celestial jewellery, miniature planets | In the game |
-| The Forbidden Archives | A secret library beneath the academy: forgotten stories, enchanted manuscripts, locked books and ancient artefacts | Secret keys, cursed books, ancient seals, magical quills, lost manuscripts, enchanted artefacts | Can be played, not drawn yet |
+| The Forbidden Archives | A secret library beneath the academy: forgotten stories, enchanted manuscripts, locked books and ancient artefacts | Secret keys, cursed books, ancient seals, magical quills, lost manuscripts, enchanted artefacts | In the game |
 
 Butterflies are already a chain in the magical garden, and crystals in the dragon yard and
 the academy. New chains need names and drawings of their own, as a piece can only merge

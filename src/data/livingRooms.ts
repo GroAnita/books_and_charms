@@ -1,4 +1,5 @@
 import { academyLife } from "./academyLife";
+import { archivesLife } from "./archivesLife";
 import { conservatoryLife } from "./conservatoryLife";
 import { observatoryLife } from "./observatoryLife";
 
@@ -56,6 +57,16 @@ export interface Flyers extends Placed {
   count: number;
 }
 
+/** A book that glides in loops, with x and y in the middle of them. */
+export interface FlyingBook extends Placed {
+  /** Named after a file in public/assets/familiars/. */
+  id: string;
+  width: number;
+  loop: { width: number; height: number };
+  /** Flies here and rests, after this many finished stages. */
+  lands?: Placed;
+}
+
 /** Small planets that circle around something, and pass behind it. */
 export interface Orbit extends Placed {
   /** Named after files in public/assets/familiars/. */
@@ -80,7 +91,7 @@ export interface Constellation {
   lastStar: [number, number];
 }
 
-interface Area {
+export interface Area {
   x: number;
   y: number;
   width: number;
@@ -101,7 +112,7 @@ export interface LivingRoom {
   glows: Glow[];
   sparks: Sparks[];
   /** The glass where shooting stars pass, behind the frame of the window. */
-  sky: { area: Area; starsFrom: { x: [number, number]; y: [number, number] } };
+  sky?: { area: Area; starsFrom: { x: [number, number]; y: [number, number] } };
   steam?: Placed & { halfWidth: number };
   /** A ball with light swirling inside. */
   crystalBall?: Placed & { radius: number };
@@ -122,6 +133,16 @@ export interface LivingRoom {
   ripples?: (Placed & { width: number })[];
   fireflies?: Flyers[];
   moonwings?: Flyers[];
+  books?: FlyingBook[];
+  /** Someone who snores in the room picture. */
+  snores?: Placed[];
+  /** A curl that a quill writes in the air now and then. */
+  curl?: Placed & { width: number };
+  /**
+   * The closed drawing of something that is open in the room picture. It fades
+   * away, so it looks as if it opens. x and y are the middle of its foot.
+   */
+  opening?: Placed & { id: string; width: number };
   orbit?: Orbit;
   constellation?: Constellation;
 }
@@ -130,4 +151,5 @@ export const livingRooms: LivingRoom[] = [
   academyLife,
   conservatoryLife,
   observatoryLife,
+  archivesLife,
 ];

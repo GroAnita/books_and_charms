@@ -3,10 +3,12 @@ import {
   PICTURE,
   livingRooms,
   type Flyers,
+  type FlyingBook,
   type Glow,
   type Guest,
   type LivingRoom,
   type Sparks,
+  type Area,
 } from "../data/livingRooms";
 import { courtyardLife } from "../data/courtyard";
 import { MOONWING } from "../systems/pictureSystem";
@@ -24,6 +26,8 @@ const STRIPS = 26;
 /** How far a curtain billows, in pixels on the room picture. */
 const CURTAIN_SWAY = 9;
 const PLANT_SWAY = 7;
+/** How long the locked book stays closed, and how long it takes to open, in ms. */
+const OPENING = { wait: 1600, time: 2600 };
 const ADD = Phaser.BlendModes.ADD;
 
 /**
@@ -93,7 +97,15 @@ export class RoomLife {
       this.addWater();
     }
     this.addPlants(isStill);
+    if (!isStill) {
+      this.addOpening();
+      this.addCurl();
+      for (const { x, y } of this.here(room.snores)) {
+        this.addSnores(...this.place(x, y));
+      }
+    }
     for (const guest of this.here(room.guests)) this.addGuest(guest, isStill);
+    for (const book of this.here(room.books)) this.addBook(book, isStill);
     if (!isStill) {
       this.here(room.moonwings).forEach((area) => this.addMoonwings(area));
       this.here(room.fireflies).forEach((area) => this.addFireflies(area));
@@ -357,6 +369,122 @@ export class RoomLife {
     }
   }
 
+  /** A book that beats its pages like wings, or rests where it has landed. */
+  private addBook(book: FlyingBook, isStill: boolean) {
+    const { id, x, y, width, loop, lands } = book;
+    if (!this.scene.textures.exists(id)) return;
+    const wings = this.scene.add.image(0, 0, id).setOrigin(0.5, 1);
+    const scale = width / wings.width;
+    wings.setScale(scale).setTint(this.roomLight());
+    this.view.add(wings);
+    const restsAt = lands && this.stage >= lands.from ? lands : null;
+    if (isStill) {
+      const { x: left, y: top } = restsAt ?? book;
+      wings.setPosition(...this.place(left, top));
+      return;
+    }
+    if (!restsAt) {
+      const area = { x, y, ...loop, from: book.from };
+      const duration = Phaser.Math.Between(30000, 42000);
+      this.wander(wings, area, duration, (phase) => {
+        wings.setScale(scale, scale * (0.84 + 0.16 * Math.cos(phase * 24)));
+        wings.setAngle(9 * Math.sin(phase * 2));
+      });
+      return;
+    }
+    const [startX, startY] = this.place(x, y);
+    const [endX, endY] = this.place(restsAt.x, restsAt.y);
+    wings.setPosition(startX, startY);
+    const flight = { share: 0 };
+    this.tween({
+      targets: flight,
+      share: 1,
+      duration: Phaser.Math.Between(4500, 7500),
+      delay: Phaser.Math.Between(300, 1500),
+      ease: "Sine.easeInOut",
+      onUpdate: () => {
+        const { share } = flight;
+        const beat = 0.16 * (1 - share) * (1 - Math.cos(share * 30));
+        wings.setPosition(
+          Phaser.Math.Linear(startX, endX, share),
+          Phaser.Math.Linear(startY, endY, share) -
+            40 * Math.sin(share * Math.PI),
+        );
+        wings.setScale(scale, scale * (1 - beat));
+      },
+      onComplete: () =>
+        this.tween({
+          targets: wings,
+          scaleY: scale * 0.93,
+          duration: Phaser.Math.Between(2400, 3400),
+          yoyo: true,
+          repeat: -1,
+          ease: "Sine.easeInOut",
+        }),
+    });
+  }
+
+  /** Fades a closed drawing away, with the open one in the picture below. */
+  private addOpening() {
+    const { opening } = this.room;
+    if (!opening || this.stage < opening.from) return;
+    const { id, x, y, width } = opening;
+    if (!this.scene.textures.exists(id)) return;
+    const closed = this.scene.add
+      .image(...this.place(x, y), id)
+      .setOrigin(0.5, 1);
+    closed.setScale(width / closed.width);
+    this.view.add(closed);
+    this.tween({
+      targets: closed,
+      alpha: 0,
+      delay: OPENING.wait,
+      duration: OPENING.time,
+      ease: "Sine.easeInOut",
+      onComplete: () => closed.destroy(),
+    });
+  }
+
+  /** A glowing curl that is written slowly, and fades. */
+  private addCurl() {
+    const { curl } = this.room;
+    if (!curl || this.stage < curl.from) return;
+    const [x, y] = this.place(curl.x, curl.y);
+    const at = (share: number) => {
+      const turn = share * Math.PI * 4;
+      return [
+        x + (share - 0.5) * curl.width - Math.sin(turn) * curl.width * 0.24,
+        y + Math.cos(turn) * curl.width * 0.16,
+      ] as const;
+    };
+    this.nowAndThen(6000, 11000, () => {
+      const line = this.scene.add.graphics().setBlendMode(ADD);
+      this.view.add(line);
+      const pen = { share: 0 };
+      this.tween({
+        targets: pen,
+        share: 1,
+        duration: 2600,
+        ease: "Sine.easeInOut",
+        onUpdate: () => {
+          line.clear().lineStyle(4, 0xffc85a, 0.95).beginPath();
+          line.moveTo(...at(0));
+          for (let step = 0.02; step < pen.share; step += 0.02) {
+            line.lineTo(...at(step));
+          }
+          line.lineTo(...at(pen.share)).strokePath();
+        },
+      });
+      this.tween({
+        targets: line,
+        alpha: 0,
+        delay: 3000,
+        duration: 1600,
+        onComplete: () => line.destroy(),
+      });
+    });
+  }
+
   /** Lets something fly in loops of its own, back to where it started. */
   private wander(
     flyer: Phaser.GameObjects.Image,
@@ -448,10 +576,11 @@ export class RoomLife {
 
   /** A star that passes behind the window frame every now and then. */
   private addShootingStars(key: string) {
+    if (!this.room.sky) return;
     const { area, starsFrom } = this.room.sky;
     const sky = this.scene.add.container(0, 0);
     this.view.add(sky);
-    const frame = this.copyWindowFrame(key);
+    const frame = this.copyWindowFrame(key, area);
     if (!frame) return;
     const [left, top] = this.place(area.x, area.y);
     const cover = this.scene.add.image(left, top, frame).setOrigin(0);
@@ -611,8 +740,7 @@ export class RoomLife {
   }
 
   /** Copies the window without its blue panes. */
-  private copyWindowFrame(key: string) {
-    const { area } = this.room.sky;
+  private copyWindowFrame(key: string, area: Area) {
     return this.copyFromPicture(`${key}-window`, key, area, (context) => {
       const { width, height } = context.canvas;
       const image = context.getImageData(0, 0, width, height);
