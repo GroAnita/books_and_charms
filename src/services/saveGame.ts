@@ -5,6 +5,7 @@ import { findPlant } from "../data/storyPlants";
 import { projects, type ProjectId } from "../data/quests";
 import { newCard, type Card, type Square } from "../systems/bingoSystem";
 import { fullEnergy, type Energy } from "../systems/energySystem";
+import { parseGenerators } from "../systems/growSystem";
 import { MAX_RATING } from "../systems/storyGarden";
 import { COLUMNS, ROWS, type Board } from "../systems/mergeSystem";
 import type { DailyRequest } from "../systems/requestSystem";
@@ -105,6 +106,7 @@ export function parseGameState(
     lastGiftDay: typeof giftDay === "string" ? giftDay : null,
     request: "request" in saved ? parseRequest(saved.request) : null,
     metShopkeeper: "metShopkeeper" in saved && saved.metShopkeeper === true,
+    generators: "generators" in saved ? parseGenerators(saved.generators) : {},
   };
 }
 

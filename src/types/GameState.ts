@@ -2,6 +2,7 @@ import type { ThemeId } from "../data/cardThemes";
 import type { ProjectId } from "../data/quests";
 import type { Card } from "../systems/bingoSystem";
 import type { Energy } from "../systems/energySystem";
+import type { Growth } from "../systems/growSystem";
 import type { Board } from "../systems/mergeSystem";
 import type { DailyRequest } from "../systems/requestSystem";
 
@@ -29,4 +30,6 @@ export interface GameState {
   request: DailyRequest | null;
   /** True once the player has met the last shopkeeper. */
   metShopkeeper: boolean;
+  /** How far each generator has come. One that is not here is small and full. */
+  generators: Record<string, Growth>;
 }

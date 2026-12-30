@@ -1,3 +1,4 @@
+import { items } from "../data/items";
 import { projects, rooms, type ProjectId, type Quest } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
 import { storyPlants } from "../data/storyPlants";
@@ -9,6 +10,7 @@ import {
   suggestChallenge,
   type Card,
 } from "../systems/bingoSystem";
+import { HOLDS, largestSize } from "../systems/growSystem";
 import type { GameState } from "../types/GameState";
 import { clearGame, loadGame, useSaveSlot } from "./saveGame";
 
@@ -19,6 +21,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?yard plays one where the dragon yard begins. ?yard=5 starts at stage 5.
  * - ?academy, ?conservatory, ?observatory, ?archives and ?story do
  *   the same.
+ * - ?generators has generators of every size, and pieces to build with.
  * - ?courtyard has all rooms restored. ?courtyard=2 has the first two, and
  *   ?courtyard=0 is a new game.
  * - ?reset starts the game over, or a test game with ?garden&reset.
@@ -41,10 +44,12 @@ export async function useShortcuts(): Promise<GameState | null> {
   const stage = room ? url.searchParams.get(room) : null;
   const isBingo = url.searchParams.has("bingo");
   const isGarden = url.searchParams.has("garden");
+  const isGrowing = url.searchParams.has("generators");
   const courtyard = url.searchParams.get("courtyard");
   if (room) useSaveSlot(`${room}-test-${stage}`);
   else if (isBingo) useSaveSlot("bingo-test");
   else if (isGarden) useSaveSlot("garden-test");
+  else if (isGrowing) useSaveSlot("generators-test");
   else if (courtyard !== null) useSaveSlot(`courtyard-test-${courtyard}`);
   if (url.searchParams.has("reset")) {
     await clearGame();
@@ -52,11 +57,13 @@ export async function useShortcuts(): Promise<GameState | null> {
     url.searchParams.delete("reset");
     window.history.replaceState(null, "", url);
   }
-  const isTest = room || isBingo || isGarden || courtyard !== null;
+  const isTest =
+    room || isBingo || isGarden || isGrowing || courtyard !== null;
   if (!isTest || (await loadGame())) return null;
   if (room) return roomGame(room, Number(stage) || 1);
   if (isBingo) return finishedCardGame();
   if (isGarden) return restoredGame();
+  if (isGrowing) return growingGame();
   return courtyardGame(courtyard ? Number(courtyard) : rooms.length);
 }
 
@@ -131,6 +138,46 @@ export function roomGame(room: ProjectId, stage: number): GameState {
     ]),
     energy: { ...state.energy, amount: 3800 },
     metShopkeeper: room === "story" && stage > 1,
+    generators: fullGrown(),
+  };
+}
+
+/** Every generator as large as it gets, so a test game never has to wait. */
+function fullGrown(): GameState["generators"] {
+  const generators: GameState["generators"] = {};
+  for (const { id, produces } of items) {
+    if (!produces) continue;
+    const size = largestSize(id);
+    generators[id] = { size, parts: [], left: HOLDS[size], since: Date.now() };
+  }
+  return generators;
+}
+
+/** Small, medium and large generators, and what it takes to build them. */
+export function growingGame(): GameState {
+  const state = roomGame("story", 8);
+  const board: GameState["board"] = Array(state.board.length).fill(null);
+  const since = Date.now();
+  const generators = ["wood-basket", "toolbox", "inkwell", "feather-basket"];
+  generators.push("tea-cupboard", "star-bucket", "paper-stack", "type-case");
+  generators.push("ribbon-drawer");
+  generators.forEach((id, index) => (board[board.length - 1 - index] = id));
+  const pieces = ["log", "log", "hammer", "plank", "hammer", "book", "hammer"];
+  pieces.push("plank", "plank", "tool-kit", "silver-quill", "plank-stack");
+  pieces.push("tool-kit", "round-teapot", "twig", "twig");
+  pieces.forEach((id, index) => (board[index] = id));
+  return {
+    ...state,
+    board,
+    energy: { ...state.energy, amount: 300 },
+    generators: {
+      "wood-basket": { size: 1, parts: [], left: 7, since },
+      toolbox: { size: 1, parts: [], left: 3, since },
+      inkwell: { size: 1, parts: [], left: 0, since },
+      "feather-basket": { size: 2, parts: [], left: 40, since },
+      "tea-cupboard": { size: 2, parts: ["tool-kit"], left: 12, since },
+      "star-bucket": { size: 3, parts: [], left: 100, since },
+    },
   };
 }
 

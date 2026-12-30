@@ -452,6 +452,12 @@ canvas {
   box-shadow: 0 0 0 2px #8c3447;
 }
 
+/* A piece that is built into a generator already. */
+.parchment .step.built {
+  border-color: #2f6b3a;
+  background: #dcebc4;
+}
+
 /* An arrow to the next step, except at the end of a row or the chain. */
 .parchment .step:not(:nth-child(4n), :last-child)::after {
   position: absolute;
@@ -461,6 +467,29 @@ canvas {
   content: "▸" / "";
   font-size: 14px;
   transform: translateY(-50%);
+}
+
+.parchment .parts .step::after {
+  display: none;
+}
+
+.parchment .parts {
+  display: flex;
+  justify-content: center;
+}
+
+.parts .step {
+  flex: 0 1 80px;
+  padding-inline: 2px;
+}
+
+.size-stars {
+  color: #b27a1e;
+}
+
+.parchment .hint {
+  margin: 10px 0;
+  font-size: 14px;
 }
 
 .step img {

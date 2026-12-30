@@ -7,6 +7,13 @@ import { countRead } from "../systems/bingoSystem";
 import { refillEnergy, spendEnergy } from "../systems/energySystem";
 import { isGiftReady, openGift, useEnergyItem } from "../systems/giftSystem";
 import { chooseProduct, produceItem } from "../systems/generatorSystem";
+import {
+  HOLDS,
+  buildIn,
+  growthOf,
+  needsPart,
+  takeOne,
+} from "../systems/growSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
 import { picturesSoon } from "../systems/pictureSystem";
 import { canPutAway, putAway, takeBack } from "../systems/putAwaySystem";
@@ -32,6 +39,7 @@ import { ReadingBingo } from "../ui/ReadingBingo";
 import { StoryGarden } from "../ui/StoryGarden";
 import { showClues, showPages } from "../ui/clueNotes";
 import { showGiftClosed, showGiftOpened } from "../ui/dailyGift";
+import { showGeneratorCard } from "../ui/generatorCard";
 import { showItemGuide } from "../ui/itemGuide";
 import { showNoticeboard } from "../ui/noticeboard";
 import { showMagicResting } from "../ui/magicResting";
@@ -62,6 +70,13 @@ const CREAM = 0xfffaef;
 const TAP_DISTANCE = 10;
 const READY_ICON = "ready-icon";
 const PULSE = "pulse";
+const FEW_LEFT = "few-left";
+/** The small stars below a generator, which show its size. */
+const SIZE_STARS = { y: 37, apart: 17, size: 9 };
+/** A generator shows how many pieces are left from here. */
+const FEW = 5;
+/** How long a finger rests on a generator before its card opens, in ms. */
+const HOLD = 450;
 const TAP_SPARK = "tap-spark";
 /** Where the golden stars twinkle on a generator, and how big they are. */
 const SPARKLES = [
@@ -93,8 +108,11 @@ export class MergeScene extends Phaser.Scene {
   private pieces: (Piece | null)[] = [];
   /** True until the current press has moved far enough to be a drag. */
   private isTap = false;
-  /** Generators are ready while there is energy and room for a new item. */
-  private generatorsReady = true;
+  /** Opens the card of a generator, unless the finger moves or lets go. */
+  private hold: Phaser.Time.TimerEvent | null = null;
+  private wasHeld = false;
+  /** The light around generators that need the piece being dragged. */
+  private welcomes: Phaser.GameObjects.Graphics[] = [];
 
   constructor() {
     super("MergeScene");
@@ -140,12 +158,7 @@ export class MergeScene extends Phaser.Scene {
     this.taskCards = new TaskCards(this, this.state, this.artwork, {
       onDone: (task, spot) => this.finishTask(task, spot),
       onOpenRoom: () => this.roomView.open(),
-      onShowItem: (itemId) =>
-        showItemGuide(itemId, {
-          parchment: this.parchment,
-          board: this.state.board,
-          onShowCell: (cell) => this.pointOut(cell),
-        }),
+      onShowItem: (itemId) => this.showItem(itemId),
     });
     this.roomView = new RoomView(this, this.state, this.artwork, {
       onShelfFull: () => this.readingBingo.showChallenge(),
@@ -230,6 +243,7 @@ export class MergeScene extends Phaser.Scene {
             this.courtyard.enter();
             this.time.delayedCall(700, () => this.pointOut(cell));
           },
+          onShowGenerator: (id) => this.showGenerator(id),
         }),
       onShowBingo: () => this.readingBingo.showCard(),
     });
@@ -243,6 +257,23 @@ export class MergeScene extends Phaser.Scene {
     }
     this.showNoticeboard();
     if (state) this.parchment.sparkle();
+  }
+
+  private showItem(itemId: string) {
+    showItemGuide(itemId, {
+      parchment: this.parchment,
+      board: this.state.board,
+      onShowCell: (cell) => this.pointOut(cell),
+      onShowGenerator: (id) => this.showGenerator(id),
+    });
+  }
+
+  private showGenerator(id: string) {
+    showGeneratorCard(id, {
+      parchment: this.parchment,
+      getState: () => this.state,
+      onShowItem: (itemId) => this.showItem(itemId),
+    });
   }
 
   private showClues() {
@@ -283,6 +314,7 @@ export class MergeScene extends Phaser.Scene {
     }
     const asked = newRequest(this.state, Date.now());
     if (asked) this.updateState(asked);
+    this.refreshGenerators();
     // They wait until the player is there to see them arrive.
     if (!this.courtyard.isOpen) this.bringGenerators();
   }
@@ -427,6 +459,14 @@ export class MergeScene extends Phaser.Scene {
 
   private onDragStart(_pointer: Phaser.Input.Pointer, piece: Piece) {
     this.isTap = true;
+    this.wasHeld = false;
+    const id = this.state.board[this.pieces.indexOf(piece)];
+    if (id && getItem(id).produces) {
+      this.hold = this.time.delayedCall(HOLD, () => {
+        this.wasHeld = true;
+        this.showGenerator(id);
+      });
+    }
     this.tweens.killTweensOf(piece);
     this.children.bringToTop(piece);
     piece.setScale(1.12).setAngle(0);
@@ -438,10 +478,14 @@ export class MergeScene extends Phaser.Scene {
     x: number,
     y: number,
   ) {
+    // Its card is open, so the piece stays where it is.
+    if (this.wasHeld) return;
     if (this.isTap && pointer.getDistance() > TAP_DISTANCE) {
       this.isTap = false;
+      this.hold?.remove();
       const id = this.state.board[this.pieces.indexOf(piece)];
       this.putAwayBasket.invite(canPutAway(id));
+      this.welcome(id);
     }
     piece.setPosition(x, y);
   }
@@ -449,11 +493,15 @@ export class MergeScene extends Phaser.Scene {
   private onDragEnd(_pointer: Phaser.Input.Pointer, piece: Piece) {
     piece.setScale(1);
     this.putAwayBasket.invite(false);
+    this.hold?.remove();
+    this.tweens.killTweensOf(this.welcomes);
+    this.welcomes.forEach((light) => light.destroy());
+    this.welcomes = [];
     const from = this.pieces.indexOf(piece);
     if (this.isTap) {
       const { x, y } = this.cellCentre(from);
       piece.setPosition(x, y);
-      this.onTap(piece, from);
+      if (!this.wasHeld) this.onTap(piece, from);
       return;
     }
 
@@ -463,6 +511,7 @@ export class MergeScene extends Phaser.Scene {
     }
 
     const to = this.cellAt(piece.x, piece.y);
+    if (this.buildIn(piece, from, to)) return;
     const result = dropPiece(this.state.board, from, to);
 
     if (result.kind === "rejected") {
@@ -487,6 +536,102 @@ export class MergeScene extends Phaser.Scene {
     const upgraded = this.createPiece(result.itemId, to);
     this.pieces[to] = upgraded;
     this.popIn(upgraded);
+  }
+
+  /** Puts a light around the generators that need this piece to grow. */
+  private welcome(itemId: string | null) {
+    this.state.board.forEach((id, cell) => {
+      const generator = this.pieces[cell];
+      if (!generator || !needsPart(this.state, id, itemId)) return;
+      const light = this.add.graphics();
+      light.fillStyle(0xffd257, 0.3).fillRoundedRect(-46, -46, 92, 92, 16);
+      light.lineStyle(5, 0xffd257).strokeRoundedRect(-46, -46, 92, 92, 16);
+      generator.addAt(light, 0);
+      this.welcomes.push(light);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      this.tweens.add({
+        targets: light,
+        alpha: 0.45,
+        duration: 600,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+    });
+  }
+
+  /** Builds a piece into the generator it was dropped on, if that needs it. */
+  private buildIn(part: Piece, from: number, to: number): boolean {
+    const result = buildIn(this.state, from, to, Date.now());
+    const generator = this.pieces[to];
+    const id = this.state.board[to];
+    if (!result || !generator || !id) return false;
+    this.pieces[from] = null;
+    this.updateState(result.state);
+    part.disableInteractive();
+    this.tweens.killTweensOf(part);
+    this.tweens.add({
+      targets: part,
+      ...this.cellCentre(to),
+      scale: 0.2,
+      duration: 220,
+      ease: "Quad.easeIn",
+      onComplete: () => part.destroy(),
+    });
+    this.burst(generator);
+    this.tweens.killTweensOf(generator);
+    if (!result.hasGrown) {
+      generator.setPosition(this.cellCentre(to).x, this.cellCentre(to).y);
+      this.tweens.add({
+        targets: generator,
+        scale: { from: 1, to: 1.14 },
+        duration: 160,
+        yoyo: true,
+      });
+      return true;
+    }
+    generator.destroy();
+    const grown = this.createPiece(id, to);
+    this.pieces[to] = grown;
+    grown.setScale(0.55);
+    this.tweens.add({
+      targets: grown,
+      scale: 1,
+      duration: 900,
+      ease: "Back.easeOut",
+    });
+    this.time.delayedCall(260, () => this.burst(this.cellCentre(to)));
+    this.sayAbove(to, `Holds ${HOLDS[growthOf(this.state, id, Date.now()).size]} now!`);
+    return true;
+  }
+
+  /** A few words that rise from a cell, and fade. */
+  private sayAbove(cell: number, words: string) {
+    const { x, y } = this.cellCentre(cell);
+    const text = this.add
+      .text(x, y - 66, words, {
+        fontFamily: FONT,
+        fontSize: 32,
+        color: "#ffe08a",
+        stroke: "#083c39",
+        strokeThickness: 10,
+      })
+      .setOrigin(0.5);
+    // Stays inside the screen, also above the first and last columns.
+    text.setX(Phaser.Math.Clamp(x, text.width / 2 + 12, 708 - text.width / 2));
+    this.tweens.add({
+      targets: text,
+      y: y - 120,
+      duration: 2200,
+      ease: "Sine.easeOut",
+    });
+    this.tweens.add({
+      targets: text,
+      alpha: 0,
+      delay: 1500,
+      duration: 700,
+      onComplete: () => text.destroy(),
+    });
   }
 
   private putAway(piece: Piece, from: number) {
@@ -549,6 +694,13 @@ export class MergeScene extends Phaser.Scene {
       return;
     }
 
+    const generators = takeOne(this.state, id, Date.now());
+    if (!generators) {
+      this.wobble(piece);
+      this.showGenerator(id);
+      return;
+    }
+
     const energy = spendEnergy(this.state.energy, Date.now());
     if (!energy) {
       this.wobble(piece);
@@ -556,7 +708,7 @@ export class MergeScene extends Phaser.Scene {
       return;
     }
 
-    this.updateState({ ...this.state, board: result.board, energy });
+    this.updateState({ ...this.state, board: result.board, energy, generators });
     this.burst(piece);
     const made = this.createPiece(result.itemId, from);
     this.pieces[result.cell] = made;
@@ -630,7 +782,11 @@ export class MergeScene extends Phaser.Scene {
     piece.setSize(PIECE, PIECE);
     piece.setInteractive({ draggable: true, useHandCursor: true });
     const { produces, energy } = getItem(id);
-    if (produces) this.addReadyIcon(piece);
+    if (produces) {
+      this.addReadyIcon(piece);
+      this.addSize(piece, id);
+      this.refreshGenerator(piece, id);
+    }
     if (energy) piece.add(this.createEnergyLabel(energy));
     return piece;
   }
@@ -668,6 +824,30 @@ export class MergeScene extends Phaser.Scene {
     this.startPulse(pulse);
   }
 
+  /** One, two or three small stars, and how many pieces are left when few. */
+  private addSize(piece: Piece, id: string) {
+    const { size } = growthOf(this.state, id, Date.now());
+    const { y, apart } = SIZE_STARS;
+    const width = size * apart + 8;
+    const plate = this.add.graphics();
+    plate.fillStyle(0x2a1836, 0.92);
+    plate.fillRoundedRect(-width / 2, y - 10, width, 20, 10);
+    piece.add(plate);
+    for (let index = 0; index < size; index++) {
+      const star = this.createStar(SIZE_STARS.size);
+      piece.add(star.setPosition((index - (size - 1) / 2) * apart, y));
+    }
+    const paper = this.add.graphics();
+    paper.fillStyle(0x2a1836).fillCircle(0, 0, 14);
+    paper.lineStyle(2, GOLD).strokeCircle(0, 0, 14);
+    const number = this.add
+      .text(0, 0, "", { fontFamily: FONT, fontSize: 19, color: "#ffe08a" })
+      .setOrigin(0.5)
+      .setName("number");
+    const badge = this.add.container(-34, -30, [paper, number]);
+    piece.add(badge.setName(FEW_LEFT).setVisible(false));
+  }
+
   private startPulse(pulse: Piece) {
     this.tweens.add({
       targets: pulse,
@@ -679,21 +859,35 @@ export class MergeScene extends Phaser.Scene {
     });
   }
 
-  /** Hides the floating stars when nothing can be made, and brings them back. */
   private refreshGenerators() {
+    this.state.board.forEach((id, cell) => {
+      const piece = this.pieces[cell];
+      if (id && piece && getItem(id).produces) this.refreshGenerator(piece, id);
+    });
+  }
+
+  /**
+   * Hides the floating stars when nothing can be made, and brings them back.
+   * An empty generator is paler while it rests.
+   */
+  private refreshGenerator(piece: Piece, id: string) {
     const { board, energy } = this.state;
-    const ready = board.includes(null) && energy.amount > 0;
-    if (ready === this.generatorsReady) return;
-    this.generatorsReady = ready;
-    for (const piece of this.pieces) {
-      const icon = piece?.getByName(READY_ICON);
-      const pulse = piece?.getByName(PULSE) as Piece | null | undefined;
-      if (!icon || !pulse) continue;
-      this.tweens.add({ targets: icon, alpha: ready ? 1 : 0, duration: 250 });
-      this.tweens.killTweensOf(pulse);
-      if (ready) this.startPulse(pulse);
-      else this.tweens.add({ targets: pulse, scale: 1, duration: 250 });
-    }
+    const { left } = growthOf(this.state, id, Date.now());
+    const badge = piece.getByName(FEW_LEFT) as Piece | null;
+    const icon = piece.getByName(READY_ICON);
+    const pulse = piece.getByName(PULSE) as Piece | null;
+    if (!badge || !icon || !pulse) return;
+    badge.setVisible(left <= FEW);
+    (badge.getByName("number") as Phaser.GameObjects.Text).setText(`${left}`);
+    pulse.setAlpha(left > 0 ? 1 : 0.5);
+
+    const ready = board.includes(null) && energy.amount > 0 && left > 0;
+    if (ready === (piece.getData("ready") ?? true)) return;
+    piece.setData("ready", ready);
+    this.tweens.add({ targets: icon, alpha: ready ? 1 : 0, duration: 250 });
+    this.tweens.killTweensOf(pulse);
+    if (ready) this.startPulse(pulse);
+    else this.tweens.add({ targets: pulse, scale: 1, duration: 250 });
   }
 
   /** Releases tiny golden sparkles. */
