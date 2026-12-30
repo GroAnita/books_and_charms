@@ -5,7 +5,7 @@ import {
   places,
   shopkeeper,
 } from "../data/courtyard";
-import { getItem, items } from "../data/items";
+import { getItem, imagePath, items } from "../data/items";
 import { livingRooms, type LivingRoom } from "../data/livingRooms";
 import { projects, quests, rooms, type Quest } from "../data/quests";
 import type { GameState } from "../types/GameState";
@@ -16,6 +16,7 @@ import {
   restoredRooms,
 } from "./courtyardSystem";
 import { GIFTS } from "./giftSystem";
+import { pictureOf } from "./growSystem";
 import {
   currentQuest,
   currentTasks,
@@ -30,6 +31,9 @@ export const LOGO = "moonlit-bookshop-logo";
 /** Where each picture is, by the name it is used by in the game. */
 const files = new Map<string, string>([
   ...items.map(({ id, image }): [string, string] => [id, image]),
+  ...items
+    .flatMap(({ grown = [] }) => grown)
+    .map((key): [string, string] => [key, imagePath(key)]),
   ["gift-chest", "assets/ui/gift-chest.webp"],
   [LOGO, `assets/ui/${LOGO}.webp`],
   ["story-seed", "assets/plants/story-seed.webp"],
@@ -149,8 +153,10 @@ export function picturesNow(state: GameState): string[] {
   return unique([
     "gift-chest",
     portraits(quest)[0],
-    ...state.board.filter((id) => id !== null),
-    ...(quest.brings ?? []),
+    ...state.board
+      .filter((id) => id !== null)
+      .map((id) => pictureOf(state, id)),
+    ...(quest.brings ?? []).map((id) => pictureOf(state, id)),
     ...cards.flatMap(({ needs }) => needs.map(({ itemId }) => itemId)),
   ]);
 }
@@ -163,6 +169,8 @@ export function picturesSoon(state: GameState): string[] {
     ...picturesNow(state),
     ...roomPictures(currentRoomPicture(state)),
     ...GIFTS.flat(),
+    // A generator can grow at any time.
+    ...state.board.flatMap((id) => (id && getItem(id).grown) || []),
     ...piecesFor(state),
     ...(isProjectDone(state) ? [] : revealPictures(quest)),
     ...picturesNow(next),

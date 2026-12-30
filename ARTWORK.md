@@ -31,7 +31,7 @@ Tap a generator on the board and it makes a new item.
 | Item    | Makes  | File name      | Drawn |
 | ------- | ------ | -------------- | ----- |
 | Toolbox | Mallet | `toolbox.webp` | [x]   |
-| Wood basket | Twig | `wood-basket.webp` | [x] |
+| Twig tree | Twig | `twig-tree.webp`, `twig-tree-medium.webp`, `twig-tree-large.webp` | [x] |
 | Inkwell | Page | `inkwell.webp` | [x] |
 
 ## Books

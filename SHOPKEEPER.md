@@ -353,7 +353,7 @@ feather basket stays to the end, as an ending needs a quill.
 | Stack of coloured paper | Folded corner | 4 |
 | Type case | Ink spot | 6 |
 
-With the wood basket, toolbox and inkwell there are never more than 9 generators at once, against
+With the twig tree, toolbox and inkwell there are never more than 9 generators at once, against
 12 in the archives. That leaves at least 54 of the 63 cells for pieces.
 
 ## What moves

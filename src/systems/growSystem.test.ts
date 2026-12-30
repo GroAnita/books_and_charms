@@ -81,8 +81,8 @@ describe("recipes", () => {
 
 describe("building", () => {
   it("takes pieces one at a time, in any order, and then grows and is full", () => {
-    let state = newGame(["hammer", "log", "log", "wood-basket", "log"], NOW);
-    state = { ...state, generators: takeOne(state, "wood-basket", NOW)! };
+    let state = newGame(["hammer", "log", "log", "twig-tree", "log"], NOW);
+    state = { ...state, generators: takeOne(state, "twig-tree", NOW)! };
     const first = buildIn(state, 0, 3, NOW)!;
     expect(first.hasGrown).toBe(false);
     expect(first.state.board[0]).toBeNull();
@@ -90,13 +90,13 @@ describe("building", () => {
     expect(second.hasGrown).toBe(false);
     const third = buildIn(second.state, 2, 3, NOW)!;
     expect(third.hasGrown).toBe(true);
-    expect(growthOf(third.state, "wood-basket", NOW)).toEqual({
+    expect(growthOf(third.state, "twig-tree", NOW)).toEqual({
       size: 2,
       parts: [],
       left: HOLDS[2],
       since: NOW,
     });
-    expect(third.state.board).toEqual([null, null, null, "wood-basket", "log"]);
+    expect(third.state.board).toEqual([null, null, null, "twig-tree", "log"]);
   });
 
   it("refuses what is not needed", () => {
@@ -119,7 +119,7 @@ describe("saved generators", () => {
       twig: good,
       renamed: good,
       inkwell: { ...good, size: 7 },
-      "wood-basket": { ...good, left: "many" },
+      "twig-tree": { ...good, left: "many" },
       "furniture-crate": { ...good, size: 3, left: 999 },
       "tea-cupboard": { ...good, parts: ["hammer", "hammer", "twig"] },
     };

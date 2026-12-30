@@ -1,12 +1,14 @@
 import { getItem } from "../data/items";
 import { chainOf, madeFrom, sourceOf } from "../systems/chainSystem";
-import type { Board } from "../systems/mergeSystem";
+import { pictureOf } from "../systems/growSystem";
+import { pictureFile } from "../systems/pictureSystem";
+import type { GameState } from "../types/GameState";
 import type { MergeItem } from "../types/MergeItem";
 import { button, element, type Parchment } from "./Parchment";
 
 interface Options {
   parchment: Parchment;
-  board: Board;
+  state: GameState;
   /** Points out the piece in this cell once the popup is closed. */
   onShowCell: (cell: number) => void;
   /** Opens the card with the size of a generator. */
@@ -48,7 +50,7 @@ function createSource(itemId: string, options: Options) {
     box.append(element("p", {}, "These come with your daily gift."));
     return box;
   }
-  const cell = options.board.indexOf(source.id);
+  const cell = options.state.board.indexOf(source.id);
   const isSurprise = source.surprise === chainOf(itemId)[0].id;
   let hint = "Tap it on the board to get the first piece.";
   if (isSurprise) {
@@ -58,7 +60,7 @@ function createSource(itemId: string, options: Options) {
     hint = "It arrives as soon as there is an empty space on the board.";
   }
   box.append(
-    picture(source),
+    picture(source, pictureFile(pictureOf(options.state, source.id))),
     element(
       "div",
       {},
@@ -81,8 +83,8 @@ function createSource(itemId: string, options: Options) {
 }
 
 /** The drawing, or the item's name until there is one. */
-function picture({ image, name }: MergeItem) {
-  const drawing = element("img", { src: image, alt: "" });
+function picture({ image, name }: MergeItem, src = image) {
+  const drawing = element("img", { src, alt: "" });
   drawing.addEventListener("error", () => {
     drawing.replaceWith(element("span", { className: "undrawn" }, name));
   });

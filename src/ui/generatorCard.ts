@@ -6,9 +6,11 @@ import {
   growthOf,
   largestSize,
   partsFor,
+  pictureOf,
   type Growth,
   type Size,
 } from "../systems/growSystem";
+import { pictureFile } from "../systems/pictureSystem";
 import type { GameState } from "../types/GameState";
 import { button, element, type Parchment } from "./Parchment";
 
@@ -24,7 +26,8 @@ interface Options {
 /** How large a generator is, what is left in it and what it needs to grow. */
 export function showGeneratorCard(generatorId: string, options: Options) {
   const { parchment, getState, onShowItem } = options;
-  const { name, image } = getItem(generatorId);
+  const { name } = getItem(generatorId);
+  const image = pictureFile(pictureOf(getState(), generatorId));
   const now = () => growthOf(getState(), generatorId, Date.now());
   const growth = now();
   const { size } = growth;

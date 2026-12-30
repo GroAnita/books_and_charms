@@ -1,4 +1,4 @@
-import { getItem, isItemId } from "../data/items";
+import { getItem, isItemId, renamed } from "../data/items";
 import { materialsFor, stopsAtMedium, type Recipe } from "../data/recipes";
 import type { GameState } from "../types/GameState";
 import { chainOf } from "./chainSystem";
@@ -54,6 +54,13 @@ export function takeOne(
     ...state.generators,
     [generatorId]: { ...growth, left: growth.left - 1 },
   };
+}
+
+/** The name of the drawing of a piece. Some generators have one for each size. */
+export function pictureOf(state: WithGrowth, id: string): string {
+  const { grown } = getItem(id);
+  const size = state.generators[id]?.size ?? 1;
+  return (size > 1 && grown?.[size - 2]) || id;
 }
 
 export function largestSize(generatorId: string): Size {
@@ -135,7 +142,8 @@ export function buildIn(
 export function parseGenerators(saved: unknown): GameState["generators"] {
   if (typeof saved !== "object" || saved === null) return {};
   const found: GameState["generators"] = {};
-  for (const [id, value] of Object.entries(saved)) {
+  for (const [savedId, value] of Object.entries(saved)) {
+    const id = renamed[savedId] ?? savedId;
     if (!isItemId(id) || !getItem(id).produces) continue;
     if (typeof value !== "object" || value === null) continue;
     const { size, parts, left, since } = value as Partial<Growth>;

@@ -8,6 +8,8 @@ export interface MergeItem {
   mergesInto: string | null;
   /** The item this piece makes when tapped. Only generators have one. */
   produces?: string;
+  /** Drawings for when a generator is medium and large, if it has its own. */
+  grown?: [medium: string, large: string];
   /** What a generator makes now and then, while a task still needs it. */
   surprise?: string;
   /** The energy this piece gives when tapped. Only energy pieces have it. */

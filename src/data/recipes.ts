@@ -18,7 +18,7 @@ const materials: Record<string, { medium: Recipe; large: Recipe }> = {
 };
 
 const baskets = [
-  "wood-basket",
+  "twig-tree",
   "sewing-basket",
   "gardening-basket",
   "fruit-basket",
