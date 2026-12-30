@@ -30,6 +30,13 @@ describe("parseGameState", () => {
       generators: {
         toolbox: { size: 2, parts: ["tool-kit"], left: 9, since: 1000 },
       },
+      letters: {
+        sent: 4,
+        day: "2026-12-30",
+        hasLetter: true,
+        isRead: true,
+        answers: { 4: 1 },
+      },
     };
     expect(parseGameState(state)).toEqual(state);
   });

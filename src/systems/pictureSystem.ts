@@ -19,6 +19,7 @@ import {
 } from "./courtyardSystem";
 import { GIFTS } from "./giftSystem";
 import { pictureOf } from "./growSystem";
+import { letterPieces } from "./letterSystem";
 import {
   currentQuest,
   currentTasks,
@@ -175,6 +176,7 @@ export function picturesSoon(state: GameState): string[] {
     ...picturesNow(state),
     ...roomPictures(currentRoomPicture(state)),
     ...GIFTS.flat(),
+    ...letterPieces(state),
     // A generator can grow at any time.
     ...state.board.flatMap((id) => (id && getItem(id).grown) || []),
     ...piecesFor(state),

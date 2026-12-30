@@ -26,7 +26,8 @@ dragon yard, with plenty of energy, and `?yard=5` starts at its fifth stage.
 `?academy`, `?conservatory`, `?observatory`, `?archives` and `?story` do the same for those
 rooms.
 `?courtyard=3` shows the start screen with three rooms restored. `?generators` has
-generators of every size, and pieces to build with.
+generators of every size, and pieces to build with. `?letters` has the first letter from the
+academy, and `?letters=12` the twelfth.
 `?bingo` has a bingo card that was just finished, to try the themes. Add `&reset`
 to start a test game over. The shortcuts do nothing in the finished build.
 
@@ -126,6 +127,11 @@ The noticeboard has one small request from Mons each day, for a piece that the p
 generators can make. He gives what the piece costs and 6 energy more. A missed day costs
 nothing. The rules are in `src/systems/requestSystem.ts` and what he says in
 `src/data/monsNotes.ts`.
+
+## Letters from the Academy
+
+The day after the academy is finished, a letterbox arrives in the courtyard. Its 24 letters
+are in `src/data/letters.ts`, and new ones can be added at the end. See `LETTERS.md`.
 
 ## Energy
 

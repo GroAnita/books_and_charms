@@ -7,13 +7,19 @@ export const GROUND = "courtyard-ground";
 /** Stands in the courtyard after the first room, and on the board as the way out. */
 export const LANTERN = "courtyard-lantern";
 
-export type PlaceId = "chest" | "journal" | "noticeboard" | "stall";
+export type PlaceId =
+  | "chest"
+  | "journal"
+  | "letterbox"
+  | "noticeboard"
+  | "stall";
 
 export interface Place {
   id: PlaceId;
   /** Named after a file in public/assets/courtyard/. */
   picture: string;
-  label: string;
+  /** Nothing when the picture says enough. */
+  label?: string;
   /** The middle of its foot, and how wide it is, on the 720 x 1280 screen. */
   x: number;
   y: number;
@@ -37,6 +43,13 @@ export const places: Place[] = [
     x: 596,
     y: 1000,
     width: 218,
+  },
+  {
+    id: "letterbox",
+    picture: "courtyard-letterbox",
+    x: 432,
+    y: 1086,
+    width: 84,
   },
   {
     id: "chest",

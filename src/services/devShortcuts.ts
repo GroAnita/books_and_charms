@@ -1,4 +1,5 @@
 import { items } from "../data/items";
+import { letters } from "../data/letters";
 import { projects, rooms, type ProjectId, type Quest } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
 import { storyPlants } from "../data/storyPlants";
@@ -22,6 +23,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?academy, ?conservatory, ?observatory, ?archives and ?story do
  *   the same.
  * - ?generators has generators of every size, and pieces to build with.
+ * - ?letters has the first letter from the academy. ?letters=12 has the twelfth.
  * - ?courtyard has all rooms restored. ?courtyard=2 has the first two, and
  *   ?courtyard=0 is a new game.
  * - ?reset starts the game over, or a test game with ?garden&reset.
@@ -45,11 +47,13 @@ export async function useShortcuts(): Promise<GameState | null> {
   const isBingo = url.searchParams.has("bingo");
   const isGarden = url.searchParams.has("garden");
   const isGrowing = url.searchParams.has("generators");
+  const letter = url.searchParams.get("letters");
   const courtyard = url.searchParams.get("courtyard");
   if (room) useSaveSlot(`${room}-test-${stage}`);
   else if (isBingo) useSaveSlot("bingo-test");
   else if (isGarden) useSaveSlot("garden-test");
   else if (isGrowing) useSaveSlot("generators-test");
+  else if (letter !== null) useSaveSlot(`letters-test-${letter}`);
   else if (courtyard !== null) useSaveSlot(`courtyard-test-${courtyard}`);
   if (url.searchParams.has("reset")) {
     await clearGame();
@@ -58,12 +62,18 @@ export async function useShortcuts(): Promise<GameState | null> {
     window.history.replaceState(null, "", url);
   }
   const isTest =
-    room || isBingo || isGarden || isGrowing || courtyard !== null;
+    room ||
+    isBingo ||
+    isGarden ||
+    isGrowing ||
+    letter !== null ||
+    courtyard !== null;
   if (!isTest || (await loadGame())) return null;
   if (room) return roomGame(room, Number(stage) || 1);
   if (isBingo) return finishedCardGame();
   if (isGarden) return restoredGame();
   if (isGrowing) return growingGame();
+  if (letter !== null) return letterGame(Number(letter) || 1);
   return courtyardGame(courtyard ? Number(courtyard) : rooms.length);
 }
 
@@ -177,6 +187,22 @@ export function growingGame(): GameState {
       "feather-basket": { size: 2, parts: [], left: 40, since },
       "tea-cupboard": { size: 2, parts: ["tool-kit"], left: 12, since },
       "star-bucket": { size: 3, parts: [], left: 100, since },
+    },
+  };
+}
+
+/** This letter has just come, and the ones before it were answered. */
+export function letterGame(number: number): GameState {
+  const sent = Math.min(Math.max(number, 1), letters.length) - 1;
+  const answered = letters.slice(0, sent).filter(({ answers }) => answers);
+  return {
+    ...roomGame("conservatory", 1),
+    letters: {
+      sent,
+      day: "2026-01-01",
+      hasLetter: true,
+      isRead: false,
+      answers: Object.fromEntries(answered.map(({ number }) => [number, 0])),
     },
   };
 }

@@ -1,6 +1,7 @@
 import { projects, type ProjectId } from "../data/quests";
 import { roomNames } from "../data/roomNames";
 import { restoredRooms } from "../systems/courtyardSystem";
+import { lettersRead } from "../systems/letterSystem";
 import { pictureFile } from "../systems/pictureSystem";
 import { cluesFound, currentQuest, pagesFound } from "../systems/questSystem";
 import type { GameState } from "../types/GameState";
@@ -12,6 +13,7 @@ interface Options {
   onVisit: (room: ProjectId) => void;
   onShowClues: () => void;
   onShowPages: () => void;
+  onShowLetters: () => void;
   onShowAlbum: () => void;
 }
 
@@ -21,6 +23,7 @@ export function showStorySoFar(options: Options) {
   const rooms = restoredRooms(state);
   const clues = cluesFound(state).length;
   const pages = pagesFound(state).length;
+  const letters = lettersRead(state).length;
   parchment.show(
     "The story so far",
     element("p", { className: "now" }, `Now: ${currentQuest(state).title}`),
@@ -29,6 +32,9 @@ export function showStorySoFar(options: Options) {
       : []),
     ...(state.metShopkeeper
       ? [button(`The book about you (${pages} ${pages === 1 ? "page" : "pages"})`, options.onShowPages)]
+      : []),
+    ...(letters > 0
+      ? [button(`From the Academy (${letters} ${letters === 1 ? "letter" : "letters"})`, options.onShowLetters)]
       : []),
     ...(state.finishedCards.length > 0
       ? [button("My Album", options.onShowAlbum)]

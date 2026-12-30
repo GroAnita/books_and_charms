@@ -40,7 +40,9 @@ it("places arrive one by one and never leave again", () => {
 });
 
 it("every place has a spot in the courtyard", () => {
-  expect(places.map(({ id }) => id).sort()).toEqual([...ALL].sort());
+  expect(places.map(({ id }) => id).sort()).toEqual(
+    [...ALL, "letterbox"].sort(),
+  );
 });
 
 it.each([0, 1, 2, 3, 4, 5, 6])("everything is drawn after %i rooms", (count) => {

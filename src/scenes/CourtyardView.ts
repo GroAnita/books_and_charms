@@ -18,6 +18,7 @@ import {
 } from "../systems/courtyardSystem";
 import { isGiftReady } from "../systems/giftSystem";
 import { LOGO } from "../systems/pictureSystem";
+import { isPostWaiting } from "../systems/letterSystem";
 import { isRequestOpen } from "../systems/requestSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createBadge } from "./buttons";
@@ -31,6 +32,8 @@ const LAMP = { x: 262, y: 1190, height: 88 };
 const LABEL_GAP = 24;
 /** On the top corner of the noticeboard, while Mons waits for something. */
 const BADGE = { x: 680, y: 790 };
+/** On the corner of the letterbox. */
+const POST_MARK = { x: 472, y: 966 };
 /** Above the board and the room. */
 /** How far the sky and the ground go in behind the picture, in its pixels. */
 const OVERLAP = 30;
@@ -55,7 +58,7 @@ interface Options {
 /** What stands on the ground, with its name. */
 interface Stand {
   image: Phaser.GameObjects.Image;
-  label: Phaser.GameObjects.Container;
+  label?: Phaser.GameObjects.Container;
 }
 
 /** The start screen, where the scenery is the menu. */
@@ -69,6 +72,9 @@ export class CourtyardView {
   private ground: Phaser.GameObjects.Container;
   private doorSign: Phaser.GameObjects.Container;
   private stands = new Map<PlaceId, Stand>();
+  private postMark: Phaser.GameObjects.Container | null = null;
+  private postIsWaiting = false;
+  private shake: Phaser.Tweens.Tween | null = null;
   private life: RoomLife | null = null;
   private lamp: Phaser.GameObjects.Image | null = null;
   /** The number of restored rooms that the courtyard is drawn for. */
@@ -170,6 +176,7 @@ export class CourtyardView {
     if (isShopkeeperHome(state)) this.addShopkeeper();
     this.energyLabel?.setText(`Energy  ${state.energy.amount}`);
     this.refreshGift();
+    this.refreshPost();
     this.badge?.setVisible(isRequestOpen(state));
   }
 
@@ -318,16 +325,23 @@ export class CourtyardView {
   private addStand(place: Place, isNew: boolean) {
     const { id, x, y, width } = place;
     const { artwork, scene } = this;
-    const label = this.createLabel(x, y + LABEL_GAP, place.label);
+    const label = place.label
+      ? this.createLabel(x, y + LABEL_GAP, place.label)
+      : undefined;
     const image = scene.add.image(x, y, "__DEFAULT").setOrigin(0.5, 1);
     image.setVisible(false);
-    this.ground.add([this.createShadow(x, y, width), image, label]);
+    this.ground.add([this.createShadow(x, y, width), image]);
+    if (label) this.ground.add(label);
     this.stands.set(id, { image, label });
     if (id === "noticeboard") {
       this.badge = createBadge(scene, BADGE.x, BADGE.y).setVisible(false);
       this.screen.add(this.badge);
     }
-    if (id === "stall") {
+    if (id === "letterbox") {
+      this.postMark = createBadge(scene, POST_MARK.x, POST_MARK.y);
+      this.screen.add(this.postMark.setVisible(false));
+    }
+    if (id === "stall" && label) {
       this.energyLabel = label.getByName("words") as Phaser.GameObjects.Text;
     }
     // It could still be on its way when it was just earned.
@@ -378,6 +392,31 @@ export class CourtyardView {
     if (ready === this.giftIsReady) return;
     this.giftIsReady = ready;
     this.bobGift(ready);
+  }
+
+  /** The letterbox shakes now and then while something waits in it. */
+  private refreshPost() {
+    const image = this.stands.get("letterbox")?.image;
+    if (!image) return;
+    const isWaiting = isPostWaiting(this.state);
+    this.postMark?.setVisible(isWaiting);
+    if (isWaiting === this.postIsWaiting) return;
+    this.postIsWaiting = isWaiting;
+    this.shake?.remove();
+    this.shake = null;
+    image.setAngle(0);
+    if (!isWaiting || this.isStill.matches) return;
+    this.shake = this.scene.tweens.add({
+      targets: image,
+      angle: { from: -2.5, to: 2.5 },
+      duration: 90,
+      yoyo: true,
+      repeat: 2,
+      onComplete: () => image.setAngle(0),
+      loop: -1,
+      loopDelay: 5000,
+      delay: 1200,
+    });
   }
 
   /** The chest hops a little while there is a gift in it. */

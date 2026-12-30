@@ -59,6 +59,7 @@ export function newGame(
     request: null,
     metShopkeeper: false,
     generators: {},
+    letters: null,
   };
 }
 

@@ -3,6 +3,7 @@ import type { ProjectId } from "../data/quests";
 import type { Card } from "../systems/bingoSystem";
 import type { Energy } from "../systems/energySystem";
 import type { Growth } from "../systems/growSystem";
+import type { Post } from "../systems/letterSystem";
 import type { Board } from "../systems/mergeSystem";
 import type { DailyRequest } from "../systems/requestSystem";
 
@@ -32,4 +33,6 @@ export interface GameState {
   metShopkeeper: boolean;
   /** How far each generator has come. One that is not here is small and full. */
   generators: Record<string, Growth>;
+  /** The letters from the academy, or null until it is finished. */
+  letters: Post | null;
 }
