@@ -5,6 +5,7 @@ import { eggOf, guardianOf, medallionOf, signs } from "../data/zodiac";
 import { roomGame } from "../services/devShortcuts";
 import { newGame } from "./bingoSystem";
 import {
+  DOOR,
   currentRoomPicture,
   pictureFile,
   picturesNow,
@@ -115,4 +116,9 @@ it("knows the pictures that came before", () => {
     "observatory-stardust",
     "observatory-maps",
   ]);
+});
+
+it("has the book with the door ready only for the first visit", () => {
+  expect(picturesSoon(roomGame("zodiac", 1))).toContain(DOOR);
+  expect(picturesSoon(roomGame("zodiac", 2))).not.toContain(DOOR);
 });

@@ -26,6 +26,10 @@ courtyard are there too: try ?guardians, or ?guardians=4, 8 or 12 for the wishes
 Selene opens the room: “Every star has a story, and every story has a guardian. The sanctuary has
 forgotten its light. Will you help us remember?”
 
+The first time, the room goes dark and a book of star stories opens, with a small door in its
+pages. The player goes in through the door, into the light, and there is Selene. A tap goes in at
+once. Players who ask their device for less motion see the book standing still.
+
 ## Choosing a sign
 
 After Selene’s welcome the player may choose a sign. It is only for fun. The game never asks for a
@@ -364,14 +368,9 @@ Players who ask their device for less motion see a still room.
 
 ## Drawing list
 
-Nothing is missing. All 120 drawings are there, in the right sizes and with clear backgrounds.
-
-These would be nice, but the room works without them:
-
-| File name | Looks like |
-| --------- | ---------- |
-| `zodiac-…-medium.png` and `zodiac-…-large.png` | Two larger versions of each of the six generators, 12 drawings in all. Without them the generators get the small stars that show their size |
-| `zodiac-door.png` | An open book of star stories with a small door of light in its pages, for the first time the room opens |
+Nothing is missing. All 133 drawings are in `art/zodiac/`, in the right sizes and with clear
+backgrounds. Among them are a medium and a large version of each of the six generators, so these have
+no size stars, and `zodiac-door.png`, the book that opens the room.
 
 ## Decided
 

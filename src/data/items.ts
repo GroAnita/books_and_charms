@@ -568,31 +568,37 @@ const roomGenerators: Generator[] = [
     id: "zodiac-stardust-chest",
     name: "Stardust chest",
     produces: "zodiac-pinch-of-stardust",
+    changes: true,
   },
   {
     id: "zodiac-candle-cabinet",
     name: "Candle cabinet",
     produces: "zodiac-candle-wick",
+    changes: true,
   },
   {
     id: "zodiac-crystal-cabinet",
     name: "Crystal cabinet",
     produces: "zodiac-crystal-shard",
+    changes: true,
   },
   {
     id: "zodiac-enchanted-jewellery-box",
     name: "Enchanted jewellery box",
     produces: "zodiac-golden-bead",
+    changes: true,
   },
   {
     id: "zodiac-astrologers-desk",
     name: "Astrologer’s desk",
     produces: "zodiac-blank-parchment",
+    changes: true,
   },
   {
     id: "zodiac-celestial-nest",
     name: "Celestial nest",
     produces: "zodiac-star-fragment",
+    changes: true,
   },
 ];
 
