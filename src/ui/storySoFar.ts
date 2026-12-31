@@ -14,6 +14,7 @@ interface Options {
   onShowClues: () => void;
   onShowPages: () => void;
   onShowLetters: () => void;
+  onShowSigns: () => void;
   onShowAlbum: () => void;
 }
 
@@ -32,6 +33,9 @@ export function showStorySoFar(options: Options) {
       : []),
     ...(state.metShopkeeper
       ? [button(`The book about you (${pages} ${pages === 1 ? "page" : "pages"})`, options.onShowPages)]
+      : []),
+    ...(state.zodiac.hasMet
+      ? [button("The twelve signs", options.onShowSigns)]
       : []),
     ...(letters > 0
       ? [button(`From the Academy (${letters} ${letters === 1 ? "letter" : "letters"})`, options.onShowLetters)]

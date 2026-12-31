@@ -8,8 +8,9 @@ import {
   shopkeeper,
 } from "../data/courtyard";
 import { getItem, imagePath, items } from "../data/items";
-import { livingRooms, type LivingRoom } from "../data/livingRooms";
+import { livingRooms, stageIn, type LivingRoom } from "../data/livingRooms";
 import { projects, quests, rooms, type Quest } from "../data/quests";
+import { eggOf, guardianOf, medallionOf, signs } from "../data/zodiac";
 import type { GameState } from "../types/GameState";
 import { chainOf } from "./chainSystem";
 import {
@@ -26,6 +27,7 @@ import {
   isProjectDone,
   startNextProject,
 } from "./questSystem";
+import { guardianOutside, zodiacPictures } from "./zodiacSystem";
 
 export const MOONWING = "moonwing-flying";
 /** The name of the game, with both cats. */
@@ -40,7 +42,7 @@ const files = new Map<string, string>([
   ["gift-chest", "assets/ui/gift-chest.webp"],
   [LOGO, `assets/ui/${LOGO}.webp`],
   ["story-seed", "assets/plants/story-seed.webp"],
-  ...inFolder("furniture", quests.flatMap(({ before, after }) => [before, after])),
+  ...inFolder("furniture", quests.flatMap(({ before, after, halfway }) => [before, after, halfway?.picture ?? []].flat())),
   ...inFolder("portraits", quests.flatMap((quest) => portraits(quest))),
   ...inFolder("clues", quests.flatMap(({ cluePicture = [] }) => cluePicture)),
   ...inFolder(
@@ -48,6 +50,10 @@ const files = new Map<string, string>([
     livingRooms.flatMap(({ pictures }) => pictures.flatMap(livingPictures)),
   ),
   ...inFolder("familiars", lifeAt(courtyardLife, rooms.length)),
+  ...inFolder(
+    "familiars",
+    signs.flatMap(({ id }) => [eggOf(id), guardianOf(id), medallionOf(id)]),
+  ),
   ...inFolder("courtyard", [
     COURTYARD,
     SKY,
@@ -77,8 +83,8 @@ function portraits({ asker, portrait = asker }: Quest): string[] {
 
 /** What moves on top of a room picture. */
 function livingPictures(picture: string): string[] {
-  const room = livingRooms.find(({ pictures }) => pictures.includes(picture));
-  return room ? lifeAt(room, room.pictures.indexOf(picture)) : [];
+  const room = livingRooms.find((room) => stageIn(room, picture) >= 0);
+  return room ? lifeAt(room, stageIn(room, picture)) : [];
 }
 
 /** What moves in a room after this many stages. */
@@ -116,22 +122,34 @@ export function roomPictures(picture: string): string[] {
 export function picturesUpTo(picture: string): string[] {
   const list: Quest[] =
     Object.values(projects).find((stages: Quest[]) =>
-      stages.some(({ before, after }) => [before, after].includes(picture)),
+      stages.some(({ before, after, halfway }) =>
+        [before, after, halfway?.picture].includes(picture),
+      ),
     ) ?? [];
-  const keys = [list[0]?.before, ...list.map(({ after }) => after)];
+  const keys = [
+    list[0]?.before,
+    ...list.flatMap(({ after, halfway }) => [halfway?.picture ?? [], after].flat()),
+  ];
   return keys.slice(0, keys.indexOf(picture) + 1);
 }
 
 /** The room picture that belongs to the game as it is now. */
 export function currentRoomPicture(state: GameState): string {
-  const { before, after } = currentQuest(state);
-  return isProjectDone(state) ? after : before;
+  const quest = currentQuest(state);
+  if (isProjectDone(state)) return quest.after;
+  const isPastHalf = state.completedTasks.length >= quest.tasks.length / 2;
+  return isPastHalf ? pictureBefore(quest) : quest.before;
+}
+
+/** How the room looks just before this stage is finished. */
+export function pictureBefore({ before, halfway }: Quest): string {
+  return halfway?.picture ?? before;
 }
 
 /** What the player sees when a stage is finished. */
 export function revealPictures(quest: Quest): string[] {
   return [
-    ...roomPictures(quest.before),
+    ...roomPictures(pictureBefore(quest)),
     ...roomPictures(quest.after),
     ...portraits(quest).slice(0, 2),
     ...(quest.cluePicture ? [quest.cluePicture] : []),
@@ -141,6 +159,7 @@ export function revealPictures(quest: Quest): string[] {
 /** The courtyard, with what the player has found there so far. */
 export function courtyardPictures(state: GameState): string[] {
   const found = courtyardPlaces(state);
+  const guardian = guardianOutside(state);
   return [
     LOGO,
     COURTYARD,
@@ -150,6 +169,7 @@ export function courtyardPictures(state: GameState): string[] {
     ...lifeAt(courtyardLife, restoredRooms(state).length),
     ...places.filter(({ id }) => found.includes(id)).map((place) => place.picture),
     ...(isShopkeeperHome(state) ? [shopkeeper.picture] : []),
+    ...(guardian ? [guardianOf(guardian)] : []),
   ];
 }
 
@@ -175,6 +195,7 @@ export function picturesSoon(state: GameState): string[] {
   return unique([
     ...picturesNow(state),
     ...roomPictures(currentRoomPicture(state)),
+    ...(state.project === "zodiac" ? zodiacPictures(state) : []),
     ...GIFTS.flat(),
     ...letterPieces(state),
     // A generator can grow at any time.

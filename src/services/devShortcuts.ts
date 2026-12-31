@@ -1,4 +1,4 @@
-import { items } from "../data/items";
+import { generatorIds, items } from "../data/items";
 import { letters } from "../data/letters";
 import { projects, rooms, type ProjectId, type Quest } from "../data/quests";
 import { startingBoard } from "../data/startingBoard";
@@ -12,6 +12,8 @@ import {
   type Card,
 } from "../systems/bingoSystem";
 import { HOLDS, largestSize } from "../systems/growSystem";
+import { newZodiac, starGenerators, type Zodiac } from "../systems/zodiacSystem";
+import { dreamOf, signs, wishes, type SignId } from "../data/zodiac";
 import type { GameState } from "../types/GameState";
 import { clearGame, loadGame, useSaveSlot } from "./saveGame";
 
@@ -20,12 +22,14 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?garden plays a test game where the garden was just finished.
  * - ?bingo plays one where a bingo card was just finished.
  * - ?yard plays one where the dragon yard begins. ?yard=5 starts at stage 5.
- * - ?academy, ?conservatory, ?observatory, ?archives and ?story do
+ * - ?academy, ?conservatory, ?observatory, ?archives, ?story and ?zodiac do
  *   the same.
  * - ?generators has generators of every size, and pieces to build with.
  * - ?letters has the first letter from the academy. ?letters=12 has the twelfth.
  * - ?courtyard has all rooms restored. ?courtyard=2 has the first two, and
  *   ?courtyard=0 is a new game.
+ * - ?guardians has the sanctuary finished and one guardian awake, with pieces for
+ *   the next. ?guardians=4 has four awake, and what the first wish needs.
  * - ?reset starts the game over, or a test game with ?garden&reset.
  *
  * Each test game has its own save, so the real game is still there when the
@@ -41,6 +45,7 @@ export async function useShortcuts(): Promise<GameState | null> {
       "observatory",
       "archives",
       "story",
+      "zodiac",
     ] as const
   ).find((name) => url.searchParams.has(name));
   const stage = room ? url.searchParams.get(room) : null;
@@ -49,12 +54,14 @@ export async function useShortcuts(): Promise<GameState | null> {
   const isGrowing = url.searchParams.has("generators");
   const letter = url.searchParams.get("letters");
   const courtyard = url.searchParams.get("courtyard");
+  const guardians = url.searchParams.get("guardians");
   if (room) useSaveSlot(`${room}-test-${stage}`);
   else if (isBingo) useSaveSlot("bingo-test");
   else if (isGarden) useSaveSlot("garden-test");
   else if (isGrowing) useSaveSlot("generators-test");
   else if (letter !== null) useSaveSlot(`letters-test-${letter}`);
   else if (courtyard !== null) useSaveSlot(`courtyard-test-${courtyard}`);
+  else if (guardians !== null) useSaveSlot(`guardians-test-${guardians}`);
   if (url.searchParams.has("reset")) {
     await clearGame();
     // Drop ?reset from the address so the next refresh keeps the new game.
@@ -67,6 +74,7 @@ export async function useShortcuts(): Promise<GameState | null> {
     isGarden ||
     isGrowing ||
     letter !== null ||
+    guardians !== null ||
     courtyard !== null;
   if (!isTest || (await loadGame())) return null;
   if (room) return roomGame(room, Number(stage) || 1);
@@ -74,6 +82,7 @@ export async function useShortcuts(): Promise<GameState | null> {
   if (isGarden) return restoredGame();
   if (isGrowing) return growingGame();
   if (letter !== null) return letterGame(Number(letter) || 1);
+  if (guardians !== null) return guardianGame(Number(guardians) || 1);
   return courtyardGame(courtyard ? Number(courtyard) : rooms.length);
 }
 
@@ -146,10 +155,18 @@ export function roomGame(room: ProjectId, stage: number): GameState {
       ...before.flatMap((id) => projects[id]),
       ...done,
     ]),
-    energy: { ...state.energy, amount: 3800 },
-    metShopkeeper: room === "story" && stage > 1,
+    energy: { ...state.energy, amount: 6200 },
+    metShopkeeper: room === "zodiac" || (room === "story" && stage > 1),
+    zodiac: zodiacAt(room === "zodiac" ? stage : 0),
     generators: fullGrown(),
   };
+}
+
+/** From the second stage a sign is chosen, and in the last one its egg has hatched. */
+function zodiacAt(stage: number): Zodiac {
+  if (stage < 2) return newZodiac();
+  const awake: SignId[] = stage > 5 ? ["gemini"] : [];
+  return { hasMet: true, sign: "gemini", awake, companion: awake[0] ?? null, wishes: 0 };
 }
 
 /** Every generator as large as it gets, so a test game never has to wait. */
@@ -207,6 +224,26 @@ export function letterGame(number: number): GameState {
   };
 }
 
+/** The sanctuary is finished, and this many guardians are awake. */
+export function guardianGame(count: number): GameState {
+  const state = courtyardGame(rooms.length);
+  const others = signs.map(({ id }) => id).filter((id) => id !== "gemini");
+  const awake: SignId[] = ["gemini", ...others].slice(0, count) as SignId[];
+  const granted = wishes.filter((wish) => wish.awake < awake.length).length;
+  const sleeping = others.find((id) => !awake.includes(id));
+  const zodiac = { ...state.zodiac, awake, wishes: granted };
+  const wish = wishes[granted];
+  const pieces = [
+    ...(sleeping ? dreamOf(sleeping) : []),
+    ...(wish?.awake === awake.length ? [wish.itemId] : []),
+  ];
+  const board: GameState["board"] = state.board.map(() => null);
+  pieces.forEach((id, index) => (board[index] = id));
+  const here = [...generatorIds, ...starGenerators({ ...state, zodiac })];
+  here.forEach((id, index) => (board[board.length - 1 - index] = id));
+  return { ...state, zodiac, board };
+}
+
 /** A game where this many rooms are restored. */
 export function courtyardGame(restored: number): GameState {
   if (!(restored > 0)) return newGame(startingBoard);
@@ -214,7 +251,7 @@ export function courtyardGame(restored: number): GameState {
   const state = roomGame(next ?? rooms[rooms.length - 1], 1);
   if (next) return state;
   const completedQuests = idsOf(rooms.flatMap((id) => projects[id]));
-  return { ...state, project: "shelf", completedQuests, metShopkeeper: true };
+  return { ...state, project: "shelf", completedQuests, metShopkeeper: true, zodiac: zodiacAt(6) };
 }
 
 function idsOf(quests: Quest[]): string[] {

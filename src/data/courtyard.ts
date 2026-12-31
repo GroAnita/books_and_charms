@@ -47,7 +47,7 @@ export const places: Place[] = [
   {
     id: "letterbox",
     picture: "courtyard-letterbox",
-    x: 432,
+    x: 450,
     y: 1086,
     width: 84,
   },
@@ -68,6 +68,9 @@ export const places: Place[] = [
     width: 180,
   },
 ];
+
+/** Where the chosen guardian from the sanctuary sits, by its feet. */
+export const guardianSpot = { x: 374, y: 1006, size: 94 };
 
 /** The cats, whose drawings move with the rest of the courtyard. */
 export const cats = [

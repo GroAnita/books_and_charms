@@ -74,6 +74,15 @@ test("the story test game starts at the chosen stage, without who has left", () 
   expect(parseGameState(state)).toEqual(state);
 });
 
+test("the zodiac test game has an egg that hatched before the last stage", () => {
+  const state = roomGame("zodiac", 6);
+  expect(currentQuest(state)).toBe(projects.zodiac[5]);
+  expect(state.board).toContain("zodiac-celestial-nest");
+  expect(state.zodiac.companion).toBe("gemini");
+  expect(roomGame("zodiac", 1).zodiac.hasMet).toBe(false);
+  expect(parseGameState(state)).toEqual(state);
+});
+
 test("the academy test game comes after every other room", () => {
   const state = roomGame("academy", 9);
   expect(currentQuest(state)).toBe(projects.academy[8]);

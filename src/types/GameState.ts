@@ -6,6 +6,7 @@ import type { Growth } from "../systems/growSystem";
 import type { Post } from "../systems/letterSystem";
 import type { Board } from "../systems/mergeSystem";
 import type { DailyRequest } from "../systems/requestSystem";
+import type { Zodiac } from "../systems/zodiacSystem";
 
 /** Everything that is saved between visits. */
 export interface GameState {
@@ -35,4 +36,5 @@ export interface GameState {
   generators: Record<string, Growth>;
   /** The letters from the academy, or null until it is finished. */
   letters: Post | null;
+  zodiac: Zodiac;
 }

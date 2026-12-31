@@ -30,6 +30,7 @@ const baskets = [
   "silk-nest",
   "tangled-urn",
   "moonlit-planter",
+  "zodiac-celestial-nest",
 ];
 
 const papers = [

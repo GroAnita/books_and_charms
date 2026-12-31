@@ -5,6 +5,7 @@ import {
   LANTERN,
   SKY,
   cats,
+  guardianSpot,
   places,
   shopkeeper,
   type Place,
@@ -20,6 +21,8 @@ import { isGiftReady } from "../systems/giftSystem";
 import { LOGO } from "../systems/pictureSystem";
 import { isPostWaiting } from "../systems/letterSystem";
 import { isRequestOpen } from "../systems/requestSystem";
+import { guardianOf, type SignId } from "../data/zodiac";
+import { guardianOutside, isStarReady } from "../systems/zodiacSystem";
 import type { GameState } from "../types/GameState";
 import { FONT, GOLD, createBadge } from "./buttons";
 import { RoomLife } from "./RoomLife";
@@ -33,7 +36,7 @@ const LABEL_GAP = 24;
 /** On the top corner of the noticeboard, while Mons waits for something. */
 const BADGE = { x: 680, y: 790 };
 /** On the corner of the letterbox. */
-const POST_MARK = { x: 472, y: 966 };
+const POST_MARK = { x: 490, y: 966 };
 /** Above the board and the room. */
 /** How far the sky and the ground go in behind the picture, in its pixels. */
 const OVERLAP = 30;
@@ -53,6 +56,8 @@ interface Options {
   /** Called when the player goes in to the merge board. */
   onEnter: () => void;
   onOpenPlace: (id: PlaceId) => void;
+  /** Called when the player taps the guardian from the sanctuary. */
+  onOpenSigns: () => void;
 }
 
 /** What stands on the ground, with its name. */
@@ -83,6 +88,12 @@ export class CourtyardView {
   private spoken = { mons: 0, odin: 0, shopkeeper: 0 };
   /** The last shopkeeper, once home. */
   private keeper: Phaser.GameObjects.Container | null = null;
+  /** The guardian from the sanctuary, and the mark for when one can wake. */
+  private guardian: {
+    id: SignId | null;
+    image: Phaser.GameObjects.Image;
+    mark: Phaser.GameObjects.Container;
+  } | null = null;
   private giftIsReady = false;
   private badge: Phaser.GameObjects.Container | null = null;
   private energyLabel: Phaser.GameObjects.Text | null = null;
@@ -174,6 +185,7 @@ export class CourtyardView {
     }
     this.hasLooked = true;
     if (isShopkeeperHome(state)) this.addShopkeeper();
+    this.refreshGuardian();
     this.energyLabel?.setText(`Energy  ${state.energy.amount}`);
     this.refreshGift();
     this.refreshPost();
@@ -270,6 +282,48 @@ export class CourtyardView {
         targets: image,
         scaleY: image.scaleY * 1.012,
         duration: 2100,
+        yoyo: true,
+        repeat: -1,
+        ease: "Sine.easeInOut",
+      });
+    });
+  }
+
+  /** Another guardian takes the place when the player has invited it. */
+  private refreshGuardian() {
+    const id = guardianOutside(this.state);
+    if (!id) return;
+    const { x, y, size } = guardianSpot;
+    if (!this.guardian) {
+      const image = this.scene.add.image(x, y, "__DEFAULT").setOrigin(0.5, 1);
+      image.setVisible(false);
+      // Behind the letterbox, which stands closer.
+      this.ground.addAt([this.createShadow(x, y, size * 0.8), image], 0);
+      const mark = createBadge(this.scene, x + 34, y - size + 4);
+      this.screen.add(mark);
+      const middle = { x, y: y - size / 2, width: size, height: size + 10 };
+      this.addTapArea(middle, () => {
+        this.press(image);
+        this.options.onOpenSigns();
+      });
+      this.guardian = { id: null, image, mark };
+    }
+    const { guardian } = this;
+    guardian.mark.setVisible(isStarReady(this.state));
+    if (guardian.id === id) return;
+    guardian.id = id;
+    const key = guardianOf(id);
+    void this.artwork.ready([key]).then(() => {
+      if (guardian.id !== id || !this.scene.textures.exists(key)) return;
+      const { image } = guardian;
+      this.scene.tweens.killTweensOf(image);
+      image.setTexture(key).setVisible(true);
+      image.setScale(size / Math.max(image.width, image.height));
+      if (this.isStill.matches) return;
+      this.scene.tweens.add({
+        targets: image,
+        scaleY: image.scaleY * 1.03,
+        duration: 2300,
         yoyo: true,
         repeat: -1,
         ease: "Sine.easeInOut",

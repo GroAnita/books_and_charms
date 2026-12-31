@@ -50,7 +50,7 @@ describe("what is left in a generator", () => {
 
 describe("recipes", () => {
   it("fit in every generator, and stop at its largest size", () => {
-    expect(generators).toHaveLength(44);
+    expect(generators).toHaveLength(50);
     for (const id of generators) {
       expect(recipeFor(id, 1).length).toBeGreaterThan(0);
       const large = recipeFor(id, 2);

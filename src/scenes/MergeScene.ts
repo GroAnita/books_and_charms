@@ -37,9 +37,11 @@ import {
   completeTask,
   isMeetingDue,
   isShelfFull,
+  keptPieces,
   pagesFound,
   startNextProject,
 } from "../systems/questSystem";
+import { isEggWaiting, isStarReady, isWelcomeDue } from "../systems/zodiacSystem";
 import type { Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { Parchment } from "../ui/Parchment";
@@ -59,6 +61,7 @@ import { showNoticeboard } from "../ui/noticeboard";
 import { showMagicResting } from "../ui/magicResting";
 import { showPotionStall } from "../ui/potionStall";
 import { showStorySoFar } from "../ui/storySoFar";
+import { showEgg, showSigns } from "../ui/zodiacSigns";
 import { CourtyardView } from "./CourtyardView";
 import { EnergyBar } from "./EnergyBar";
 import { GiftChest } from "./GiftChest";
@@ -168,7 +171,7 @@ export class MergeScene extends Phaser.Scene {
       setState: (state) => this.updateState(state),
       onNextProject: () => {
         this.roomView.startProject(this.state);
-        this.parchment.whenClosed(() => this.roomView.meetShopkeeper());
+        this.parchment.whenClosed(() => this.roomView.meetSomeoneNew());
       },
     });
     this.taskCards = new TaskCards(this, this.state, this.artwork, {
@@ -182,11 +185,19 @@ export class MergeScene extends Phaser.Scene {
       onShowClues: () => this.showClues(),
       onShowPages: () => this.showPages(),
       onMet: () => this.updateState({ ...this.state, metShopkeeper: true }),
+      onWelcomed: () => {
+        const zodiac = { ...this.state.zodiac, hasMet: true };
+        this.updateState({ ...this.state, zodiac });
+        this.showSigns();
+      },
+      onEggWaiting: () => this.showEgg(),
+      onShowSigns: () => this.showSigns(),
       onStoryEnd: () => this.courtyard.comeHome(this.state),
     });
     this.courtyard = new CourtyardView(this, this.state, this.artwork, {
       onEnter: () => this.enterShop(),
       onOpenPlace: (id) => this.openPlace(id),
+      onOpenSigns: () => this.showSigns(),
     });
     this.roomVisit = new RoomVisit(this, this.artwork);
     this.drawButtons();
@@ -214,7 +225,14 @@ export class MergeScene extends Phaser.Scene {
   /** The player walks in from the courtyard. */
   private enterShop() {
     this.bringGenerators();
-    if (isMeetingDue(this.state)) this.roomView.meetShopkeeper();
+    if (isMeetingDue(this.state) || isWelcomeDue(this.state)) {
+      this.roomView.meetSomeoneNew();
+    }
+    // The game could have been closed before the egg hatched.
+    if (isEggWaiting(this.state)) {
+      this.roomView.open();
+      this.time.delayedCall(600, () => this.showEgg());
+    }
     if (!isShelfFull(this.state)) return;
     this.roomView.open();
     this.time.delayedCall(600, () => this.readingBingo.showChallenge());
@@ -238,9 +256,10 @@ export class MergeScene extends Phaser.Scene {
       showStorySoFar({
         parchment,
         state,
-        onVisit: (room) => this.roomVisit.open(room),
+        onVisit: (room) => this.roomVisit.open(room, this.state),
         onShowClues: () => this.showClues(),
         onShowPages: () => this.showPages(),
+        onShowSigns: () => this.showSigns(),
         onShowLetters: () => showOldLetters(parchment, this.state),
         onShowAlbum: () => this.album.show(),
       });
@@ -338,6 +357,36 @@ export class MergeScene extends Phaser.Scene {
     showPages(this.parchment, pagesFound(this.state));
   }
 
+  private showSigns() {
+    showSigns(this.signOptions());
+  }
+
+  private showEgg() {
+    showEgg(this.signOptions());
+  }
+
+  private signOptions() {
+    return {
+      parchment: this.parchment,
+      getState: () => this.state,
+      setState: (state: GameState) => {
+        this.updateState(state);
+        this.tidyPieces();
+      },
+      onShowItem: (itemId: string) => {
+        if (this.courtyard.isOpen) {
+          this.showItemOutside(itemId);
+          return;
+        }
+        // The piece it points out is behind the room.
+        this.roomView.close();
+        this.showItem(itemId);
+      },
+      onVisit: (isParty: boolean) =>
+        this.roomVisit.open("zodiac", this.state, isParty),
+    };
+  }
+
   private updateBoard(board: Board) {
     this.updateState({ ...this.state, board });
   }
@@ -352,7 +401,7 @@ export class MergeScene extends Phaser.Scene {
     this.refreshBingoButton();
     this.energyBar.refresh(state.energy);
     this.courtyard.refresh(state);
-    this.monsBadge.setVisible(canGive(state) || canSend(state));
+    this.monsBadge.setVisible(isSomeoneWaiting(state));
   }
 
   /** Runs every second. The clock decides what has arrived. */
@@ -391,16 +440,18 @@ export class MergeScene extends Phaser.Scene {
 
   /** Tidies away the room's pieces and brings in the next broken shelf. */
   private leaveRoom() {
-    const leftGarden = this.state.project === "garden";
+    const { project: left } = this.state;
     this.updateState(startNextProject(this.state));
     // The last piece put away could belong to the room.
     const { held } = this.putAwayBasket;
-    if (!held || !letterPieces(this.state).includes(held)) {
+    if (!held || !keptPieces(this.state).includes(held)) {
       this.putAwayBasket.hold(null);
     }
     this.tidyPieces();
     this.roomView.startProject(this.state);
-    if (leftGarden) this.storyGarden.show();
+    if (left === "garden") this.storyGarden.show();
+    // Eleven eggs are still dreaming, and Selene tells what they dream of.
+    if (left === "zodiac") this.showSigns();
   }
 
   /** Shrinks away every piece that is no longer on the board. */
@@ -491,7 +542,10 @@ export class MergeScene extends Phaser.Scene {
     used.forEach((piece, index) => this.flyTo(piece, spot, index * 90));
     this.burst(spot);
 
-    const { finished } = result;
+    const { finished, halfway } = result;
+    if (halfway) {
+      this.time.delayedCall(700, () => this.roomView.givePresent(halfway));
+    }
     if (!finished) return;
     this.tidyPieces();
     const { held } = this.putAwayBasket;
@@ -1052,7 +1106,7 @@ export class MergeScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
     this.monsBadge = createBadge(this, x + 32, y - 14);
-    this.monsBadge.setVisible(canGive(this.state) || canSend(this.state));
+    this.monsBadge.setVisible(isSomeoneWaiting(this.state));
     this.add
       .zone(x, 54, 110, 104)
       .setInteractive({ useHandCursor: true })
@@ -1073,4 +1127,9 @@ export class MergeScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
   }
+}
+
+/** True when a piece on the board can be handed over in the courtyard. */
+function isSomeoneWaiting(state: GameState) {
+  return canGive(state) || canSend(state) || isStarReady(state);
 }
