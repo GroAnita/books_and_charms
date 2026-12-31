@@ -4,6 +4,7 @@ import { projects, writeEnding, type Quest } from "../data/quests";
 import { PICTURE } from "../data/livingRooms";
 import type { Artwork } from "../services/artwork";
 import {
+  DOOR,
   currentRoomPicture,
   pictureBefore,
   picturesUpTo,
@@ -51,6 +52,21 @@ const REVEAL_DELAY = 500;
 const THANKS_DELAY = 700;
 /** How long the light from the open book takes to come, and to go, in ms. */
 const LIGHT = { in: 900, out: 2200 };
+/**
+ * The book with a door in it: where the doorway is on the screen and in the
+ * drawing, from 0 to 1, and how long each part takes, in ms.
+ */
+const BOOK = {
+  x: 345,
+  y: 560,
+  originX: 0.475,
+  originY: 0.39,
+  size: 620,
+  night: 900,
+  appear: 1600,
+  rest: 1500,
+  enter: 2600,
+};
 /** How long the colour takes to run out over the paper, in ms. */
 const SPREAD = 3000;
 /** How long it takes to clear a room, halfway through its first stage, in ms. */
@@ -257,15 +273,96 @@ export class RoomView {
    */
   meetSomeoneNew() {
     if (this.line !== null || this.meeting) return;
-    if (isMeetingDue(this.state)) this.line = 0;
-    else if (isWelcomeDue(this.state)) this.meet(currentQuest(this.state));
-    else return;
+    if (!isMeetingDue(this.state) && !isWelcomeDue(this.state)) return;
+    // Opens first, so nobody is seen before the light has come.
     if (!this.screen.visible) this.open();
+    if (isMeetingDue(this.state)) this.line = 0;
+    else this.meet(currentQuest(this.state));
+    if (this.meeting) {
+      void this.openBook();
+      return;
+    }
     if (isStill()) {
       this.refresh(this.state);
       return;
     }
+    this.fillWithLight(() => this.refresh(this.state));
+  }
+
+  /**
+   * The room goes dark, a book of star stories opens, and the player goes in
+   * through the small door in its pages. A tap goes in at once.
+   */
+  private async openBook() {
+    const { scene } = this;
+    const still = isStill();
     // Also keeps the buttons behind it from being pressed.
+    const night = createCover(scene, 0x1a1238).setDepth(DEPTH + 1);
+    const enter = () => {
+      this.refresh(this.state);
+      night.destroy();
+    };
+    if (!still) {
+      night.setAlpha(0);
+      scene.tweens.add({ targets: night, alpha: 1, duration: BOOK.night });
+    }
+    await this.artwork.ready([DOOR]);
+    if (!scene.textures.exists(DOOR)) {
+      if (still) enter();
+      else this.fillWithLight(enter);
+      return;
+    }
+    const book = scene.add
+      .image(BOOK.x, BOOK.y, DOOR)
+      .setOrigin(BOOK.originX, BOOK.originY)
+      .setDepth(DEPTH + 1);
+    const scale = BOOK.size / book.width;
+    book.setScale(scale);
+    if (still) {
+      const close = () => {
+        waiting.remove();
+        book.destroy();
+        enter();
+      };
+      const waiting = scene.time.delayedCall(BOOK.appear + BOOK.rest, close);
+      night.once("pointerup", close);
+      return;
+    }
+    book.setAlpha(0).setY(BOOK.y + 30);
+    let isEntering = false;
+    const goIn = () => {
+      if (isEntering) return;
+      isEntering = true;
+      waiting.remove();
+      scene.tweens.killTweensOf(book);
+      scene.tweens.add({
+        targets: book,
+        alpha: 1,
+        scale: scale * 3.2,
+        duration: BOOK.enter,
+        ease: "Sine.easeIn",
+      });
+      this.fillWithLight(() => {
+        scene.tweens.killTweensOf(book);
+        book.destroy();
+        enter();
+      }, BOOK.enter - LIGHT.in);
+    };
+    scene.tweens.add({
+      targets: book,
+      alpha: 1,
+      y: BOOK.y,
+      delay: BOOK.night / 2,
+      duration: BOOK.appear,
+      ease: "Sine.easeOut",
+    });
+    const wait = BOOK.night / 2 + BOOK.appear + BOOK.rest;
+    const waiting = scene.time.delayedCall(wait, goIn);
+    night.once("pointerup", goIn);
+  }
+
+  /** Light fills the screen and fades again. Nothing can be pressed meanwhile. */
+  private fillWithLight(onFull: () => void, delay = 0) {
     const light = createCover(this.scene, 0xfff3d6)
       .setDepth(DEPTH + 2)
       .setAlpha(0);
@@ -274,9 +371,10 @@ export class RoomView {
       tweens: [
         {
           alpha: 1,
+          delay,
           duration: LIGHT.in,
           ease: "Sine.easeIn",
-          onComplete: () => this.refresh(this.state),
+          onComplete: onFull,
         },
         { alpha: 0, duration: LIGHT.out, ease: "Sine.easeInOut" },
       ],

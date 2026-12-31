@@ -27,11 +27,13 @@ import {
   isProjectDone,
   startNextProject,
 } from "./questSystem";
-import { guardianOutside, zodiacPictures } from "./zodiacSystem";
+import { guardianOutside, isWelcomeDue, zodiacPictures } from "./zodiacSystem";
 
 export const MOONWING = "moonwing-flying";
 /** The name of the game, with both cats. */
 export const LOGO = "moonlit-bookshop-logo";
+/** The book that the zodiac sanctuary lies behind. */
+export const DOOR = "zodiac-door";
 
 /** Where each picture is, by the name it is used by in the game. */
 const files = new Map<string, string>([
@@ -41,6 +43,7 @@ const files = new Map<string, string>([
     .map((key): [string, string] => [key, imagePath(key)]),
   ["gift-chest", "assets/ui/gift-chest.webp"],
   [LOGO, `assets/ui/${LOGO}.webp`],
+  [DOOR, `assets/ui/${DOOR}.webp`],
   ["story-seed", "assets/plants/story-seed.webp"],
   ...inFolder("furniture", quests.flatMap(({ before, after, halfway }) => [before, after, halfway?.picture ?? []].flat())),
   ...inFolder("portraits", quests.flatMap((quest) => portraits(quest))),
@@ -194,6 +197,7 @@ export function picturesSoon(state: GameState): string[] {
   const next = nextStage(state);
   return unique([
     ...picturesNow(state),
+    ...(isWelcomeDue(state) || isWelcomeDue(next) ? [DOOR] : []),
     ...roomPictures(currentRoomPicture(state)),
     ...(state.project === "zodiac" ? zodiacPictures(state) : []),
     ...GIFTS.flat(),
