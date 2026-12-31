@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import { characters, firstMeeting, type Line } from "../data/characters";
 import { projects, writeEnding, type Quest } from "../data/quests";
 import { PICTURE } from "../data/livingRooms";
+import { roomNames } from "../data/roomNames";
 import type { Artwork } from "../services/artwork";
 import {
   DOOR,
@@ -116,6 +117,8 @@ export class RoomView {
   private screen: Phaser.GameObjects.Container;
   private drawing: Phaser.GameObjects.Image;
   private seed: Phaser.GameObjects.Container | null = null;
+  /** The name of the room. */
+  private title: Phaser.GameObjects.Text;
   private heading: Phaser.GameObjects.Text;
   private details: Phaser.GameObjects.Container;
   /** The stage whose new drawing is being shown. */
@@ -147,7 +150,7 @@ export class RoomView {
     this.options = options;
     // Covers the board, so nothing behind the room can be pressed.
     const back = createCover(scene, 0x083c39);
-    const title = this.text(360, 54, "Chapters & Charms", 42);
+    this.title = this.text(360, 54, roomNames[state.project], 42);
     this.heading = this.text(360, 116, "", 32).setColor("#ffe08a");
     const frame = scene.add.graphics();
     const { x, y, width, height } = FRAME;
@@ -157,7 +160,7 @@ export class RoomView {
     this.screen = scene.add
       .container(0, 0, [
         back,
-        title,
+        this.title,
         this.heading,
         frame,
         this.drawing,
@@ -188,6 +191,7 @@ export class RoomView {
     if (isNew && this.life && !this.celebrating) this.bringToLife(900);
     const quest = currentQuest(state);
     const done = isProjectDone(state);
+    this.title.setText(roomNames[state.project]);
     this.heading.setText(
       this.celebrating?.title ?? (done ? quest.doneText : quest.title),
     );

@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import { LANTERN, type PlaceId } from "../data/courtyard";
 import { getItem } from "../data/items";
+import { roomNames } from "../data/roomNames";
 import type { Artwork } from "../services/artwork";
 import { saveGame } from "../services/saveGame";
 import { countRead } from "../systems/bingoSystem";
@@ -121,6 +122,7 @@ export class MergeScene extends Phaser.Scene {
   private putAwayBasket!: PutAwayBasket;
   /** Shows that a piece on the board is what Mons is waiting for. */
   private monsBadge!: Phaser.GameObjects.Container;
+  private title!: Phaser.GameObjects.Text;
   private bingoLabel!: Phaser.GameObjects.Text;
   /** The piece drawn in each cell, kept in step with the board. */
   private pieces: (Piece | null)[] = [];
@@ -397,6 +399,7 @@ export class MergeScene extends Phaser.Scene {
     this.artwork.prepare(picturesSoon(state));
     this.taskCards.refresh(state);
     this.roomView.refresh(state);
+    this.title.setText(roomNames[state.project]);
     this.refreshGenerators();
     this.refreshBingoButton();
     this.energyBar.refresh(state.energy);
@@ -1118,9 +1121,10 @@ export class MergeScene extends Phaser.Scene {
     this.bingoLabel.setText(`Reading Bingo  ${read}/8`);
   }
 
+  /** The name of the room that is being restored. */
   private drawTitle() {
-    this.add
-      .text(360, 30, "Chapters & Charms", {
+    this.title = this.add
+      .text(360, 30, roomNames[this.state.project], {
         fontFamily: FONT,
         fontSize: 32,
         color: "#fffaef",
