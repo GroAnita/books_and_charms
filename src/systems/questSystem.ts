@@ -2,6 +2,7 @@ import { characters } from "../data/characters";
 import { roomItemIds } from "../data/items";
 import { projects, quests, rooms, type Quest, type Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
+import { tidy } from "./chestSystem";
 import { addEnergy } from "./energySystem";
 import { letterPieces } from "./letterSystem";
 import { starGenerators, starPieces } from "./zodiacSystem";
@@ -104,10 +105,8 @@ export function startNextProject(state: GameState): GameState {
   if (state.project !== "shelf") {
     // Nothing else uses these pieces, so they make room on the board.
     const kept = keptPieces(state);
-    const board = state.board.map((id) =>
-      id && roomItemIds.has(id) && !kept.includes(id) ? null : id,
-    );
-    return { ...state, board, project: "shelf" };
+    const isOver = (id: string) => roomItemIds.has(id) && !kept.includes(id);
+    return { ...tidy(state, isOver), project: "shelf" };
   }
   const completedQuests = state.completedQuests.filter((done) =>
     projects.shelf.every(({ id }) => id !== done),
@@ -130,7 +129,8 @@ export function bringGenerators(
   const cells: number[] = [];
   for (const id of [...(currentQuest(state).brings ?? []), ...letter, ...starGenerators(state)]) {
     const cell = board.lastIndexOf(null);
-    if (board.includes(id) || cell === -1) continue;
+    const isHere = board.includes(id) || state.chest.producers.includes(id);
+    if (isHere || cell === -1) continue;
     board[cell] = id;
     cells.push(cell);
   }
@@ -190,12 +190,11 @@ export function completeTask(
 
   const quest = currentQuest(state);
   const kept = letterPieces(state);
+  const isOver = (id: string) =>
+    quest.tidies?.includes(id) === true && !kept.includes(id);
   return {
     state: {
-      ...state,
-      board: board.map((id) =>
-        id && quest.tidies?.includes(id) && !kept.includes(id) ? null : id,
-      ),
+      ...tidy({ ...state, board }, isOver),
       completedQuests: [...state.completedQuests, quest.id],
       completedTasks: [],
       energy: addEnergy(state.energy, quest.energy ?? 0),

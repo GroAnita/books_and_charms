@@ -23,9 +23,9 @@ export function requestReward(itemId: string): number {
   return 2 ** (getItem(itemId).level - 1) + THANKS;
 }
 
-/** Everything he could ask for, in a list for each generator on the board. */
+/** Everything he could ask for, in a list for each generator. */
 function wishes(state: GameState): string[][] {
-  return state.board
+  return [...state.board, ...state.chest.producers]
     .flatMap((id) => (id && getItem(id).produces) || [])
     .map((first) =>
       chainOf(first)

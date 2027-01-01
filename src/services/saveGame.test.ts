@@ -30,6 +30,7 @@ describe("parseGameState", () => {
       generators: {
         toolbox: { size: 2, parts: ["tool-kit"], left: 9, since: 1000 },
       },
+      chest: { pieces: ["book", "twig"], producers: ["feather-basket"] },
       letters: {
         sent: 4,
         day: "2026-12-30",

@@ -11,6 +11,7 @@ import {
   suggestChallenge,
   type Card,
 } from "../systems/bingoSystem";
+import { store } from "../systems/chestSystem";
 import { HOLDS, largestSize } from "../systems/growSystem";
 import { newZodiac, starGenerators, type Zodiac } from "../systems/zodiacSystem";
 import { dreamOf, signs, wishes, type SignId } from "../data/zodiac";
@@ -25,6 +26,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?academy, ?conservatory, ?observatory, ?archives, ?story and ?zodiac do
  *   the same.
  * - ?generators has generators of every size, and pieces to build with.
+ * - ?chest is the same, with something in the keepsake chest.
  * - ?letters has the first letter from the academy. ?letters=12 has the twelfth.
  * - ?courtyard has all rooms restored. ?courtyard=2 has the first two, and
  *   ?courtyard=0 is a new game.
@@ -52,6 +54,7 @@ export async function useShortcuts(): Promise<GameState | null> {
   const isBingo = url.searchParams.has("bingo");
   const isGarden = url.searchParams.has("garden");
   const isGrowing = url.searchParams.has("generators");
+  const isChest = url.searchParams.has("chest");
   const letter = url.searchParams.get("letters");
   const courtyard = url.searchParams.get("courtyard");
   const guardians = url.searchParams.get("guardians");
@@ -59,6 +62,7 @@ export async function useShortcuts(): Promise<GameState | null> {
   else if (isBingo) useSaveSlot("bingo-test");
   else if (isGarden) useSaveSlot("garden-test");
   else if (isGrowing) useSaveSlot("generators-test");
+  else if (isChest) useSaveSlot("chest-test");
   else if (letter !== null) useSaveSlot(`letters-test-${letter}`);
   else if (courtyard !== null) useSaveSlot(`courtyard-test-${courtyard}`);
   else if (guardians !== null) useSaveSlot(`guardians-test-${guardians}`);
@@ -73,6 +77,7 @@ export async function useShortcuts(): Promise<GameState | null> {
     isBingo ||
     isGarden ||
     isGrowing ||
+    isChest ||
     letter !== null ||
     guardians !== null ||
     courtyard !== null;
@@ -81,6 +86,7 @@ export async function useShortcuts(): Promise<GameState | null> {
   if (isBingo) return finishedCardGame();
   if (isGarden) return restoredGame();
   if (isGrowing) return growingGame();
+  if (isChest) return chestGame();
   if (letter !== null) return letterGame(Number(letter) || 1);
   if (guardians !== null) return guardianGame(Number(guardians) || 1);
   return courtyardGame(courtyard ? Number(courtyard) : rooms.length);
@@ -206,6 +212,15 @@ export function growingGame(): GameState {
       "star-bucket": { size: 3, parts: [], left: 100, since },
     },
   };
+}
+
+/** The generators test game, with five pieces and two generators in the chest. */
+export function chestGame(): GameState {
+  let state = growingGame();
+  const producers = ["tea-cupboard", "star-bucket"];
+  const cells = [3, 5, 10, 13, 9, ...producers.map((id) => state.board.indexOf(id))];
+  for (const cell of cells) state = store(state, cell, Date.now()) ?? state;
+  return state;
 }
 
 /** This letter has just come, and the ones before it were answered. */

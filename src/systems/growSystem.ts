@@ -20,6 +20,8 @@ export interface Growth {
   left: number;
   /** When the wait for the next piece began, in ms since 1970. */
   since: number;
+  /** How long it had waited when it was put in the chest, in ms. */
+  paused?: number;
 }
 
 type WithGrowth = Pick<GameState, "generators">;
@@ -32,6 +34,7 @@ export function growthOf(
 ): Growth {
   const saved = generators[generatorId];
   if (!saved) return { size: 1, parts: [], left: HOLDS[1], since: now };
+  if (saved.paused !== undefined) return saved;
   const { size, left, since } = saved;
   // The clock can move backwards, for example when it is corrected.
   if (left >= HOLDS[size] || now < since) return { ...saved, since: now };
@@ -146,7 +149,7 @@ export function parseGenerators(saved: unknown): GameState["generators"] {
     const id = renamed[savedId] ?? savedId;
     if (!isItemId(id) || !getItem(id).produces) continue;
     if (typeof value !== "object" || value === null) continue;
-    const { size, parts, left, since } = value as Partial<Growth>;
+    const { size, parts, left, since, paused } = value as Partial<Growth>;
     if (size !== 1 && size !== 2 && size !== 3) continue;
     if (!Number.isInteger(left) || !Number.isFinite(since)) continue;
     // A recipe can change, and then only what still fits is kept.
@@ -166,6 +169,7 @@ export function parseGenerators(saved: unknown): GameState["generators"] {
       parts: isStuck ? kept.slice(1) : kept,
       left: Math.min(Math.max(0, left!), HOLDS[fits]),
       since: since!,
+      ...(Number.isFinite(paused) && { paused: Math.max(0, paused!) }),
     };
   }
   return found;

@@ -59,6 +59,9 @@ function createSource(itemId: string, options: Options) {
   if (cell === -1) {
     hint = "It arrives as soon as there is an empty space on the board.";
   }
+  if (options.state.chest.producers.includes(source.id)) {
+    hint = "It is in your Keepsake Chest. Tap it there to bring it back.";
+  }
   box.append(
     picture(source, pictureFile(pictureOf(options.state, source.id))),
     element(

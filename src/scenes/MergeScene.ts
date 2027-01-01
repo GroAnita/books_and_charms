@@ -26,6 +26,13 @@ import {
 } from "../systems/growSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
 import { picturesSoon } from "../systems/pictureSystem";
+import {
+  isChestFull,
+  store,
+  tabOf,
+  takeOut,
+  type Tab,
+} from "../systems/chestSystem";
 import { canPutAway, putAway, takeBack } from "../systems/putAwaySystem";
 import {
   canGive,
@@ -45,6 +52,7 @@ import {
 import { isEggWaiting, isStarReady, isWelcomeDue } from "../systems/zodiacSystem";
 import type { Task } from "../data/quests";
 import type { GameState } from "../types/GameState";
+import { KeepsakeChest } from "../ui/KeepsakeChest";
 import { Parchment } from "../ui/Parchment";
 import { BingoAlbum } from "../ui/BingoAlbum";
 import { ReadingBingo } from "../ui/ReadingBingo";
@@ -67,6 +75,7 @@ import { CourtyardView } from "./CourtyardView";
 import { EnergyBar } from "./EnergyBar";
 import { GiftChest } from "./GiftChest";
 import { PutAwayBasket } from "./PutAwayBasket";
+import { StorageChest } from "./StorageChest";
 import { RoomView } from "./RoomView";
 import { RoomVisit } from "./RoomVisit";
 import { TaskCards } from "./TaskCards";
@@ -79,10 +88,10 @@ const PIECE = 86;
 const BOARD_X = (720 - COLUMNS * CELL) / 2;
 const BOARD_Y = 316;
 
-const ROOM_BUTTON = { x: 104, y: 1234, width: 160, height: 60 };
+const ROOM_BUTTON = { x: 96, y: 1234, width: 144, height: 60 };
 /** The lantern in the corner, which leads out to the courtyard. */
 const WAY_OUT = { x: 650, y: 44, height: 66, words: 90 };
-const BINGO_BUTTON = { x: 358, y: 1234, width: 324, height: 60 };
+const BINGO_BUTTON = { x: 400, y: 1234, width: 242, height: 60, fontSize: 25 };
 
 const CREAM = 0xfffaef;
 /** How far a press can wander, in game pixels, and still count as a tap. */
@@ -120,6 +129,8 @@ export class MergeScene extends Phaser.Scene {
   private energyBar!: EnergyBar;
   private giftChest!: GiftChest;
   private putAwayBasket!: PutAwayBasket;
+  private storageChest!: StorageChest;
+  private keepsakes!: KeepsakeChest;
   /** Shows that a piece on the board is what Mons is waiting for. */
   private monsBadge!: Phaser.GameObjects.Container;
   private title!: Phaser.GameObjects.Text;
@@ -204,6 +215,11 @@ export class MergeScene extends Phaser.Scene {
     this.roomVisit = new RoomVisit(this, this.artwork);
     this.drawButtons();
     this.putAwayBasket = new PutAwayBasket(this, () => this.takeBack());
+    this.storageChest = new StorageChest(this, () => this.keepsakes.open());
+    this.keepsakes = new KeepsakeChest({
+      getState: () => this.state,
+      onTakeOut: (tab, slot) => this.takeOut(tab, slot),
+    });
     this.drawBoard();
     this.pieces = this.state.board.map((id, cell) =>
       id ? this.createPiece(id, cell) : null,
@@ -604,6 +620,7 @@ export class MergeScene extends Phaser.Scene {
       this.hold?.remove();
       const id = this.state.board[this.pieces.indexOf(piece)];
       this.putAwayBasket.invite(canPutAway(id));
+      this.storageChest.invite(!!id && !isChestFull(this.state, tabOf(id)));
       this.welcome(id);
     }
     piece.setPosition(x, y);
@@ -612,6 +629,7 @@ export class MergeScene extends Phaser.Scene {
   private onDragEnd(_pointer: Phaser.Input.Pointer, piece: Piece) {
     piece.setScale(1);
     this.putAwayBasket.invite(false);
+    this.storageChest.invite(false);
     this.hold?.remove();
     this.tweens.killTweensOf(this.welcomes);
     this.welcomes.forEach((light) => light.destroy());
@@ -626,6 +644,11 @@ export class MergeScene extends Phaser.Scene {
 
     if (this.putAwayBasket.contains(piece.x, piece.y)) {
       this.putAway(piece, from);
+      return;
+    }
+
+    if (this.storageChest.contains(piece.x, piece.y)) {
+      this.store(piece, from);
       return;
     }
 
@@ -772,6 +795,33 @@ export class MergeScene extends Phaser.Scene {
       ease: "Quad.easeIn",
       onComplete: () => piece.destroy(),
     });
+  }
+
+  /** Keeps a piece or a generator in the chest, if there is room for it. */
+  private store(piece: Piece, from: number) {
+    const id = this.state.board[from];
+    const state = store(this.state, from, Date.now());
+    if (!id || !state) {
+      this.slideToCell(piece, from);
+      this.storageChest.wobble();
+      return;
+    }
+    this.pieces[from] = null;
+    this.updateState(state);
+    this.keepsakes.turnTo(tabOf(id));
+    this.flyTo(piece, this.storageChest);
+  }
+
+  /** Puts a piece from the chest back on the board, unless it is full. */
+  private takeOut(tab: Tab, slot: number): boolean {
+    const result = takeOut(this.state, tab, slot, Date.now());
+    if (!result) return false;
+    this.updateState(result.state);
+    const id = result.state.board[result.cell]!;
+    const piece = this.createPiece(id, result.cell);
+    this.pieces[result.cell] = piece;
+    this.popIn(piece);
+    return true;
   }
 
   /** Brings back the last piece that was put away. */
