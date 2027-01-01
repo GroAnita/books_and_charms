@@ -4,6 +4,7 @@ import { generatorIds, isItemId, renamed } from "../data/items";
 import { findPlant } from "../data/storyPlants";
 import { projects, type ProjectId } from "../data/quests";
 import { newCard, type Card, type Square } from "../systems/bingoSystem";
+import { parseChest, resume } from "../systems/chestSystem";
 import { fullEnergy, type Energy } from "../systems/energySystem";
 import { parseGenerators } from "../systems/growSystem";
 import { parsePost } from "../systems/letterSystem";
@@ -96,8 +97,12 @@ export function parseGameState(
   const energy = "energy" in saved ? parseEnergy(saved.energy) : null;
   const finished = "finishedCards" in saved ? saved.finishedCards : [];
   const themes = "cardThemes" in saved ? saved.cardThemes : [];
+  const chest = parseChest("chest" in saved ? saved.chest : null, board);
+  const generators =
+    "generators" in saved ? parseGenerators(saved.generators) : {};
   return {
-    board: addMissingGenerators(board),
+    board: addMissingGenerators(board, chest.producers),
+    chest,
     project: isProjectId(project) ? project : "shelf",
     completedQuests: stringsIn(quests),
     completedTasks: stringsIn(tasks),
@@ -108,7 +113,7 @@ export function parseGameState(
     lastGiftDay: typeof giftDay === "string" ? giftDay : null,
     request: "request" in saved ? parseRequest(saved.request) : null,
     metShopkeeper: "metShopkeeper" in saved && saved.metShopkeeper === true,
-    generators: "generators" in saved ? parseGenerators(saved.generators) : {},
+    generators: resume(generators, chest, now),
     letters: "letters" in saved ? parsePost(saved.letters) : null,
     zodiac: parseZodiac("zodiac" in saved ? saved.zodiac : null),
   };
@@ -221,11 +226,11 @@ function isRating(value: unknown): value is number {
  * Gives older saves any generator added to the game since. When the board is
  * full it waits until a later visit finds room.
  */
-function addMissingGenerators(board: Board): Board {
+function addMissingGenerators(board: Board, stored: string[]): Board {
   const next = [...board];
   for (const id of generatorIds) {
     const cell = next.lastIndexOf(null);
-    if (!next.includes(id) && cell !== -1) next[cell] = id;
+    if (![...next, ...stored].includes(id) && cell !== -1) next[cell] = id;
   }
   return next;
 }

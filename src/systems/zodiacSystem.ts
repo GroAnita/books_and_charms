@@ -10,6 +10,7 @@ import {
   type SignId,
 } from "../data/zodiac";
 import type { GameState } from "../types/GameState";
+import { tidy } from "./chestSystem";
 
 /** What the player has chosen and found in the zodiac sanctuary. */
 export interface Zodiac {
@@ -144,8 +145,7 @@ export function grantWish(state: GameState): GameState | null {
   };
   if (hasStarQuests(next) || state.project === "zodiac") return next;
   const old = starPieces(state);
-  const board = next.board.map((id) => (id && old.includes(id) ? null : id));
-  return { ...next, board };
+  return tidy(next, (id) => old.includes(id));
 }
 
 /** True when a guardian can wake or a wish can come true right now. */

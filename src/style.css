@@ -971,3 +971,122 @@ canvas {
     display: none;
   }
 }
+
+/* The keepsake chest. Everything in it is measured from its width. */
+.chest {
+  /* 1% of the width, which the height of the screen also limits. */
+  --u: calc(min(94vw, 440px, (100dvh - 2 * max(1dvh, var(--safe-top), var(--safe-bottom))) * 0.62) / 100);
+  box-sizing: border-box;
+  width: calc(var(--u) * 100);
+  max-width: none;
+  max-height: none;
+  padding: 0 calc(var(--u) * 7) calc(var(--u) * 16);
+  overflow: visible;
+  border: 0;
+  /* The drawing is 919 wide. Only the velvet between the lid and the corners stretches. */
+  border-image: url("/assets/ui/storage-panel.webp") 430 130 270 130 fill /
+    calc(var(--u) * 46.8) calc(var(--u) * 14.1) calc(var(--u) * 29.4) calc(var(--u) * 14.1);
+  background: none;
+  color: #f8e3b0;
+  font: calc(var(--u) * 4.4) / 1.25 Georgia, serif;
+  text-align: center;
+}
+
+.chest::backdrop {
+  background: rgb(8 20 24 / 72%);
+}
+
+.chest .lid {
+  box-sizing: border-box;
+  height: calc(var(--u) * 44.5);
+  padding: calc(var(--u) * 16.2) calc(var(--u) * 3) 0;
+  outline: none;
+}
+
+.chest h2 {
+  margin: 0;
+  font-size: calc(var(--u) * 6.8);
+  font-weight: normal;
+  line-height: 1.15;
+}
+
+.chest .tabs {
+  display: flex;
+  justify-content: center;
+  margin-top: calc(var(--u) * 1.4);
+}
+
+.chest button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.chest .tab {
+  width: calc(var(--u) * 39);
+  height: calc(var(--u) * 11.8);
+  background: url("/assets/ui/storage-tab-inactive.webp") center / 100% 100%;
+}
+
+.chest .tab[aria-pressed="true"] {
+  background-image: url("/assets/ui/storage-tab-active.webp");
+  color: #3b1230;
+}
+
+.chest .count {
+  margin: calc(var(--u) * 2) 0;
+  color: #dfc078;
+}
+
+.chest .slots {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: calc(var(--u) * 2);
+}
+
+.chest .slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 906 / 891;
+  background: url("/assets/ui/storage-slot.webp") center / 100% 100%;
+}
+
+.chest .slot.locked {
+  background-image: url("/assets/ui/storage-slot-locked.webp");
+}
+
+.chest .slot img {
+  width: 78%;
+  height: 78%;
+  object-fit: contain;
+}
+
+.chest .hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.5em;
+  margin: calc(var(--u) * 1.5) 0 0;
+}
+
+.chest button:focus-visible {
+  border-radius: calc(var(--u) * 5);
+  outline: 3px solid #ffe08a;
+  outline-offset: 1px;
+}
+
+.chest button.close {
+  position: absolute;
+  top: calc(var(--u) * 11);
+  right: calc(var(--u) * 5);
+  width: 44px;
+  height: 44px;
+  border: 2px solid #dfc078;
+  border-radius: 50%;
+  background: #5a1f4d;
+  color: #fff3d6;
+}

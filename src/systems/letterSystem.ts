@@ -3,6 +3,7 @@ import { TERM, letters, type Letter } from "../data/letters";
 import { projects } from "../data/quests";
 import type { GameState } from "../types/GameState";
 import { sourceOf } from "./chainSystem";
+import { tidy } from "./chestSystem";
 import { addEnergy } from "./energySystem";
 import { dayOf } from "./giftSystem";
 import type { Board } from "./mergeSystem";
@@ -94,8 +95,7 @@ export function openLetter(state: GameState): GameState {
       ].some((id) => old.includes(id)),
     );
   if (isUsed) return opened;
-  const board = state.board.map((id) => (id && old.includes(id) ? null : id));
-  return { ...opened, board };
+  return tidy(opened, (id) => old.includes(id));
 }
 
 /** How much of what the letter asks for is on the board. */

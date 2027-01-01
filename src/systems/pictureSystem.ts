@@ -34,6 +34,8 @@ export const MOONWING = "moonwing-flying";
 export const LOGO = "moonlit-bookshop-logo";
 /** The book that the zodiac sanctuary lies behind. */
 export const DOOR = "zodiac-door";
+/** The keepsake chest below the board. */
+export const CHEST = { closed: "storage-chest-closed", open: "storage-chest-open" };
 
 /** Where each picture is, by the name it is used by in the game. */
 const files = new Map<string, string>([
@@ -44,6 +46,7 @@ const files = new Map<string, string>([
   ["gift-chest", "assets/ui/gift-chest.webp"],
   [LOGO, `assets/ui/${LOGO}.webp`],
   [DOOR, `assets/ui/${DOOR}.webp`],
+  ...inFolder("ui", Object.values(CHEST)),
   ["story-seed", "assets/plants/story-seed.webp"],
   ...inFolder("furniture", quests.flatMap(({ before, after, halfway }) => [before, after, halfway?.picture ?? []].flat())),
   ...inFolder("portraits", quests.flatMap((quest) => portraits(quest))),
@@ -182,6 +185,7 @@ export function picturesNow(state: GameState): string[] {
   const cards = currentTasks(state).slice(0, 3);
   return unique([
     "gift-chest",
+    ...Object.values(CHEST),
     portraits(quest)[0],
     ...state.board
       .filter((id) => id !== null)
@@ -202,6 +206,7 @@ export function picturesSoon(state: GameState): string[] {
     ...(state.project === "zodiac" ? zodiacPictures(state) : []),
     ...GIFTS.flat(),
     ...letterPieces(state),
+    ...Object.values(state.chest).flat().map((id) => pictureOf(state, id)),
     // A generator can grow at any time.
     ...state.board.flatMap((id) => (id && getItem(id).grown) || []),
     ...piecesFor(state),
