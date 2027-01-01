@@ -2,14 +2,14 @@ import * as Phaser from "phaser";
 import { CHEST } from "../systems/pictureSystem";
 
 /** Where the foot of the chest is. */
-const SPOT = { x: 222, y: 1270, size: 92 };
+const SPOT = { x: 632, y: 1274, size: 108 };
 /** Pieces can be let go a little outside the chest, but never over the board. */
-const REACH = { x: 62, top: 1186, bottom: 1320 };
+const REACH = { x: 76, top: 1186, bottom: 1330 };
 
-/** The keepsake chest below the board. Its lid opens for a dragged piece. */
+/** The keepsake chest in the corner below the board. Its lid opens for a dragged piece. */
 export class StorageChest {
   readonly x = SPOT.x;
-  readonly y = SPOT.y - 34;
+  readonly y = SPOT.y - 40;
   private scene: Phaser.Scene;
   private image: Phaser.GameObjects.Image;
 
@@ -20,7 +20,7 @@ export class StorageChest {
       .setOrigin(0.5, 1)
       .setDisplaySize(SPOT.size, SPOT.size);
     scene.add
-      .zone(SPOT.x, SPOT.y - 36, SPOT.size, 76)
+      .zone(SPOT.x, SPOT.y - 42, SPOT.size, 84)
       .setInteractive({ useHandCursor: true })
       .on("pointerdown", onTap);
   }

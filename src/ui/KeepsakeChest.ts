@@ -1,5 +1,5 @@
 import { getItem } from "../data/items";
-import { ALL_SLOTS, OPEN_SLOTS, type Tab } from "../systems/chestSystem";
+import { ALL_SLOTS, type Tab } from "../systems/chestSystem";
 import { pictureOf } from "../systems/growSystem";
 import { pictureFile } from "../systems/pictureSystem";
 import type { GameState } from "../types/GameState";
@@ -24,6 +24,10 @@ interface Options {
   getState: () => GameState;
   /** Puts a piece back on the board. Returns false when the board is full. */
   onTakeOut: (tab: Tab, slot: number) => boolean;
+  /** What the next padlock costs, or null when all are open. */
+  getPrice: (tab: Tab) => number | null;
+  /** Opens the next padlock. Returns false when there are too few coins. */
+  onExpand: (tab: Tab) => boolean;
 }
 
 /** The inside of the keepsake chest, with a tab for pieces and one for generators. */
@@ -44,7 +48,7 @@ export class KeepsakeChest {
     }
     document.body.append(this.dialog);
     // Fetch the drawings early, so the chest does not open without them.
-    for (const name of ["panel", "slot", "slot-locked", "tab-active", "tab-inactive"]) {
+    for (const name of ["panel", "slot", "slot-locked", "tab-active", "tab-inactive", "expand-button"]) {
       new Image().src = `assets/ui/storage-${name}.webp`;
     }
   }
@@ -60,7 +64,9 @@ export class KeepsakeChest {
   }
 
   private draw(message?: string) {
-    const stored = this.options.getState().chest[this.tab];
+    const { chest, openSlots, coins } = this.options.getState();
+    const stored = chest[this.tab];
+    const open = openSlots[this.tab];
     const { hint, empty } = TABS.find(({ id }) => id === this.tab)!;
     const close = button("✕", () => this.dialog.close(), "close");
     close.setAttribute("aria-label", "Close");
@@ -82,9 +88,15 @@ export class KeepsakeChest {
         element("h2", { id: "chest-title" }, "Keepsake Chest"),
         element("div", { className: "tabs" }, ...tabs),
       ),
-      element("p", { className: "count" }, `${stored.length} / ${OPEN_SLOTS} stored`),
-      element("div", { className: "slots" }, ...this.slots(stored)),
+      element(
+        "p",
+        { className: "count" },
+        element("span", {}, `${stored.length} / ${open} stored`),
+        element("span", {}, coin(), `${coins}`),
+      ),
+      element("div", { className: "slots" }, ...this.slots(stored, open)),
       status,
+      ...this.expandButton(),
       close,
     );
   }
@@ -95,10 +107,29 @@ export class KeepsakeChest {
     this.dialog.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus();
   }
 
-  private slots(stored: string[]) {
+  private expandButton() {
+    const price = this.options.getPrice(this.tab);
+    if (price === null) return [];
+    const expand = button("", () => this.expand(price), "expand");
+    expand.append("Expand storage", coin(), `${price}`);
+    expand.setAttribute("aria-label", `Expand storage for ${price} coins`);
+    return [expand];
+  }
+
+  private expand(price: number) {
+    const isOpen = this.options.onExpand(this.tab);
+    const missing = price - this.options.getState().coins;
+    const more = `${missing} more ${missing === 1 ? "coin" : "coins"}`;
+    this.draw(
+      isOpen ? "There is room for one more!" : `Sell pieces to get ${more}`,
+    );
+    this.dialog.querySelector<HTMLElement>(".expand")?.focus();
+  }
+
+  private slots(stored: string[], open: number) {
     return Array.from({ length: ALL_SLOTS }, (_, slot) => {
       const id = stored[slot];
-      if (slot >= OPEN_SLOTS) {
+      if (slot >= open) {
         const locked = element("div", { className: "slot locked" });
         locked.setAttribute("role", "img");
         locked.setAttribute("aria-label", "Locked");
@@ -118,4 +149,8 @@ export class KeepsakeChest {
     const isOut = this.options.onTakeOut(this.tab, slot);
     this.draw(isOut ? undefined : "The board is full. Make some space first");
   }
+}
+
+function coin() {
+  return element("img", { className: "coin", src: "assets/ui/coin.webp", alt: "" });
 }

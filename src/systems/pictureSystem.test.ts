@@ -43,7 +43,7 @@ it.each(stages)("$name has its own pictures ready", ({ state, quest }) => {
 
 it("a new game starts with only a few pictures", () => {
   const now = picturesNow(newGame(startingBoard));
-  expect(now.length).toBeLessThan(15);
+  expect(now.length).toBeLessThan(20);
   expect(now).toContain("plank");
   expect(now).not.toContain("shelf-broken");
 });

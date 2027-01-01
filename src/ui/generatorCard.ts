@@ -57,7 +57,8 @@ export function showGeneratorCard(generatorId: string, options: Options) {
   }, 1000);
 }
 
-function whatIsLeft({ size, left, since }: Growth): string {
+/** In words, how full a generator is. */
+export function whatIsLeft({ size, left, since }: Growth): string {
   const holds = HOLDS[size];
   if (left >= holds) return `Full, with ${holds} pieces.`;
   const next = countdown(since + REST_MS - Date.now());

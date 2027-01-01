@@ -1,7 +1,7 @@
 import { cardThemes, themeIds, type ThemeId } from "../data/cardThemes";
 import { challenges } from "../data/challenges";
 import type { GameState } from "../types/GameState";
-import { newChest } from "./chestSystem";
+import { newChest, newSlots } from "./chestSystem";
 import { REWARDS, addEnergy, fullEnergy } from "./energySystem";
 import { startNextProject } from "./questSystem";
 import { newZodiac } from "./zodiacSystem";
@@ -62,6 +62,8 @@ export function newGame(
     metShopkeeper: false,
     generators: {},
     chest: newChest(),
+    openSlots: newSlots(),
+    coins: 0,
     letters: null,
     zodiac: newZodiac(),
   };

@@ -4,7 +4,7 @@ import { generatorIds, isItemId, renamed } from "../data/items";
 import { findPlant } from "../data/storyPlants";
 import { projects, type ProjectId } from "../data/quests";
 import { newCard, type Card, type Square } from "../systems/bingoSystem";
-import { parseChest, resume } from "../systems/chestSystem";
+import { parseChest, parseSlots, resume } from "../systems/chestSystem";
 import { fullEnergy, type Energy } from "../systems/energySystem";
 import { parseGenerators } from "../systems/growSystem";
 import { parsePost } from "../systems/letterSystem";
@@ -98,11 +98,14 @@ export function parseGameState(
   const finished = "finishedCards" in saved ? saved.finishedCards : [];
   const themes = "cardThemes" in saved ? saved.cardThemes : [];
   const chest = parseChest("chest" in saved ? saved.chest : null, board);
+  const coins = "coins" in saved ? saved.coins : 0;
   const generators =
     "generators" in saved ? parseGenerators(saved.generators) : {};
   return {
     board: addMissingGenerators(board, chest.producers),
     chest,
+    openSlots: parseSlots("openSlots" in saved ? saved.openSlots : null),
+    coins: Number.isInteger(coins) ? Math.max(0, coins as number) : 0,
     project: isProjectId(project) ? project : "shelf",
     completedQuests: stringsIn(quests),
     completedTasks: stringsIn(tasks),

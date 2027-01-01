@@ -3,7 +3,7 @@ import { projects } from "../data/quests";
 import { roomGame } from "../services/devShortcuts";
 import { parseGameState } from "../services/saveGame";
 import { newGame } from "./bingoSystem";
-import { OPEN_SLOTS, newChest, store, takeOut, tidy } from "./chestSystem";
+import { FIRST_SLOTS, newChest, store, takeOut, tidy } from "./chestSystem";
 import { HOLDS, REST_MS, growthOf } from "./growSystem";
 import { bringGenerators, startNextProject } from "./questSystem";
 
@@ -22,17 +22,17 @@ describe("a piece in the chest", () => {
   });
 
   it("stays where it is when there is no room", () => {
-    const twigs = Array<string>(OPEN_SLOTS + 1).fill("twig");
+    const twigs = Array<string>(FIRST_SLOTS + 1).fill("twig");
     let state = newGame([...twigs, "toolbox"], NOW);
-    for (let cell = 0; cell < OPEN_SLOTS; cell++) {
+    for (let cell = 0; cell < FIRST_SLOTS; cell++) {
       state = store(state, cell, NOW)!;
     }
-    expect(store(state, OPEN_SLOTS, NOW)).toBeNull();
+    expect(store(state, FIRST_SLOTS, NOW)).toBeNull();
     // The other tab has compartments of its own.
-    expect(store(state, OPEN_SLOTS + 1, NOW)?.chest.producers).toEqual(["toolbox"]);
+    expect(store(state, FIRST_SLOTS + 1, NOW)?.chest.producers).toEqual(["toolbox"]);
     const full = { ...state, board: ["book"] };
     expect(takeOut(full, "pieces", 0, NOW)).toBeNull();
-    expect(takeOut(state, "pieces", OPEN_SLOTS, NOW)).toBeNull();
+    expect(takeOut(state, "pieces", FIRST_SLOTS, NOW)).toBeNull();
     expect(store(newGame([null], NOW), 0, NOW)).toBeNull();
   });
 });
