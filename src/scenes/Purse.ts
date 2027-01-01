@@ -2,7 +2,7 @@ import * as Phaser from "phaser";
 import { COIN } from "../systems/pictureSystem";
 import { FONT, GOLD } from "./buttons";
 
-const PURSE = { x: 438, y: 58, width: 128, height: 40 };
+const PURSE = { x: 406, y: 58, width: 128, height: 40 };
 
 /** Shows how many coins the player has, beside the energy. */
 export class Purse {

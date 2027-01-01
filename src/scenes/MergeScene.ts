@@ -24,7 +24,7 @@ import {
   takeOne,
 } from "../systems/growSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
-import { BINGO_BOOK, ROOM_ICON, picturesSoon } from "../systems/pictureSystem";
+import { ROOM_ICON, picturesSoon } from "../systems/pictureSystem";
 import {
   lockPrice,
   openLock,
@@ -78,7 +78,7 @@ import { showStorySoFar } from "../ui/storySoFar";
 import { showEgg, showSigns } from "../ui/zodiacSigns";
 import { CourtyardView } from "./CourtyardView";
 import { EnergyBar } from "./EnergyBar";
-import { GiftChest } from "./GiftChest";
+import { DragonMenu } from "./DragonMenu";
 import { InfoBar } from "./InfoBar";
 import { Purse } from "./Purse";
 import { StorageChest } from "./StorageChest";
@@ -97,10 +97,8 @@ const BOARD_Y = 316;
 const ROOM_BUTTON = { x: 66, y: 1234, size: 92 };
 /** The lantern in the corner, which leads out to the courtyard. */
 const WAY_OUT = { x: 650, y: 44, height: 66, words: 90 };
-/** The book with the bingo card, and how much of it is read. */
-const BINGO = { x: 158, y: 56, size: 80, words: 96 };
-/** The widest the name of the room can be, between the gift and the way out. */
-const TITLE_WIDTH = 306;
+/** The widest the name of the room can be, between the dragon and the way out. */
+const TITLE_WIDTH = 440;
 
 const CREAM = 0xfffaef;
 /** How far a press can wander, in game pixels, and still count as a tap. */
@@ -136,7 +134,7 @@ export class MergeScene extends Phaser.Scene {
   private storyGarden!: StoryGarden;
   private parchment!: Parchment;
   private energyBar!: EnergyBar;
-  private giftChest!: GiftChest;
+  private dragon!: DragonMenu;
   private storageChest!: StorageChest;
   private infoBar!: InfoBar;
   private purse!: Purse;
@@ -149,7 +147,6 @@ export class MergeScene extends Phaser.Scene {
   /** Shows that a piece on the board is what Mons is waiting for. */
   private monsBadge!: Phaser.GameObjects.Container;
   private title!: Phaser.GameObjects.Text;
-  private bingoLabel!: Phaser.GameObjects.Text;
   /** The piece drawn in each cell, kept in step with the board. */
   private pieces: (Piece | null)[] = [];
   /** True until the current press has moved far enough to be a drag. */
@@ -174,11 +171,10 @@ export class MergeScene extends Phaser.Scene {
     this.drawTitle();
     this.energyBar = new EnergyBar(this, this.state.energy);
     this.purse = new Purse(this, this.state.coins);
-    this.giftChest = new GiftChest(
-      this,
-      isGiftReady(this.state, Date.now()),
-      () => this.openGift(),
-    );
+    this.dragon = new DragonMenu(this, this.news(), {
+      onGift: () => this.openGift(),
+      onBingo: () => this.readingBingo.showCard(),
+    });
     this.parchment = new Parchment();
     this.storyGarden = new StoryGarden({
       parchment: this.parchment,
@@ -449,7 +445,7 @@ export class MergeScene extends Phaser.Scene {
     this.purse.refresh(state.coins);
     if (board !== state.board) this.checkChosen();
     this.refreshGenerators();
-    this.refreshBingoButton();
+    this.dragon.refresh(this.news());
     this.energyBar.refresh(state.energy);
     this.courtyard.refresh(state);
     this.monsBadge.setVisible(isSomeoneWaiting(state));
@@ -457,7 +453,7 @@ export class MergeScene extends Phaser.Scene {
 
   /** Runs every second. The clock decides what has arrived. */
   private refill() {
-    this.giftChest.refresh(isGiftReady(this.state, Date.now()));
+    this.dragon.refresh(this.news());
     const energy = refillEnergy(this.state.energy, Date.now());
     if (energy.amount === this.state.energy.amount) {
       this.energyBar.refresh(energy);
@@ -527,7 +523,7 @@ export class MergeScene extends Phaser.Scene {
       return null;
     }
     this.updateState(result.state);
-    this.giftChest.refresh(false);
+    this.dragon.refresh(this.news());
     return result;
   }
 
@@ -550,13 +546,13 @@ export class MergeScene extends Phaser.Scene {
   private openGift() {
     const result = this.takeGift();
     if (!result) return;
-    this.burst(this.giftChest);
+    this.burst(this.dragon);
     result.cells.forEach((cell, index) => {
       const id = result.state.board[cell];
       if (!id) return;
       const piece = this.createPiece(id, cell);
       this.pieces[cell] = piece;
-      piece.setPosition(this.giftChest.x, this.giftChest.y).setScale(0.3);
+      piece.setPosition(this.dragon.x, this.dragon.y).setScale(0.3);
       this.tweens.add({
         targets: piece,
         ...this.cellCentre(cell),
@@ -1219,21 +1215,6 @@ export class MergeScene extends Phaser.Scene {
       .setDisplaySize(size, size)
       .setInteractive({ useHandCursor: true })
       .on("pointerdown", () => this.roomView.open());
-    this.add
-      .image(BINGO.x, BINGO.y, BINGO_BOOK)
-      .setDisplaySize(BINGO.size, BINGO.size);
-    this.bingoLabel = this.add
-      .text(BINGO.x, BINGO.words, "", {
-        fontFamily: FONT,
-        fontSize: 20,
-        color: "#ffe08a",
-      })
-      .setOrigin(0.5);
-    this.add
-      .zone(BINGO.x, 62, 84, 92)
-      .setInteractive({ useHandCursor: true })
-      .on("pointerdown", () => this.readingBingo.showCard());
-    this.refreshBingoButton();
     this.drawWayOut();
   }
 
@@ -1258,9 +1239,12 @@ export class MergeScene extends Phaser.Scene {
       .on("pointerdown", () => this.courtyard.open(this.state));
   }
 
-  private refreshBingoButton() {
-    const read = countRead(this.state.card);
-    this.bingoLabel.setText(`Bingo ${read}/8`);
+  /** What the dragon in the corner tells about. */
+  private news() {
+    return {
+      isGiftReady: isGiftReady(this.state, Date.now()),
+      read: countRead(this.state.card),
+    };
   }
 
   /** A long name becomes a little smaller, so it stays clear of the corners. */
