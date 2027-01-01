@@ -36,6 +36,8 @@ export const LOGO = "moonlit-bookshop-logo";
 export const DOOR = "zodiac-door";
 export const COIN = "coin";
 export const BINGO_BOOK = "bingo-book";
+/** The little dragon that keeps the menu. */
+export const DRAGON = "waving-dragon-menu";
 export const ROOM_ICON = "room-button";
 /** The keepsake chest below the board. */
 export const CHEST = { closed: "storage-chest-closed", open: "storage-chest-open" };
@@ -46,6 +48,7 @@ export const aroundBoard = [
   ...Object.values(CHEST),
   COIN,
   BINGO_BOOK,
+  DRAGON,
   ROOM_ICON,
 ];
 
@@ -58,7 +61,7 @@ const files = new Map<string, string>([
   ["gift-chest", "assets/ui/gift-chest.webp"],
   [LOGO, `assets/ui/${LOGO}.webp`],
   [DOOR, `assets/ui/${DOOR}.webp`],
-  ...inFolder("ui", [...Object.values(CHEST), COIN, BINGO_BOOK, ROOM_ICON]),
+  ...inFolder("ui", [...Object.values(CHEST), COIN, BINGO_BOOK, DRAGON, ROOM_ICON]),
   ["story-seed", "assets/plants/story-seed.webp"],
   ...inFolder("furniture", quests.flatMap(({ before, after, halfway }) => [before, after, halfway?.picture ?? []].flat())),
   ...inFolder("portraits", quests.flatMap((quest) => portraits(quest))),

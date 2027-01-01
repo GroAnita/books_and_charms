@@ -7,7 +7,7 @@ import {
 
 const FONT = "Georgia, serif";
 const GOLD = 0xdfc078;
-const BAR = { x: 222, y: 58, width: 196, height: 40 };
+const BAR = { x: 186, y: 58, width: 196, height: 40 };
 /** A gain of one comes from waiting, and is not worth pointing out. */
 const SMALLEST_REWARD = 2;
 

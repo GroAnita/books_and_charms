@@ -29,9 +29,15 @@ Tap a piece, and the bar below the board tells its level and name. It also has a
 
 Selling also means that a full board can never get stuck.
 
+## The dragon in the corner
+
+The little dragon at the top left opens a menu with the daily gift and the bingo card. It sways and has
+a small mark while a gift is waiting. A tap outside the menu closes it. It is in `src/scenes/DragonMenu.ts`.
+
 ## Drawings
 
-All are in the game: `coin.png`, `bingo-book.png` and `room-button.png` in `art/ui/`, and the chest in
+All are in the game: `coin.png`, `bingo-book.png`, `room-button.png` and
+`waving-dragon-menu.png` in `art/ui/`, and the chest in
 `art/ui/keepsake-chest/`.
 
 ## Where it is
