@@ -117,9 +117,8 @@ The plants are in `src/data/storyPlants.ts` and the rules in
 
 ## Putting pieces away
 
-Players drag pieces they do not need to **Put away**, so the board never gets
-stuck. A tap brings the last one back. Generators and energy pieces stay. The
-rules are in `src/systems/putAwaySystem.ts`.
+Players drag pieces and generators that are in the way to the **Keepsake Chest** in the corner, and tap
+them there to get them back. See `CHEST.md`.
 
 ## Mons's daily request
 

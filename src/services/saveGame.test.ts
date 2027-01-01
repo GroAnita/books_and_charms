@@ -31,6 +31,8 @@ describe("parseGameState", () => {
         toolbox: { size: 2, parts: ["tool-kit"], left: 9, since: 1000 },
       },
       chest: { pieces: ["book", "twig"], producers: ["feather-basket"] },
+      openSlots: { pieces: 7, producers: 6 },
+      coins: 42,
       letters: {
         sent: 4,
         day: "2026-12-30",

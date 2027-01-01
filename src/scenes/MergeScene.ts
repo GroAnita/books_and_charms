@@ -11,7 +11,6 @@ import {
   canSend,
   currentLetter,
   deliverLetter,
-  letterPieces,
   openLetter,
   sendLetter,
 } from "../systems/letterSystem";
@@ -25,7 +24,15 @@ import {
   takeOne,
 } from "../systems/growSystem";
 import { COLUMNS, ROWS, dropPiece, type Board } from "../systems/mergeSystem";
-import { picturesSoon } from "../systems/pictureSystem";
+import { BINGO_BOOK, ROOM_ICON, picturesSoon } from "../systems/pictureSystem";
+import {
+  lockPrice,
+  openLock,
+  priceOf,
+  sell,
+  undoSale,
+  type Sale,
+} from "../systems/coinSystem";
 import {
   isChestFull,
   store,
@@ -33,7 +40,6 @@ import {
   takeOut,
   type Tab,
 } from "../systems/chestSystem";
-import { canPutAway, putAway, takeBack } from "../systems/putAwaySystem";
 import {
   canGive,
   giveToMons,
@@ -45,7 +51,6 @@ import {
   completeTask,
   isMeetingDue,
   isShelfFull,
-  keptPieces,
   pagesFound,
   startNextProject,
 } from "../systems/questSystem";
@@ -64,7 +69,7 @@ import {
   showLetterbox,
   showOldLetters,
 } from "../ui/letterbox";
-import { showGeneratorCard } from "../ui/generatorCard";
+import { showGeneratorCard, whatIsLeft } from "../ui/generatorCard";
 import { showItemGuide } from "../ui/itemGuide";
 import { showNoticeboard } from "../ui/noticeboard";
 import { showMagicResting } from "../ui/magicResting";
@@ -74,12 +79,13 @@ import { showEgg, showSigns } from "../ui/zodiacSigns";
 import { CourtyardView } from "./CourtyardView";
 import { EnergyBar } from "./EnergyBar";
 import { GiftChest } from "./GiftChest";
-import { PutAwayBasket } from "./PutAwayBasket";
+import { InfoBar } from "./InfoBar";
+import { Purse } from "./Purse";
 import { StorageChest } from "./StorageChest";
 import { RoomView } from "./RoomView";
 import { RoomVisit } from "./RoomVisit";
 import { TaskCards } from "./TaskCards";
-import { FONT, GOLD, createBadge, createButton } from "./buttons";
+import { FONT, GOLD, createBadge } from "./buttons";
 import { createItemDrawing } from "./drawings";
 import { centreCamera } from "./screen";
 
@@ -88,10 +94,13 @@ const PIECE = 86;
 const BOARD_X = (720 - COLUMNS * CELL) / 2;
 const BOARD_Y = 316;
 
-const ROOM_BUTTON = { x: 96, y: 1234, width: 144, height: 60 };
+const ROOM_BUTTON = { x: 66, y: 1234, size: 92 };
 /** The lantern in the corner, which leads out to the courtyard. */
 const WAY_OUT = { x: 650, y: 44, height: 66, words: 90 };
-const BINGO_BUTTON = { x: 400, y: 1234, width: 242, height: 60, fontSize: 25 };
+/** The book with the bingo card, and how much of it is read. */
+const BINGO = { x: 158, y: 56, size: 80, words: 96 };
+/** The widest the name of the room can be, between the gift and the way out. */
+const TITLE_WIDTH = 306;
 
 const CREAM = 0xfffaef;
 /** How far a press can wander, in game pixels, and still count as a tap. */
@@ -128,8 +137,14 @@ export class MergeScene extends Phaser.Scene {
   private parchment!: Parchment;
   private energyBar!: EnergyBar;
   private giftChest!: GiftChest;
-  private putAwayBasket!: PutAwayBasket;
   private storageChest!: StorageChest;
+  private infoBar!: InfoBar;
+  private purse!: Purse;
+  /** The light around the piece that the bar below the board tells about. */
+  private ring!: Phaser.GameObjects.Graphics;
+  private chosen: { cell: number; id: string } | null = null;
+  /** What was just sold, until the player does something else. */
+  private sale: Sale | null = null;
   private keepsakes!: KeepsakeChest;
   /** Shows that a piece on the board is what Mons is waiting for. */
   private monsBadge!: Phaser.GameObjects.Container;
@@ -158,6 +173,7 @@ export class MergeScene extends Phaser.Scene {
     centreCamera(this);
     this.drawTitle();
     this.energyBar = new EnergyBar(this, this.state.energy);
+    this.purse = new Purse(this, this.state.coins);
     this.giftChest = new GiftChest(
       this,
       isGiftReady(this.state, Date.now()),
@@ -214,13 +230,26 @@ export class MergeScene extends Phaser.Scene {
     });
     this.roomVisit = new RoomVisit(this, this.artwork);
     this.drawButtons();
-    this.putAwayBasket = new PutAwayBasket(this, () => this.takeBack());
-    this.storageChest = new StorageChest(this, () => this.keepsakes.open());
     this.keepsakes = new KeepsakeChest({
       getState: () => this.state,
       onTakeOut: (tab, slot) => this.takeOut(tab, slot),
+      getPrice: (tab) => lockPrice(this.state, tab),
+      onExpand: (tab) => {
+        const opened = openLock(this.state, tab);
+        if (opened) this.updateState(opened);
+        return opened !== null;
+      },
     });
     this.drawBoard();
+    // In front of the board, as the lid reaches over its edge.
+    this.storageChest = new StorageChest(this, () => {
+      this.choose(null);
+      this.keepsakes.open();
+    });
+    this.ring = this.add.graphics().setVisible(false);
+    this.ring.lineStyle(5, 0xffe08a).strokeRoundedRect(-46, -46, 92, 92, 14);
+    this.infoBar = new InfoBar(this);
+    this.choose(null);
     this.pieces = this.state.board.map((id, cell) =>
       id ? this.createPiece(id, cell) : null,
     );
@@ -410,12 +439,15 @@ export class MergeScene extends Phaser.Scene {
   }
 
   private updateState(state: GameState) {
+    const { board } = this.state;
     this.state = state;
     void saveGame(state);
     this.artwork.prepare(picturesSoon(state));
     this.taskCards.refresh(state);
     this.roomView.refresh(state);
-    this.title.setText(roomNames[state.project]);
+    this.fitTitle();
+    this.purse.refresh(state.coins);
+    if (board !== state.board) this.checkChosen();
     this.refreshGenerators();
     this.refreshBingoButton();
     this.energyBar.refresh(state.energy);
@@ -461,11 +493,6 @@ export class MergeScene extends Phaser.Scene {
   private leaveRoom() {
     const { project: left } = this.state;
     this.updateState(startNextProject(this.state));
-    // The last piece put away could belong to the room.
-    const { held } = this.putAwayBasket;
-    if (!held || !keptPieces(this.state).includes(held)) {
-      this.putAwayBasket.hold(null);
-    }
     this.tidyPieces();
     this.roomView.startProject(this.state);
     if (left === "garden") this.storyGarden.show();
@@ -567,12 +594,6 @@ export class MergeScene extends Phaser.Scene {
     }
     if (!finished) return;
     this.tidyPieces();
-    const { held } = this.putAwayBasket;
-    const isTidied =
-      held &&
-      finished.tidies?.includes(held) &&
-      !letterPieces(this.state).includes(held);
-    if (isTidied) this.putAwayBasket.hold(null);
     this.roomView.reveal(finished);
   }
 
@@ -619,7 +640,7 @@ export class MergeScene extends Phaser.Scene {
       this.isTap = false;
       this.hold?.remove();
       const id = this.state.board[this.pieces.indexOf(piece)];
-      this.putAwayBasket.invite(canPutAway(id));
+      this.ring.setVisible(false);
       this.storageChest.invite(!!id && !isChestFull(this.state, tabOf(id)));
       this.welcome(id);
     }
@@ -628,9 +649,9 @@ export class MergeScene extends Phaser.Scene {
 
   private onDragEnd(_pointer: Phaser.Input.Pointer, piece: Piece) {
     piece.setScale(1);
-    this.putAwayBasket.invite(false);
     this.storageChest.invite(false);
     this.hold?.remove();
+    this.ring.setVisible(this.chosen !== null);
     this.tweens.killTweensOf(this.welcomes);
     this.welcomes.forEach((light) => light.destroy());
     this.welcomes = [];
@@ -639,11 +660,6 @@ export class MergeScene extends Phaser.Scene {
       const { x, y } = this.cellCentre(from);
       piece.setPosition(x, y);
       if (!this.wasHeld) this.onTap(piece, from);
-      return;
-    }
-
-    if (this.putAwayBasket.contains(piece.x, piece.y)) {
-      this.putAway(piece, from);
       return;
     }
 
@@ -667,6 +683,7 @@ export class MergeScene extends Phaser.Scene {
     if (result.kind === "moved") {
       this.pieces[to] = piece;
       this.slideToCell(piece, to);
+      this.choose(to);
       return;
     }
 
@@ -678,6 +695,7 @@ export class MergeScene extends Phaser.Scene {
     const upgraded = this.createPiece(result.itemId, to);
     this.pieces[to] = upgraded;
     this.popIn(upgraded);
+    this.choose(to);
   }
 
   /** Puts a light around the generators that need this piece to grow. */
@@ -776,27 +794,6 @@ export class MergeScene extends Phaser.Scene {
     });
   }
 
-  private putAway(piece: Piece, from: number) {
-    const result = putAway(this.state.board, from);
-    if (!result) {
-      this.slideToCell(piece, from);
-      return;
-    }
-    this.pieces[from] = null;
-    this.updateBoard(result.board);
-    this.putAwayBasket.hold(result.itemId);
-    piece.disableInteractive();
-    this.tweens.add({
-      targets: piece,
-      x: this.putAwayBasket.x,
-      y: this.putAwayBasket.y,
-      scale: 0,
-      duration: 220,
-      ease: "Quad.easeIn",
-      onComplete: () => piece.destroy(),
-    });
-  }
-
   /** Keeps a piece or a generator in the chest, if there is room for it. */
   private store(piece: Piece, from: number) {
     const id = this.state.board[from];
@@ -824,22 +821,6 @@ export class MergeScene extends Phaser.Scene {
     return true;
   }
 
-  /** Brings back the last piece that was put away. */
-  private takeBack() {
-    const { held } = this.putAwayBasket;
-    if (!held) return;
-    const result = takeBack(this.state.board, held);
-    if (!result) {
-      this.putAwayBasket.wobble();
-      return;
-    }
-    this.updateBoard(result.board);
-    this.putAwayBasket.hold(null);
-    const piece = this.createPiece(held, result.cell);
-    this.pieces[result.cell] = piece;
-    this.popIn(piece);
-  }
-
   private popIn(piece: Piece) {
     piece.setScale(0.4);
     this.tweens.add({
@@ -852,7 +833,12 @@ export class MergeScene extends Phaser.Scene {
 
   private onTap(piece: Piece, from: number) {
     const id = this.state.board[from];
-    if (id && getItem(id).energy) this.useEnergy(piece, from);
+    if (id && getItem(id).energy) {
+      this.choose(null);
+      this.useEnergy(piece, from);
+      return;
+    }
+    this.choose(from);
     if (!id || !getItem(id).produces) return;
 
     const result = produceItem(this.state.board, from, (generator) =>
@@ -889,6 +875,99 @@ export class MergeScene extends Phaser.Scene {
       duration: 260,
       ease: "Back.easeOut",
     });
+  }
+
+  /** Tells about the piece in this cell, or about nothing. */
+  private choose(cell: number | null) {
+    const id = cell === null ? null : this.state.board[cell];
+    this.sale = null;
+    this.chosen = cell !== null && id ? { cell, id } : null;
+    this.ring.setVisible(this.chosen !== null);
+    if (this.chosen) {
+      const { x, y } = this.cellCentre(this.chosen.cell);
+      this.ring.setPosition(x, y);
+    }
+    this.showInfo();
+  }
+
+  /** The chosen piece can be used or tidied away, and then it is forgotten. */
+  private checkChosen() {
+    const { chosen } = this;
+    const isGone = chosen && this.state.board[chosen.cell] !== chosen.id;
+    if (isGone || this.sale) this.choose(null);
+  }
+
+  private showInfo() {
+    const { chosen, sale } = this;
+    if (sale) {
+      this.infoBar.show({
+        name: getItem(sale.itemId).name,
+        details: `Sold for ${sale.price} ${sale.price === 1 ? "coin" : "coins"}`,
+        action: { label: "Undo", colour: 0x7a4a26, onPress: () => this.undoSale() },
+      });
+      return;
+    }
+    if (!chosen) {
+      this.infoBar.show({
+        name: "What is this?",
+        details: "Tap something on the board to see",
+      });
+      return;
+    }
+    const { id, cell } = chosen;
+    const { name, level, mergesInto, produces } = getItem(id);
+    if (produces) {
+      const { size } = growthOf(this.state, id, Date.now());
+      this.infoBar.show({
+        level: ["Size", `${size}`],
+        name,
+        details: this.leftIn(id),
+        onMore: () => this.showGenerator(id),
+      });
+      return;
+    }
+    const price = priceOf(id);
+    this.infoBar.show({
+      level: ["Level", `${level}`],
+      name,
+      details: mergesInto ? "Merge to level up" : "The finest of its kind",
+      onMore: () => this.showItem(id),
+      action:
+        price === null
+          ? undefined
+          : {
+              label: "Sell",
+              price: `+${price}`,
+              colour: 0x2f6b3a,
+              onPress: () => this.sell(cell),
+            },
+    });
+  }
+
+  private leftIn(id: string): string {
+    return whatIsLeft(growthOf(this.state, id, Date.now()));
+  }
+
+  private sell(cell: number) {
+    const result = sell(this.state, cell);
+    const piece = this.pieces[cell];
+    if (!result || !piece) return;
+    this.pieces[cell] = null;
+    this.updateState(result.state);
+    this.flyTo(piece, this.purse.target);
+    this.sale = result.sale;
+    this.showInfo();
+  }
+
+  private undoSale() {
+    const { sale } = this;
+    const state = sale && undoSale(this.state, sale);
+    if (!state) return;
+    this.updateState(state);
+    const piece = this.createPiece(sale.itemId, sale.cell);
+    this.pieces[sale.cell] = piece;
+    this.popIn(piece);
+    this.choose(sale.cell);
   }
 
   /** Makes a piece on the board easy to spot. */
@@ -1037,6 +1116,10 @@ export class MergeScene extends Phaser.Scene {
       const piece = this.pieces[cell];
       if (id && piece && getItem(id).produces) this.refreshGenerator(piece, id);
     });
+    const { chosen } = this;
+    if (chosen && getItem(chosen.id).produces) {
+      this.infoBar.setDetails(this.leftIn(chosen.id));
+    }
   }
 
   /**
@@ -1130,17 +1213,26 @@ export class MergeScene extends Phaser.Scene {
   }
 
   private drawButtons() {
-    createButton(this, {
-      ...ROOM_BUTTON,
-      label: "My room",
-      onPress: () => this.roomView.open(),
-    });
-    this.bingoLabel = createButton(this, {
-      ...BINGO_BUTTON,
-      label: "",
-      colour: 0x4b2a5c,
-      onPress: () => this.readingBingo.showCard(),
-    }).label;
+    const { x, y, size } = ROOM_BUTTON;
+    this.add
+      .image(x, y, ROOM_ICON)
+      .setDisplaySize(size, size)
+      .setInteractive({ useHandCursor: true })
+      .on("pointerdown", () => this.roomView.open());
+    this.add
+      .image(BINGO.x, BINGO.y, BINGO_BOOK)
+      .setDisplaySize(BINGO.size, BINGO.size);
+    this.bingoLabel = this.add
+      .text(BINGO.x, BINGO.words, "", {
+        fontFamily: FONT,
+        fontSize: 20,
+        color: "#ffe08a",
+      })
+      .setOrigin(0.5);
+    this.add
+      .zone(BINGO.x, 62, 84, 92)
+      .setInteractive({ useHandCursor: true })
+      .on("pointerdown", () => this.readingBingo.showCard());
     this.refreshBingoButton();
     this.drawWayOut();
   }
@@ -1168,7 +1260,13 @@ export class MergeScene extends Phaser.Scene {
 
   private refreshBingoButton() {
     const read = countRead(this.state.card);
-    this.bingoLabel.setText(`Reading Bingo  ${read}/8`);
+    this.bingoLabel.setText(`Bingo ${read}/8`);
+  }
+
+  /** A long name becomes a little smaller, so it stays clear of the corners. */
+  private fitTitle() {
+    this.title.setText(roomNames[this.state.project]).setScale(1);
+    this.title.setScale(Math.min(1, TITLE_WIDTH / this.title.width));
   }
 
   /** The name of the room that is being restored. */

@@ -34,8 +34,20 @@ export const MOONWING = "moonwing-flying";
 export const LOGO = "moonlit-bookshop-logo";
 /** The book that the zodiac sanctuary lies behind. */
 export const DOOR = "zodiac-door";
+export const COIN = "coin";
+export const BINGO_BOOK = "bingo-book";
+export const ROOM_ICON = "room-button";
 /** The keepsake chest below the board. */
 export const CHEST = { closed: "storage-chest-closed", open: "storage-chest-open" };
+
+/** What is always around the board. These cannot come later than the board. */
+export const aroundBoard = [
+  "gift-chest",
+  ...Object.values(CHEST),
+  COIN,
+  BINGO_BOOK,
+  ROOM_ICON,
+];
 
 /** Where each picture is, by the name it is used by in the game. */
 const files = new Map<string, string>([
@@ -46,7 +58,7 @@ const files = new Map<string, string>([
   ["gift-chest", "assets/ui/gift-chest.webp"],
   [LOGO, `assets/ui/${LOGO}.webp`],
   [DOOR, `assets/ui/${DOOR}.webp`],
-  ...inFolder("ui", Object.values(CHEST)),
+  ...inFolder("ui", [...Object.values(CHEST), COIN, BINGO_BOOK, ROOM_ICON]),
   ["story-seed", "assets/plants/story-seed.webp"],
   ...inFolder("furniture", quests.flatMap(({ before, after, halfway }) => [before, after, halfway?.picture ?? []].flat())),
   ...inFolder("portraits", quests.flatMap((quest) => portraits(quest))),
@@ -184,8 +196,7 @@ export function picturesNow(state: GameState): string[] {
   const quest = currentQuest(state);
   const cards = currentTasks(state).slice(0, 3);
   return unique([
-    "gift-chest",
-    ...Object.values(CHEST),
+    ...aroundBoard,
     portraits(quest)[0],
     ...state.board
       .filter((id) => id !== null)

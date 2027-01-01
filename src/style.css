@@ -975,7 +975,7 @@ canvas {
 /* The keepsake chest. Everything in it is measured from its width. */
 .chest {
   /* 1% of the width, which the height of the screen also limits. */
-  --u: calc(min(94vw, 440px, (100dvh - 2 * max(1dvh, var(--safe-top), var(--safe-bottom))) * 0.62) / 100);
+  --u: calc(min(94vw, 440px, (100dvh - 2 * max(1dvh, var(--safe-top), var(--safe-bottom))) * 0.555) / 100);
   box-sizing: border-box;
   width: calc(var(--u) * 100);
   max-width: none;
@@ -1037,6 +1037,9 @@ canvas {
 }
 
 .chest .count {
+  display: flex;
+  justify-content: space-between;
+  padding: 0 calc(var(--u) * 2);
   margin: calc(var(--u) * 2) 0;
   color: #dfc078;
 }
@@ -1063,6 +1066,28 @@ canvas {
   width: 78%;
   height: 78%;
   object-fit: contain;
+}
+
+.chest .coin {
+  width: 1.5em;
+  height: 1.5em;
+  margin: -0.25em 0.3em -0.25em 0;
+  vertical-align: middle;
+}
+
+.chest .expand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--u) * 62);
+  height: calc(var(--u) * 13);
+  margin: calc(var(--u) * 1) auto 0;
+  background: url("/assets/ui/storage-expand-button.webp") center / 100% 100%;
+  color: #3b1230;
+}
+
+.chest .expand .coin {
+  margin-left: 0.7em;
 }
 
 .chest .hint {

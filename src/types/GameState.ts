@@ -1,7 +1,7 @@
 import type { ThemeId } from "../data/cardThemes";
 import type { ProjectId } from "../data/quests";
 import type { Card } from "../systems/bingoSystem";
-import type { Chest } from "../systems/chestSystem";
+import type { Chest, Tab } from "../systems/chestSystem";
 import type { Energy } from "../systems/energySystem";
 import type { Growth } from "../systems/growSystem";
 import type { Post } from "../systems/letterSystem";
@@ -37,6 +37,10 @@ export interface GameState {
   generators: Record<string, Growth>;
   /** What the player keeps in the keepsake chest. */
   chest: Chest;
+  /** How many compartments of the chest are open, in each tab. */
+  openSlots: Record<Tab, number>;
+  /** What the player got for pieces they sold, and has not spent. */
+  coins: number;
   /** The letters from the academy, or null until it is finished. */
   letters: Post | null;
   zodiac: Zodiac;

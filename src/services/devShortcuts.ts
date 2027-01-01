@@ -26,7 +26,7 @@ import { clearGame, loadGame, useSaveSlot } from "./saveGame";
  * - ?academy, ?conservatory, ?observatory, ?archives, ?story and ?zodiac do
  *   the same.
  * - ?generators has generators of every size, and pieces to build with.
- * - ?chest is the same, with something in the keepsake chest.
+ * - ?chest is the same, with something in the keepsake chest, and 140 coins.
  * - ?letters has the first letter from the academy. ?letters=12 has the twelfth.
  * - ?courtyard has all rooms restored. ?courtyard=2 has the first two, and
  *   ?courtyard=0 is a new game.
@@ -216,7 +216,7 @@ export function growingGame(): GameState {
 
 /** The generators test game, with five pieces and two generators in the chest. */
 export function chestGame(): GameState {
-  let state = growingGame();
+  let state: GameState = { ...growingGame(), coins: 140 };
   const producers = ["tea-cupboard", "star-bucket"];
   const cells = [3, 5, 10, 13, 9, ...producers.map((id) => state.board.indexOf(id))];
   for (const cell of cells) state = store(state, cell, Date.now()) ?? state;

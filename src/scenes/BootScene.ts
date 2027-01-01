@@ -4,7 +4,7 @@ import { Artwork, loadInto } from "../services/artwork";
 import { useShortcuts } from "../services/devShortcuts";
 import { loadGame } from "../services/saveGame";
 import { newGame } from "../systems/bingoSystem";
-import { CHEST, LOGO, courtyardPictures } from "../systems/pictureSystem";
+import { LOGO, aroundBoard, courtyardPictures } from "../systems/pictureSystem";
 import { FONT } from "./buttons";
 import { centreCamera } from "./screen";
 
@@ -31,9 +31,7 @@ export class BootScene extends Phaser.Scene {
     void artwork.ready([LOGO]).then(() => this.showLogo());
     const testGame = import.meta.env.DEV ? await useShortcuts() : null;
     const state = testGame ?? (await loadGame()) ?? newGame(startingBoard);
-    // The two chests are drawn with the board, so they cannot come later.
-    const chests = ["gift-chest", ...Object.values(CHEST)];
-    await artwork.ready([...courtyardPictures(state), ...chests]);
+    await artwork.ready([...courtyardPictures(state), ...aroundBoard]);
     this.scene.start("MergeScene", { state, artwork });
   }
 

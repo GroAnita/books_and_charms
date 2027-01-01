@@ -7,7 +7,7 @@ import {
 
 const FONT = "Georgia, serif";
 const GOLD = 0xdfc078;
-const BAR = { x: 250, y: 58, width: 220, height: 40 };
+const BAR = { x: 222, y: 58, width: 196, height: 40 };
 /** A gain of one comes from waiting, and is not worth pointing out. */
 const SMALLEST_REWARD = 2;
 
@@ -18,7 +18,6 @@ export class EnergyBar {
   private scene: Phaser.Scene;
   private fill: Phaser.GameObjects.Graphics;
   private label: Phaser.GameObjects.Text;
-  private countdown: Phaser.GameObjects.Text;
   private shown: number;
 
   constructor(scene: Phaser.Scene, energy: Energy) {
@@ -36,9 +35,6 @@ export class EnergyBar {
     this.label = scene.add
       .text(x + width / 2 + 10, middle, "", { ...style, fontSize: 24 })
       .setOrigin(0.5);
-    this.countdown = scene.add
-      .text(x + width + 14, middle, "", { ...style, fontSize: 20 })
-      .setOrigin(0, 0.5);
     this.refresh(energy);
   }
 
@@ -54,9 +50,9 @@ export class EnergyBar {
         .fillStyle(0x7b3fa0)
         .fillRoundedRect(x + 3, y + 3, filled, height - 6, radius);
     }
-    this.label.setText(`${amount}/${ENERGY_CAP}`);
     const wait = refillCountdown(energy, Date.now());
-    this.countdown.setText(wait ? `+1 in ${wait}` : "");
+    const next = wait ? `   ${wait}` : "";
+    this.label.setText(`${amount}/${ENERGY_CAP}${next}`);
 
     const gained = amount - this.shown;
     this.shown = amount;
